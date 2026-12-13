@@ -51,19 +51,29 @@ class NewsroomAgentTests(unittest.TestCase):
                 self.assertLessEqual(len(support), 3)
 
     def test_success_requires_human_review(self):
-        result = self.run_workflow('{"verdict":"pass","issues":[]}')
+        result = self.run_workflow(json.dumps({"verdict": "pass", "issues": [], "claims": [
+            {"claim": "示例公司披露公告。", "source_id": "S1", "quote": "示例公司披露公告。"}
+        ]}, ensure_ascii=False))
         self.assertEqual(result["status"], "needs_human_review")
         self.assertFalse(result["publication_authorized"])
         self.assertEqual(result["review"]["role"], "final_check")
         self.assertEqual(result["draft"]["role"], "publisher")
 
     def test_rejected_or_malformed_review(self):
-        for review in ['{"verdict":"revise","issues":["来源不足"]}', "not json",
+        for review in ['{"verdict":"pass","issues":[]}', '{"verdict":"revise","issues":["来源不足"]}', "not json",
                        '{"verdict":"pass","issues":["问题"]}', '[]']:
             with self.subTest(review=review):
                 result = self.run_workflow(review)
                 self.assertEqual(result["status"], "revision_required")
                 self.assertFalse(result["publication_authorized"])
+
+    def test_false_evidence_link_is_rejected(self):
+        for source, quote in [("S9", "示例公司披露公告。"), ("S1", "不存在的原文")]:
+            with self.subTest(source=source, quote=quote):
+                result = self.run_workflow(json.dumps({"verdict": "pass", "issues": [], "claims": [
+                    {"claim": "示例公司披露公告。", "source_id": source, "quote": quote}
+                ]}, ensure_ascii=False))
+                self.assertEqual(result["status"], "revision_required")
 
     def test_missing_evidence_is_rejected(self):
         with self.assertRaises(ValueError):
