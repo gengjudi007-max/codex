@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from codex.services.durable_newsroom_queue import DurableNewsroomQueue
+from codex.services.durable_newsroom_queue import DurableNewsroomQueue, JobCheckpoint
 from codex.services.evidence import build_evidence, assess_confidence
 from codex.services.knowledge_graph_store import rebuild_knowledge_graph
 from codex.services.sqlite_store import save_memory_events
@@ -59,6 +59,36 @@ class DurableQueueTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.queue.enqueue({"topic": "测试", "evidence": [{"text": ""}]})
         self.assertIsNone(self.queue.claim())
+
+    def test_project_history_and_snapshot_deduplication(self):
+        first = self.queue.enqueue({**self.payload, "project_id": "land"})
+        second = self.queue.enqueue({"topic": "跟踪", "project_id": "land",
+            "include_history": True,
+            "evidence": [{"source": "新公告", "text": "最新公告"}]})
+        self.assertEqual(len(self.queue.project_history("land")), 2)
+        self.assertEqual(len(self.queue.evidence(second)), 2)
+        self.assertEqual(len(self.queue.project_sources("land")), 2)
+        diff = self.queue.compare_evidence(first, second)
+        self.assertEqual(len(diff["added"]), 1)
+        self.assertEqual(len(diff["unchanged"]), 1)
+
+    def test_history_is_opt_in_and_project_scoped(self):
+        self.queue.enqueue({**self.payload, "project_id": "private"})
+        job = self.queue.enqueue({**self.payload, "project_id": "public", "include_history": True})
+        self.assertEqual(len(self.queue.evidence(job)), 1)
+
+    def test_checkpoint_survives_expired_lease(self):
+        with patch("codex.services.durable_newsroom_queue.time.time", return_value=100):
+            job_id = self.queue.enqueue(self.payload)
+            first = self.queue.claim(lease_seconds=1)
+            checkpoint = JobCheckpoint(self.queue, job_id, first["lease_token"])
+            checkpoint.save("fingerprint", {"text": "saved"})
+        with patch("codex.services.durable_newsroom_queue.time.time", return_value=102):
+            second = self.queue.claim()
+            resumed = JobCheckpoint(self.queue, job_id, second["lease_token"])
+            self.assertEqual(resumed.load("fingerprint"), {"text": "saved"})
+            with self.assertRaises(RuntimeError):
+                checkpoint.save("other", {"text": "stale"})
 
     def test_graph_rebuild_from_memory(self):
         save_memory_events([{"id": "event1", "title": "示例", "city": "北京",
