@@ -68,6 +68,8 @@ class NewsroomAgents:
         ))
         instructions = EDITORIAL_RULES + "\n" + ROLE_INSTRUCTIONS[role] + "\n" + extra
         task = _json(data)
+        if len(task) > 400000:
+            raise ValueError("Agent stage input exceeds limit")
         key = hashlib.sha256(_json({"role": role, "instructions": instructions,
                                     "task": task, "config": vars(config)}).encode("utf-8")).hexdigest()
         if self.checkpoint:
@@ -142,6 +144,8 @@ class NewsroomAgents:
                 continue
             verified_links.append({"claim": statement, "source_id": sid, "quote": quote,
                                    "status": "text_match_only"})
+        if not verified_links:
+            audit["issues"].append("缺少有效的事实与原文对应记录")
         unknown = set(re.findall(r"(?<![A-Za-z0-9])S[0-9]+", draft["text"])) - set(source_map)
         if unknown:
             audit["issues"].append("稿件包含不存在的资料编号")
@@ -150,5 +154,6 @@ class NewsroomAgents:
         audit["evidence_links"] = verified_links
         status = "needs_human_review" if audit["verdict"] == "pass" and not audit["issues"] else "revision_required"
         return {"mode": "astra_newsroom", "decision": decision, "analysis": reports,
+                "evidence_index": [{"id": item["id"], "source": item["source"], "date": item["date"]} for item in evidence],
                 "draft": draft, "review": review, "audit": audit, "status": status,
                 "publication_authorized": False}
