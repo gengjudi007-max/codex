@@ -40,6 +40,13 @@ astra_parser.add_argument("--workers", type=int, default=3)
 planner_parser = subparsers.add_parser("research-plan")
 planner_parser.add_argument("input", help="JSON file containing topic and optional evidence")
 
+research_parser = subparsers.add_parser("research-execute")
+research_parser.add_argument("input", help="JSON file with plan and optional evidence")
+research_parser.add_argument("--project", required=True)
+research_parser.add_argument("--db", default="data/newsroom.db")
+research_parser.add_argument("--max-calls", type=int, default=12)
+research_parser.add_argument("--authorize-local", action="store_true", required=True)
+
 queue_parser = subparsers.add_parser("astra-queue")
 queue_parser.add_argument("--db", default="data/newsroom.db")
 queue_commands = queue_parser.add_subparsers(dest="action", required=True)
@@ -74,6 +81,13 @@ def main() -> None:
         result = build_control_center()
     elif args.command == "executive":
         result = run_executive_intelligence()
+    elif args.command == "research-execute":
+        from codex.services.durable_newsroom_queue import DurableNewsroomQueue
+        from codex.services.research_executor import ResearchExecutor
+        from codex.services.tool_gateway import ToolGateway
+        payload = json.loads(Path(args.input).read_text(encoding="utf-8"))
+        gateway = ToolGateway(DurableNewsroomQueue(args.db), args.project, max_calls=args.max_calls)
+        result = ResearchExecutor(gateway).run(payload["plan"], payload.get("evidence"), authorized=args.authorize_local)
     elif args.command == "research-plan":
         from codex.services.research_planner import ResearchPlanner
         payload = json.loads(Path(args.input).read_text(encoding="utf-8"))
