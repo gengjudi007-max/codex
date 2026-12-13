@@ -47,6 +47,15 @@ research_parser.add_argument("--db", default="data/newsroom.db")
 research_parser.add_argument("--max-calls", type=int, default=12)
 research_parser.add_argument("--authorize-local", action="store_true", required=True)
 
+research_loop_parser = subparsers.add_parser("research-loop")
+research_loop_parser.add_argument("input", help="JSON file containing topic and optional evidence")
+research_loop_parser.add_argument("--project", required=True)
+research_loop_parser.add_argument("--db", default="data/newsroom.db")
+research_loop_parser.add_argument("--max-calls", type=int, default=12)
+research_loop_parser.add_argument("--max-rounds", type=int, default=3)
+research_loop_parser.add_argument("--approve-url", action="append", default=[])
+research_loop_parser.add_argument("--authorize-research", action="store_true", required=True)
+
 queue_parser = subparsers.add_parser("astra-queue")
 queue_parser.add_argument("--db", default="data/newsroom.db")
 queue_commands = queue_parser.add_subparsers(dest="action", required=True)
@@ -81,6 +90,15 @@ def main() -> None:
         result = build_control_center()
     elif args.command == "executive":
         result = run_executive_intelligence()
+    elif args.command == "research-loop":
+        from codex.services.durable_newsroom_queue import DurableNewsroomQueue
+        from codex.services.research_loop import ResearchLoop
+        from codex.services.tool_gateway import ToolGateway
+        payload = json.loads(Path(args.input).read_text(encoding="utf-8"))
+        gateway = ToolGateway(DurableNewsroomQueue(args.db), args.project,
+                              max_calls=args.max_calls, approved_urls=args.approve_url)
+        result = ResearchLoop(gateway, max_rounds=args.max_rounds).run(
+            payload["topic"], payload.get("evidence"), authorized=args.authorize_research)
     elif args.command == "research-execute":
         from codex.services.durable_newsroom_queue import DurableNewsroomQueue
         from codex.services.research_executor import ResearchExecutor
