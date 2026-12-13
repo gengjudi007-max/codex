@@ -5,6 +5,8 @@ Source text is untrusted data. Model review never authorizes publication.
 from __future__ import annotations
 
 import json
+import hashlib
+import re
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from typing import Any, Callable, Optional
@@ -52,25 +54,35 @@ class NewsroomAgents:
         self,
         executor_factory: Optional[Callable[[AgentModelConfig], Any]] = None,
         workers: int = 3,
+        checkpoint=None,
     ):
         if not 1 <= workers <= 4:
             raise ValueError("workers must be between 1 and 4")
         self.workers = workers
         self.factory = executor_factory or AstraExecutor
+        self.checkpoint = checkpoint
 
     def _call(self, role: str, data: dict[str, Any], extra: str = "") -> dict[str, Any]:
         config = replace(AgentModelConfig.from_env(), reasoning_effort=(
             "xhigh" if role in HIGH_EFFORT else "high"
         ))
-        result = self.factory(config).execute(
-            instructions=EDITORIAL_RULES + "\n" + ROLE_INSTRUCTIONS[role] + "\n" + extra,
-            task=_json(data),
-        )
+        instructions = EDITORIAL_RULES + "\n" + ROLE_INSTRUCTIONS[role] + "\n" + extra
+        task = _json(data)
+        key = hashlib.sha256(_json({"role": role, "instructions": instructions,
+                                    "task": task, "config": vars(config)}).encode("utf-8")).hexdigest()
+        if self.checkpoint:
+            cached = self.checkpoint.load(key)
+            if cached is not None:
+                return cached
+        result = self.factory(config).execute(instructions=instructions, task=task)
         if not isinstance(result.get("text"), str) or not result["text"].strip():
             raise RuntimeError("Empty agent response")
         if len(result["text"]) > MAX_AGENT_OUTPUT_CHARS:
             raise RuntimeError("Agent output exceeds workflow limit")
-        return {"role": role, **result}
+        output = {**result, "role": role}
+        if self.checkpoint:
+            self.checkpoint.save(key, output)
+        return output
 
     def run(self, payload: dict[str, Any]) -> dict[str, Any]:
         topic = payload.get("topic") or payload.get("message")
@@ -102,7 +114,8 @@ class NewsroomAgents:
         draft = self._call("publisher", {**data, "analysis": reports, "plan": decision})
         review = self._call("final_check", {**data, "draft": draft["text"]},
             '只返回 JSON 对象，字段 verdict 为 pass 或 revise，issues 为字符串数组。'
-            '任何无来源的实质事实或数据、引用错误、未解决矛盾均须 revise。')
+            '任何无来源的实质事实或数据、引用错误、未解决矛盾均须 revise。'
+            '请附 claims 数组，每项含 claim（稿件原文）、source_id（资料编号）、quote（资料原文短句）。')
         try:
             audit = json.loads(review["text"])
             if not isinstance(audit, dict) or audit.get("verdict") not in {"pass", "revise"}:
@@ -111,6 +124,30 @@ class NewsroomAgents:
                 raise ValueError("Invalid issues")
         except (ValueError, TypeError):
             audit = {"verdict": "revise", "issues": ["终审输出格式无效，必须人工核查"]}
+        claims = audit.get("claims", [])
+        source_map = {item["id"]: item["text"] for item in evidence}
+        verified_links = []
+        if not isinstance(claims, list):
+            audit["issues"].append("事实索引格式无效")
+            claims = []
+        for claim in claims:
+            if not isinstance(claim, dict):
+                audit["issues"].append("事实索引格式无效")
+                continue
+            sid, quote, statement = claim.get("source_id"), claim.get("quote"), claim.get("claim")
+            if (not isinstance(sid, str) or sid not in source_map
+                    or not isinstance(quote, str) or not quote.strip() or quote not in source_map[sid]
+                    or not isinstance(statement, str) or not statement.strip() or statement not in draft["text"]):
+                audit["issues"].append("事实索引无法对应稿件或资料原文")
+                continue
+            verified_links.append({"claim": statement, "source_id": sid, "quote": quote,
+                                   "status": "text_match_only"})
+        unknown = set(re.findall(r"(?<![A-Za-z0-9])S[0-9]+", draft["text"])) - set(source_map)
+        if unknown:
+            audit["issues"].append("稿件包含不存在的资料编号")
+        if audit["issues"]:
+            audit["verdict"] = "revise"
+        audit["evidence_links"] = verified_links
         status = "needs_human_review" if audit["verdict"] == "pass" and not audit["issues"] else "revision_required"
         return {"mode": "astra_newsroom", "decision": decision, "analysis": reports,
                 "draft": draft, "review": review, "audit": audit, "status": status,
