@@ -47,6 +47,13 @@ status_parser = queue_commands.add_parser("status")
 status_parser.add_argument("job_id")
 evidence_parser = queue_commands.add_parser("evidence")
 evidence_parser.add_argument("job_id")
+history_parser = queue_commands.add_parser("history")
+history_parser.add_argument("project_id")
+sources_parser = queue_commands.add_parser("sources")
+sources_parser.add_argument("project_id")
+compare_parser = queue_commands.add_parser("compare")
+compare_parser.add_argument("previous_job")
+compare_parser.add_argument("current_job")
 
 
 def main() -> None:
@@ -74,6 +81,12 @@ def main() -> None:
             result = queue.run_once()
         elif args.action == "status":
             result = queue.get(args.job_id)
+        elif args.action == "history":
+            result = queue.project_history(args.project_id)
+        elif args.action == "sources":
+            result = queue.project_sources(args.project_id)
+        elif args.action == "compare":
+            result = queue.compare_evidence(args.previous_job, args.current_job)
         else:
             result = queue.evidence(args.job_id)
     elif args.command == "astra-newsroom":
