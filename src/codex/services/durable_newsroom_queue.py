@@ -39,6 +39,13 @@ CREATE TABLE IF NOT EXISTS astra_project_jobs (
     job_id TEXT NOT NULL UNIQUE REFERENCES astra_jobs(id),
     PRIMARY KEY(project_id, job_id)
 );
+CREATE TABLE IF NOT EXISTS astra_official_documents (
+    project_id TEXT NOT NULL REFERENCES astra_projects(id),
+    url TEXT NOT NULL, raw_sha256 TEXT NOT NULL,
+    digest TEXT NOT NULL REFERENCES astra_evidence(digest),
+    retrieved_at TEXT NOT NULL, mime_type TEXT NOT NULL,
+    PRIMARY KEY(project_id,url,raw_sha256)
+);
 CREATE TABLE IF NOT EXISTS astra_job_evidence (
     job_id TEXT NOT NULL REFERENCES astra_jobs(id),
     ordinal INTEGER NOT NULL,
@@ -201,6 +208,43 @@ class DurableNewsroomQueue:
                      "editorial_status": (json.loads(row["result"]).get("status") if row["result"] else None)}
                     for row in rows]
 
+    def store_official_document(self, project_id: str, document: dict[str, Any]):
+        from codex.services.official_document_connector import validate_url
+        import re
+        url = validate_url(document["url"])
+        raw_hash = document["raw_sha256"]
+        if not isinstance(raw_hash, str) or not re.fullmatch(r"[0-9a-f]{64}", raw_hash):
+            raise ValueError("Invalid document fingerprint")
+        if not isinstance(project_id, str) or not project_id.strip() or len(project_id) > 120:
+            raise ValueError("Invalid project")
+        if not isinstance(document["text"], str) or not document["text"].strip() or len(document["text"]) > 100000:
+            raise ValueError("Invalid document text")
+        normalized = {"source": url, "date": str(document.get("date", "")), "text": document["text"]}
+        digest = hashlib.sha256(encode(normalized).encode("utf-8")).hexdigest()
+        now = time.time()
+        with self._connect() as conn:
+            conn.execute("INSERT OR IGNORE INTO astra_projects VALUES(?,?,?)", (project_id, project_id, now))
+            conn.execute("INSERT OR IGNORE INTO astra_evidence VALUES(?,?,?,?,?)",
+                         (digest, url, normalized["date"], normalized["text"], now))
+            conn.execute("INSERT OR IGNORE INTO astra_official_documents VALUES(?,?,?,?,?,?)",
+                         (project_id, url, raw_hash, digest, document["retrieved_at"], document["mime_type"]))
+            stored = conn.execute(
+                "SELECT * FROM astra_official_documents WHERE project_id=? AND url=? AND raw_sha256=?",
+                (project_id, url, raw_hash)).fetchone()
+            if stored["digest"] != digest:
+                raise ValueError("Document fingerprint conflicts with stored extraction")
+        return {**dict(stored), "verification_status": "needs_check"}
+
+    def official_documents(self, project_id: str, limit: int = 100):
+        if not 1 <= limit <= 1000:
+            raise ValueError("Invalid limit")
+        with self._connect() as conn:
+            return [dict(row) for row in conn.execute(
+                """SELECT d.*,e.text,e.source_date FROM astra_official_documents d
+                   JOIN astra_evidence e ON e.digest=d.digest WHERE d.project_id=?
+                   ORDER BY d.retrieved_at DESC,d.url,d.raw_sha256 LIMIT ?""",
+                (project_id, limit)).fetchall()]
+
     def project_sources(self, project_id: str, limit: int = 100):
         if not 1 <= limit <= 1000:
             raise ValueError("Invalid limit")
@@ -209,8 +253,11 @@ class DurableNewsroomQueue:
                 """SELECT DISTINCT e.digest,e.source,e.source_date,e.text,e.created_at
                    FROM astra_project_jobs p JOIN astra_job_evidence j ON p.job_id=j.job_id
                    JOIN astra_evidence e ON e.digest=j.digest WHERE p.project_id=?
-                   ORDER BY e.created_at DESC,e.digest LIMIT ?""",
-                (project_id, limit)).fetchall()
+                   UNION SELECT e.digest,e.source,e.source_date,e.text,e.created_at
+                   FROM astra_official_documents d JOIN astra_evidence e ON e.digest=d.digest
+                   WHERE d.project_id=?
+                   ORDER BY created_at DESC,digest LIMIT ?""",
+                (project_id, project_id, limit)).fetchall()
             return [dict(row) for row in rows]
 
     def compare_evidence(self, previous_job: str, current_job: str):
