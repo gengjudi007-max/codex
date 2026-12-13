@@ -37,6 +37,17 @@ astra_parser = subparsers.add_parser("astra-newsroom")
 astra_parser.add_argument("input", help="JSON file containing topic and evidence")
 astra_parser.add_argument("--workers", type=int, default=3)
 
+queue_parser = subparsers.add_parser("astra-queue")
+queue_parser.add_argument("--db", default="data/newsroom.db")
+queue_commands = queue_parser.add_subparsers(dest="action", required=True)
+submit_parser = queue_commands.add_parser("submit")
+submit_parser.add_argument("input")
+queue_commands.add_parser("run-once")
+status_parser = queue_commands.add_parser("status")
+status_parser.add_argument("job_id")
+evidence_parser = queue_commands.add_parser("evidence")
+evidence_parser.add_argument("job_id")
+
 
 def main() -> None:
     args = parser.parse_args()
@@ -53,6 +64,18 @@ def main() -> None:
         result = build_control_center()
     elif args.command == "executive":
         result = run_executive_intelligence()
+    elif args.command == "astra-queue":
+        from codex.services.durable_newsroom_queue import DurableNewsroomQueue
+        queue = DurableNewsroomQueue(args.db)
+        if args.action == "submit":
+            payload = json.loads(Path(args.input).read_text(encoding="utf-8"))
+            result = {"job_id": queue.enqueue(payload)}
+        elif args.action == "run-once":
+            result = queue.run_once()
+        elif args.action == "status":
+            result = queue.get(args.job_id)
+        else:
+            result = queue.evidence(args.job_id)
     elif args.command == "astra-newsroom":
         from codex.services.newsroom_agents import NewsroomAgents
         payload = json.loads(Path(args.input).read_text(encoding="utf-8"))
