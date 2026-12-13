@@ -24,6 +24,14 @@ CREATE TABLE IF NOT EXISTS astra_evidence (
     digest TEXT PRIMARY KEY, source TEXT NOT NULL, source_date TEXT NOT NULL,
     text TEXT NOT NULL, created_at REAL NOT NULL
 );
+CREATE TABLE IF NOT EXISTS astra_projects (
+    id TEXT PRIMARY KEY, title TEXT NOT NULL, created_at REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS astra_project_jobs (
+    project_id TEXT NOT NULL REFERENCES astra_projects(id),
+    job_id TEXT NOT NULL UNIQUE REFERENCES astra_jobs(id),
+    PRIMARY KEY(project_id, job_id)
+);
 CREATE TABLE IF NOT EXISTS astra_job_evidence (
     job_id TEXT NOT NULL REFERENCES astra_jobs(id),
     ordinal INTEGER NOT NULL,
@@ -63,6 +71,9 @@ class DurableNewsroomQueue:
         sources = payload.get("evidence")
         if not isinstance(sources, list) or not sources:
             raise ValueError("Evidence is required")
+        project = payload.get("project_id")
+        if project is not None and (not isinstance(project, str) or not project.strip() or len(project) > 120):
+            raise ValueError("Invalid project_id")
         serialized = encode(payload)
         if len(serialized) > 120000:
             raise ValueError("Payload too large")
@@ -72,6 +83,10 @@ class DurableNewsroomQueue:
                 "INSERT INTO astra_jobs(id,payload,status,max_attempts,available_at,created_at,updated_at) VALUES(?,?,?,?,?,?,?)",
                 (job_id, serialized, "queued", max_attempts, now, now, now),
             )
+            if project:
+                conn.execute("INSERT OR IGNORE INTO astra_projects VALUES(?,?,?)",
+                             (project, str(payload.get("project_title") or project), now))
+                conn.execute("INSERT INTO astra_project_jobs VALUES(?,?)", (project, job_id))
             for ordinal, item in enumerate(sources, 1):
                 if not isinstance(item, dict) or not isinstance(item.get("text"), str) or not item["text"].strip():
                     raise ValueError("Each source needs nonempty text")
@@ -143,6 +158,41 @@ class DurableNewsroomQueue:
                    JOIN astra_evidence e ON e.digest=j.digest WHERE j.job_id=? ORDER BY j.ordinal""",
                 (job_id,)).fetchall()
             return [{"id": f"S{row['ordinal']}", **dict(row)} for row in rows]
+
+    def project_history(self, project_id: str, limit: int = 20):
+        if not 1 <= limit <= 100:
+            raise ValueError("Invalid limit")
+        with self._connect() as conn:
+            rows = conn.execute(
+                """SELECT j.id,j.status,j.created_at,j.updated_at,j.result
+                   FROM astra_project_jobs p JOIN astra_jobs j ON p.job_id=j.id
+                   WHERE p.project_id=? ORDER BY j.created_at DESC,j.id LIMIT ?""",
+                (project_id, limit)).fetchall()
+            return [{"job_id": row["id"], "status": row["status"],
+                     "created_at": row["created_at"], "updated_at": row["updated_at"],
+                     "editorial_status": (json.loads(row["result"]).get("status") if row["result"] else None)}
+                    for row in rows]
+
+    def project_sources(self, project_id: str, limit: int = 100):
+        if not 1 <= limit <= 1000:
+            raise ValueError("Invalid limit")
+        with self._connect() as conn:
+            rows = conn.execute(
+                """SELECT DISTINCT e.digest,e.source,e.source_date,e.text,e.created_at
+                   FROM astra_project_jobs p JOIN astra_job_evidence j ON p.job_id=j.job_id
+                   JOIN astra_evidence e ON e.digest=j.digest WHERE p.project_id=?
+                   ORDER BY e.created_at DESC,e.digest LIMIT ?""",
+                (project_id, limit)).fetchall()
+            return [dict(row) for row in rows]
+
+    def compare_evidence(self, previous_job: str, current_job: str):
+        self.get(previous_job)
+        self.get(current_job)
+        old = {row["digest"]: row for row in self.evidence(previous_job)}
+        new = {row["digest"]: row for row in self.evidence(current_job)}
+        return {"added": sorted(new.keys() - old.keys()),
+                "removed": sorted(old.keys() - new.keys()),
+                "unchanged": sorted(old.keys() & new.keys())}
 
     def run_once(self, workflow=None):
         if workflow is None:
