@@ -256,7 +256,7 @@ class DurableNewsroomQueue:
                    UNION SELECT e.digest,e.source,e.source_date,e.text,e.created_at
                    FROM astra_official_documents d JOIN astra_evidence e ON e.digest=d.digest
                    WHERE d.project_id=?
-                   ORDER BY created_at DESC,digest LIMIT ?""",
+                   ORDER BY 5 DESC,1 LIMIT ?""",
                 (project_id, project_id, limit)).fetchall()
             return [dict(row) for row in rows]
 
