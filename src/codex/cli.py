@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from pathlib import Path
 
 from codex.services.continuous_runner import run_loop, run_once
 from codex.services.control_center import build_control_center
@@ -32,6 +33,10 @@ subparsers.add_parser("control-center")
 subparsers.add_parser("executive")
 subparsers.add_parser("pipeline")
 
+astra_parser = subparsers.add_parser("astra-newsroom")
+astra_parser.add_argument("input", help="JSON file containing topic and evidence")
+astra_parser.add_argument("--workers", type=int, default=3)
+
 
 def main() -> None:
     args = parser.parse_args()
@@ -48,6 +53,10 @@ def main() -> None:
         result = build_control_center()
     elif args.command == "executive":
         result = run_executive_intelligence()
+    elif args.command == "astra-newsroom":
+        from codex.services.newsroom_agents import NewsroomAgents
+        payload = json.loads(Path(args.input).read_text(encoding="utf-8"))
+        result = NewsroomAgents(workers=args.workers).run(payload)
     elif args.command == "pipeline":
         result = run_realtime_pipeline({"connectors": []})
     else:
