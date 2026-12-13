@@ -24,6 +24,13 @@ CREATE TABLE IF NOT EXISTS astra_evidence (
     digest TEXT PRIMARY KEY, source TEXT NOT NULL, source_date TEXT NOT NULL,
     text TEXT NOT NULL, created_at REAL NOT NULL
 );
+CREATE TABLE IF NOT EXISTS astra_stage_checkpoints (
+    job_id TEXT NOT NULL REFERENCES astra_jobs(id),
+    fingerprint TEXT NOT NULL,
+    result TEXT NOT NULL,
+    created_at REAL NOT NULL,
+    PRIMARY KEY(job_id, fingerprint)
+);
 CREATE TABLE IF NOT EXISTS astra_projects (
     id TEXT PRIMARY KEY, title TEXT NOT NULL, created_at REAL NOT NULL
 );
@@ -195,16 +202,46 @@ class DurableNewsroomQueue:
                 "unchanged": sorted(old.keys() & new.keys())}
 
     def run_once(self, workflow=None):
-        if workflow is None:
-            from codex.services.newsroom_agents import NewsroomAgents
-            workflow = NewsroomAgents()
         job = self.claim()
         if job is None:
             return {"status": "idle"}
         try:
+            if workflow is None:
+                from codex.services.newsroom_agents import NewsroomAgents
+                workflow = NewsroomAgents(checkpoint=JobCheckpoint(self, job["id"], job["lease_token"]))
             result = workflow.run(job["payload"])
         except Exception as exc:
             self.fail(job["id"], job["lease_token"], exc)
         else:
             self.complete(job["id"], job["lease_token"], result)
         return self.get(job["id"])
+
+
+class JobCheckpoint:
+    """Persist completed stages only while the worker owns the active lease."""
+
+    def __init__(self, queue: DurableNewsroomQueue, job_id: str, token: str):
+        self.queue, self.job_id, self.token = queue, job_id, token
+
+    def _assert_lease(self, conn):
+        row = conn.execute(
+            """SELECT 1 FROM astra_jobs WHERE id=? AND status='running'
+               AND lease_token=? AND lease_until>?""",
+            (self.job_id, self.token, time.time())).fetchone()
+        if row is None:
+            raise RuntimeError("Job lease lost")
+
+    def load(self, fingerprint: str):
+        with self.queue._connect() as conn:
+            self._assert_lease(conn)
+            row = conn.execute(
+                "SELECT result FROM astra_stage_checkpoints WHERE job_id=? AND fingerprint=?",
+                (self.job_id, fingerprint)).fetchone()
+            return json.loads(row["result"]) if row else None
+
+    def save(self, fingerprint: str, result: dict[str, Any]):
+        with self.queue._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            self._assert_lease(conn)
+            conn.execute("INSERT OR IGNORE INTO astra_stage_checkpoints VALUES(?,?,?,?)",
+                         (self.job_id, fingerprint, encode(result), time.time()))
