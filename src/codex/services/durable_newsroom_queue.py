@@ -81,6 +81,27 @@ class DurableNewsroomQueue:
         project = payload.get("project_id")
         if project is not None and (not isinstance(project, str) or not project.strip() or len(project) > 120):
             raise ValueError("Invalid project_id")
+        # Freeze historical context at submission so retries use identical inputs.
+        payload = dict(payload)
+        if project and payload.get("include_history") is True:
+            combined = list(sources)
+            def source_key(item):
+                return encode({"source": str(item.get("source", "")),
+                               "date": str(item.get("date", "")), "text": item.get("text")})
+            seen = {source_key(item) for item in sources if isinstance(item, dict)}
+            for item in self.project_sources(project, limit=20):
+                historical = {"source": item["source"], "date": item["source_date"],
+                              "text": item["text"], "historical": True}
+                key = source_key(historical)
+                if key in seen:
+                    continue
+                candidate = {**payload, "evidence": combined + [historical]}
+                if len(encode(candidate)) > 100000:
+                    continue
+                combined.append(historical)
+                seen.add(key)
+            sources = combined
+            payload["evidence"] = sources
         serialized = encode(payload)
         if len(serialized) > 120000:
             raise ValueError("Payload too large")
