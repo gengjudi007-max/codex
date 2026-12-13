@@ -1,0 +1,160 @@
+"""Durable local queue and evidence snapshots for Astra newsroom jobs."""
+from __future__ import annotations
+
+import hashlib
+import json
+import sqlite3
+import time
+import uuid
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Any
+
+from codex.services.sqlite_store import DEFAULT_DB_PATH, init_db
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS astra_jobs (
+    id TEXT PRIMARY KEY, payload TEXT NOT NULL, status TEXT NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0, max_attempts INTEGER NOT NULL,
+    available_at REAL NOT NULL, lease_until REAL, lease_token TEXT,
+    result TEXT, error_type TEXT, created_at REAL NOT NULL, updated_at REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_astra_jobs_ready ON astra_jobs(status, available_at);
+CREATE TABLE IF NOT EXISTS astra_evidence (
+    digest TEXT PRIMARY KEY, source TEXT NOT NULL, source_date TEXT NOT NULL,
+    text TEXT NOT NULL, created_at REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS astra_job_evidence (
+    job_id TEXT NOT NULL REFERENCES astra_jobs(id),
+    ordinal INTEGER NOT NULL,
+    digest TEXT NOT NULL REFERENCES astra_evidence(digest),
+    PRIMARY KEY(job_id, ordinal)
+);
+"""
+
+
+def encode(value: Any) -> str:
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, allow_nan=False)
+
+
+class DurableNewsroomQueue:
+    def __init__(self, db_path: str = DEFAULT_DB_PATH):
+        self.db_path = str(Path(db_path).expanduser())
+        init_db(self.db_path)
+        with self._connect() as conn:
+            conn.executescript(SCHEMA)
+
+    @contextmanager
+    def _connect(self):
+        conn = sqlite3.connect(self.db_path, timeout=30)
+        conn.row_factory = sqlite3.Row
+        try:
+            conn.execute("PRAGMA foreign_keys = ON")
+            with conn:
+                yield conn
+        finally:
+            conn.close()
+
+    def enqueue(self, payload: dict[str, Any], max_attempts: int = 3) -> str:
+        if not isinstance(payload, dict) or not isinstance(payload.get("topic") or payload.get("message"), str):
+            raise ValueError("A newsroom topic is required")
+        if not 1 <= max_attempts <= 5:
+            raise ValueError("max_attempts must be 1 through 5")
+        sources = payload.get("evidence")
+        if not isinstance(sources, list) or not sources:
+            raise ValueError("Evidence is required")
+        serialized = encode(payload)
+        if len(serialized) > 120000:
+            raise ValueError("Payload too large")
+        job_id, now = uuid.uuid4().hex, time.time()
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT INTO astra_jobs(id,payload,status,max_attempts,available_at,created_at,updated_at) VALUES(?,?,?,?,?,?,?)",
+                (job_id, serialized, "queued", max_attempts, now, now, now),
+            )
+            for ordinal, item in enumerate(sources, 1):
+                if not isinstance(item, dict) or not isinstance(item.get("text"), str) or not item["text"].strip():
+                    raise ValueError("Each source needs nonempty text")
+                normalized = {"source": str(item.get("source", "")),
+                              "date": str(item.get("date", "")), "text": item["text"]}
+                digest = hashlib.sha256(encode(normalized).encode("utf-8")).hexdigest()
+                conn.execute("INSERT OR IGNORE INTO astra_evidence VALUES(?,?,?,?,?)",
+                             (digest, normalized["source"], normalized["date"], normalized["text"], now))
+                conn.execute("INSERT INTO astra_job_evidence VALUES(?,?,?)", (job_id, ordinal, digest))
+        return job_id
+
+    def claim(self, lease_seconds: int = 7200):
+        if not 1 <= lease_seconds <= 86400:
+            raise ValueError("Invalid lease duration")
+        now = time.time()
+        with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            conn.execute(
+                """UPDATE astra_jobs SET status=CASE WHEN attempts>=max_attempts THEN 'failed' ELSE 'queued' END,
+                   lease_token=NULL, lease_until=NULL, available_at=?, updated_at=?, error_type='LeaseExpired'
+                   WHERE status='running' AND lease_until<=?""", (now, now, now))
+            row = conn.execute(
+                "SELECT * FROM astra_jobs WHERE status='queued' AND available_at<=? ORDER BY created_at,id LIMIT 1",
+                (now,)).fetchone()
+            if row is None:
+                return None
+            token = uuid.uuid4().hex
+            conn.execute(
+                "UPDATE astra_jobs SET status='running',attempts=attempts+1,lease_token=?,lease_until=?,updated_at=? WHERE id=?",
+                (token, now+lease_seconds, now, row["id"]))
+            return {"id": row["id"], "payload": json.loads(row["payload"]), "lease_token": token}
+
+    def complete(self, job_id: str, token: str, result: dict[str, Any]):
+        now = time.time()
+        with self._connect() as conn:
+            cur = conn.execute(
+                """UPDATE astra_jobs SET status='completed',result=?,error_type=NULL,lease_token=NULL,lease_until=NULL,updated_at=?
+                   WHERE id=? AND status='running' AND lease_token=? AND lease_until>?""",
+                (encode(result), now, job_id, token, now))
+            if cur.rowcount != 1:
+                raise RuntimeError("Job lease lost")
+
+    def fail(self, job_id: str, token: str, error: Exception):
+        now = time.time()
+        with self._connect() as conn:
+            cur = conn.execute(
+                """UPDATE astra_jobs SET status=CASE WHEN attempts>=max_attempts THEN 'failed' ELSE 'queued' END,
+                   error_type=?,available_at=?+30*attempts,lease_token=NULL,lease_until=NULL,updated_at=?
+                   WHERE id=? AND status='running' AND lease_token=? AND lease_until>?""",
+                (type(error).__name__, now, now, job_id, token, now))
+            if cur.rowcount != 1:
+                raise RuntimeError("Job lease lost")
+
+    def get(self, job_id: str):
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT id,status,attempts,max_attempts,result,error_type,created_at,updated_at FROM astra_jobs WHERE id=?",
+                (job_id,)).fetchone()
+            if row is None:
+                raise KeyError(job_id)
+            result = dict(row)
+            result["result"] = json.loads(result["result"]) if result["result"] else None
+            return result
+
+    def evidence(self, job_id: str):
+        with self._connect() as conn:
+            rows = conn.execute(
+                """SELECT j.ordinal,e.digest,e.source,e.source_date,e.text FROM astra_job_evidence j
+                   JOIN astra_evidence e ON e.digest=j.digest WHERE j.job_id=? ORDER BY j.ordinal""",
+                (job_id,)).fetchall()
+            return [{"id": f"S{row['ordinal']}", **dict(row)} for row in rows]
+
+    def run_once(self, workflow=None):
+        if workflow is None:
+            from codex.services.newsroom_agents import NewsroomAgents
+            workflow = NewsroomAgents()
+        job = self.claim()
+        if job is None:
+            return {"status": "idle"}
+        try:
+            result = workflow.run(job["payload"])
+        except Exception as exc:
+            self.fail(job["id"], job["lease_token"], exc)
+        else:
+            self.complete(job["id"], job["lease_token"], result)
+        return self.get(job["id"])
