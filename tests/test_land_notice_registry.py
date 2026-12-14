@@ -1,0 +1,63 @@
+import hashlib
+import tempfile
+import unittest
+from pathlib import Path
+from codex.services.durable_newsroom_queue import DurableNewsroomQueue
+from codex.services.land_notice_registry import LandNoticeRegistry
+
+
+class LandRegistryTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.queue = DurableNewsroomQueue(str(Path(tmp.name) / "land.db"))
+        self.registry = LandNoticeRegistry(self.queue, "land")
+
+    def notice(self, day, fields, event="挂牌", city="北京"):
+        body = str((day, fields, event, city))
+        saved = self.queue.store_official_document("land", {
+            "url": "https://www.gov.cn/example",
+            "raw_sha256": hashlib.sha256(body.encode()).hexdigest(),
+            "text": body, "date": day,
+            "retrieved_at": day + "T00:00:00Z", "mime_type": "text/plain",
+        })
+        return {"city": city, "parcel_id": "TEST-001", "notice_date": day,
+                "event_type": event, "evidence_digest": saved["digest"], "fields": fields}
+
+    def test_history_and_deduplication(self):
+        old = self.notice("2026-10-01", {"public_facilities": "无偿移交", "sales_conditions": "预售", "far": "2.5"})
+        new = self.notice("2026-11-01", {"public_facilities": "代建回购", "sales_conditions": "现房销售"}, "条件变更")
+        self.assertTrue(self.registry.ingest(new)["inserted"])
+        self.assertTrue(self.registry.ingest(old)["inserted"])
+        self.assertFalse(self.registry.ingest(old)["inserted"])
+        result = LandNoticeRegistry(self.queue, "land").compare("北京", "TEST-001")
+        self.assertEqual(len(result["history"]), 2)
+        change = result["comparisons"][0]
+        self.assertEqual(change["changes"]["public_facilities"], {"before": "无偿移交", "after": "代建回购"})
+        self.assertEqual(change["changes"]["sales_conditions"]["after"], "现房销售")
+        self.assertEqual(change["not_disclosed_after"], ["far"])
+
+    def test_project_and_city_isolation(self):
+        notice = self.notice("2026-10-01", {"far": "2.5"})
+        self.registry.ingest(notice)
+        other = LandNoticeRegistry(self.queue, "other")
+        with self.assertRaises(ValueError):
+            other.ingest(notice)
+        self.assertEqual(other.history("北京", "TEST-001"), [])
+        self.assertEqual(self.registry.history("上海", "TEST-001"), [])
+
+    def test_same_day_order_unknown(self):
+        for value in ("2.5", "3.0"):
+            self.registry.ingest(self.notice("2026-10-01", {"far": value}))
+        change = self.registry.compare("北京", "TEST-001")["comparisons"][0]
+        self.assertEqual(change["status"], "same_day_order_unknown")
+        self.assertEqual(change["changes"], {})
+
+    def test_invalid_fields_and_events(self):
+        notice = self.notice("2026-10-01", {"far": "2.5"})
+        for patch in ({"fields": {"unknown": "x"}}, {"event_type": "unknown"},
+                      {"notice_date": "2026-02-30"}, {"parcel_id": ""},
+                      {"evidence_digest": "missing"}):
+            with self.subTest(patch=patch), self.assertRaises(ValueError):
+                self.registry.ingest({**notice, **patch})
+        self.assertEqual(self.registry.history("北京", "TEST-001"), [])
