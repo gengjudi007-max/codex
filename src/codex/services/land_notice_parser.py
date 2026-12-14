@@ -1,0 +1,63 @@
+"""Conservative extraction from labelled land notice text.
+
+Only explicit labelled fields are captured. Conflicting labels require review;
+no inferred prices, units, dates or parcel identifiers are emitted.
+"""
+from __future__ import annotations
+
+import re
+from datetime import date
+
+LABELS = {
+    "地块编号": "parcel_id", "宗地编号": "parcel_id",
+    "公告日期": "notice_date", "发布日期": "notice_date",
+    "公告类型": "event_type", "城市": "city",
+    "起始价": "starting_price", "起始总价": "starting_price",
+    "成交价": "transaction_price", "成交总价": "transaction_price",
+    "土地面积": "land_area", "计容建筑面积": "floor_area",
+    "容积率": "far", "公建配套": "public_facilities",
+    "销售条件": "sales_conditions", "竞得人": "buyer",
+    "成交日期": "transaction_date",
+}
+EVENTS = {"挂牌", "条件变更", "成交", "流拍", "中止", "撤回", "终止", "恢复出让"}
+REQUIRED = ("city", "parcel_id", "notice_date", "event_type")
+
+
+def parse_land_notice(text: str, evidence_digest: str) -> dict:
+    if not isinstance(text, str) or not text.strip() or len(text) > 100000:
+        raise ValueError("Invalid notice text")
+    if not isinstance(evidence_digest, str) or not re.fullmatch(r"[a-f0-9]{64}", evidence_digest):
+        raise ValueError("Invalid evidence digest")
+    pattern = re.compile(r"^\s*(" + "|".join(map(re.escape, LABELS)) + r")\s*[:：]\s*(.+?)\s*$")
+    found, quotes, conflicts = {}, {}, set()
+    for line in text.splitlines():
+        match = pattern.fullmatch(line)
+        if not match:
+            continue
+        label, value = match.groups()
+        key = LABELS[label]
+        if key in found and found[key] != value:
+            conflicts.add(key)
+        else:
+            found[key] = value
+            quotes[key] = line
+    for key in conflicts:
+        found.pop(key, None)
+        quotes.pop(key, None)
+    issues = ["conflicting:" + k for k in sorted(conflicts)]
+    if "notice_date" in found:
+        try:
+            found["notice_date"] = date.fromisoformat(found["notice_date"]).isoformat()
+        except ValueError:
+            issues.append("invalid:notice_date")
+            found.pop("notice_date")
+    if "event_type" in found and found["event_type"] not in EVENTS:
+        issues.append("invalid:event_type")
+        found.pop("event_type")
+    issues.extend("missing:" + key for key in REQUIRED if key not in found)
+    notice = {key: found[key] for key in REQUIRED if key in found}
+    notice["fields"] = {key: value for key, value in found.items() if key not in REQUIRED}
+    notice["evidence_digest"] = evidence_digest
+    return {"notice": notice, "quotes": quotes, "issues": issues,
+            "status": "review_required" if issues else "candidate",
+            "verification_status": "needs_check"}
