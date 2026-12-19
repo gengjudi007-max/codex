@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import re
 import time
 from datetime import datetime, timezone
 from html.parser import HTMLParser
@@ -28,6 +29,27 @@ def validate_url(url: str) -> str:
     return url
 
 
+def decode_official_text(body: bytes, content_type: str = "") -> str:
+    """Decode explicit Chinese encodings without requests' ISO-8859-1 default."""
+    charset = re.search(r"charset\s*=\s*[\x22\x27]?([a-zA-Z0-9_-]+)", content_type, re.I)
+    if charset is None:
+        head = body[:4096].decode("ascii", errors="ignore")
+        charset = re.search(r"charset\s*=\s*[\x22\x27]?([a-zA-Z0-9_-]+)", head, re.I)
+    if body.startswith(b"\xef\xbb\xbf"):
+        return body.decode("utf-8-sig")
+    if charset:
+        encoding = charset.group(1).lower()
+        if encoding in {"utf-8", "utf8", "gbk", "gb2312", "gb18030", "big5", "ascii"}:
+            return body.decode(encoding)
+        raise ValueError("Unsupported explicit document charset")
+    for encoding in ("utf-8", "gb18030"):
+        try:
+            return body.decode(encoding)
+        except UnicodeDecodeError:
+            continue
+    raise ValueError("Document encoding could not be decoded")
+
+
 class _HTMLText(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -37,12 +59,14 @@ class _HTMLText(HTMLParser):
     def handle_starttag(self, tag, attrs):
         if tag in {"script", "style", "noscript"}:
             self.hidden += 1
-        elif tag in {"p", "div", "br", "tr", "li", "h1", "h2", "h3"}:
+        elif not self.hidden and tag in {"p", "div", "br", "tr", "li", "h1", "h2", "h3"}:
             self.parts.append("\n")
 
     def handle_endtag(self, tag):
         if tag in {"script", "style", "noscript"}:
             self.hidden = max(0, self.hidden - 1)
+        elif not self.hidden and tag in {"p", "div", "tr", "li", "h1", "h2", "h3"}:
+            self.parts.append("\n")
 
     def handle_data(self, data):
         if not self.hidden:
@@ -68,7 +92,8 @@ class OfficialDocumentConnector:
                                        "Accept": "text/html,text/plain,application/pdf"}) as response:
             if response.status_code != 200:
                 raise RuntimeError("Document retrieval failed: HTTP " + str(response.status_code))
-            mime = response.headers.get("Content-Type", "").split(";")[0].strip().lower()
+            content_type = response.headers.get("Content-Type", "")
+            mime = content_type.split(";")[0].strip().lower()
             if mime not in {"text/html", "text/plain", "application/pdf"}:
                 raise ValueError("Unsupported document format")
             chunks = bytearray()
@@ -77,7 +102,6 @@ class OfficialDocumentConnector:
                     raise ValueError("Document retrieval budget exceeded")
                 chunks.extend(chunk)
             body = bytes(chunks)
-            encoding = response.encoding or "utf-8"
         if mime == "application/pdf":
             from pypdf import PdfReader
             reader = PdfReader(io.BytesIO(body))
@@ -85,7 +109,7 @@ class OfficialDocumentConnector:
                 raise ValueError("PDF page budget exceeded")
             text = "\n".join(page.extract_text() or "" for page in reader.pages)
         else:
-            decoded = body.decode(encoding, errors="replace")
+            decoded = decode_official_text(body, content_type)
             if mime == "text/html":
                 parser = _HTMLText()
                 parser.feed(decoded)
@@ -99,4 +123,5 @@ class OfficialDocumentConnector:
                 "retrieved_at": datetime.now(timezone.utc).isoformat(),
                 "raw_sha256": hashlib.sha256(body).hexdigest(), "raw_body": body,
                 "verification_status": "needs_check", "mime_type": mime}
+
 
