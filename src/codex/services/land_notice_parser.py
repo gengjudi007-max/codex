@@ -14,9 +14,9 @@ LABELS = {
     "公告类型": "event_type", "城市": "city",
     "起始价": "starting_price", "起始总价": "starting_price",
     "成交价": "transaction_price", "成交总价": "transaction_price",
-    "土地面积": "land_area", "计容建筑面积": "floor_area",
+    "土地面积": "land_area", "宗地面积": "land_area", "计容建筑面积": "floor_area",
     "容积率": "far", "公建配套": "public_facilities",
-    "销售条件": "sales_conditions", "竞得人": "buyer",
+    "销售条件": "sales_conditions", "商品住房销售条件": "sales_conditions", "竞得人": "buyer",
     "成交日期": "transaction_date",
 }
 EVENTS = {"挂牌", "条件变更", "成交", "流拍", "中止", "撤回", "终止", "恢复出让"}
@@ -47,7 +47,12 @@ def parse_land_notice(text: str, evidence_digest: str) -> dict:
     issues = ["conflicting:" + k for k in sorted(conflicts)]
     if "notice_date" in found:
         try:
-            found["notice_date"] = date.fromisoformat(found["notice_date"]).isoformat()
+            raw_date = found["notice_date"]
+            chinese = re.fullmatch(r"(\d{4})年(\d{1,2})月(\d{1,2})日", raw_date)
+            if chinese:
+                found["notice_date"] = date(*map(int, chinese.groups())).isoformat()
+            else:
+                found["notice_date"] = date.fromisoformat(raw_date).isoformat()
         except ValueError:
             issues.append("invalid:notice_date")
             found.pop("notice_date")
