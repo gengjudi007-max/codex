@@ -1,0 +1,76 @@
+import hashlib
+import tempfile
+import unittest
+from pathlib import Path
+
+from codex.services.durable_newsroom_queue import DurableNewsroomQueue
+from codex.services.land_discovery import GUANGZHOU_INDEX, discover_guangzhou, parse_guangzhou_index
+
+ARTICLE = GUANGZHOU_INDEX + "content/post_123.html"
+HTML = f"""<html><body><a href="content/post_123.html">测试挂牌公告</a>
+<a href="{ARTICLE}">重复</a>
+<a href="https://evil.test/ywpd/tdgl/tdjysc/crgg/content/post_123.html">外站</a>
+<a href="content/post_456.html?x=1">查询参数</a>
+<a href="https://ghzyj.gz.gov.cn:443/ywpd/tdgl/tdjysc/crgg/content/post_456.html">端口</a>
+<a href="https://ghzyj.gz.gov.cn/other/content/post_456.html">其他栏目</a>
+<a href="index_2.html">下一页</a></body></html>"""
+NOTICE = """城市：广州
+宗地编号：TEST-GZ
+公告日期：2026-12-01
+公告类型：挂牌
+公建配套：代建回购"""
+
+
+class Connector:
+    def __init__(self):
+        self.calls = []
+
+    def fetch(self, url, *, authorized=False):
+        assert authorized
+        self.calls.append(url)
+        if url == ARTICLE:
+            text, mime = NOTICE, "text/plain"
+        else:
+            text, mime = HTML, "text/html"
+        body = text.encode()
+        return {"url": url, "source": url, "text": text, "date": "",
+                "raw_sha256": hashlib.sha256(body).hexdigest(), "raw_body": body,
+                "retrieved_at": "2026-12-19T00:00:00Z", "mime_type": mime}
+
+
+class DiscoveryTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.queue = DurableNewsroomQueue(str(Path(tmp.name) / "test.db"))
+        self.connector = Connector()
+
+    def test_only_canonical_article(self):
+        self.assertEqual([r["url"] for r in parse_guangzhou_index(HTML, GUANGZHOU_INDEX)], [ARTICLE])
+        with self.assertRaises(PermissionError):
+            parse_guangzhou_index(HTML, "https://evil.test")
+
+    def test_bounded_discovery_and_explicit_detail_fetch(self):
+        first = discover_guangzhou(self.queue, "land", authorized=True, pages=2,
+                                   connector=self.connector)
+        self.assertEqual(len(first["candidates"]), 1)
+        self.assertEqual(len(first["index_snapshots"]), 2)
+        self.assertNotIn(ARTICLE, self.connector.calls)
+        self.assertEqual(first["deferred_details"], 1)
+        self.assertFalse(first["publication_authorized"])
+        second = discover_guangzhou(self.queue, "land", authorized=True, pages=1,
+                                    fetch_details=True, connector=self.connector)
+        self.assertEqual(second["details"]["candidates"][0]["parcel_id"], "TEST-GZ")
+        self.assertEqual(second["deferred_details"], 0)
+        third = discover_guangzhou(self.queue, "land", authorized=True, pages=1,
+                                   fetch_details=True, connector=self.connector)
+        self.assertEqual(third["details"]["candidates"], [])
+
+    def test_reject_unauthorized_and_invalid_budget(self):
+        with self.assertRaises(PermissionError):
+            discover_guangzhou(self.queue, "land", connector=self.connector)
+        for kwargs in ({"pages": 6}, {"max_details": 25}, {"pages": True}):
+            with self.assertRaises(ValueError):
+                discover_guangzhou(self.queue, "land", authorized=True,
+                                   connector=self.connector, **kwargs)
+        self.assertEqual(self.connector.calls, [])
