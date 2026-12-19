@@ -16,7 +16,7 @@ structured observations even if page chrome changes, reports explicit errors and
 review items, and never authorizes publication. It does not itself discover notices,
 establish a complete current listing/30-day baseline, or automatically parse all
 real-world notice formats (including multi-parcel tables). Such documents must be
-reviewed. Only explicitly labelled single-parcel notices are extracted today.
+reviewed. Explicit independent labelled parcel blocks are also supported; real tables remain review-only.
 
 ### Guangzhou bounded index discovery
 
@@ -65,3 +65,5 @@ tested separately before asserting full coverage.
 - 2026-12-19: verified fe0398e98c1e4e932460e8ca626bf56bc605b1d1 CI #254 and newsroom-os-ci #128 passed. Discovery continuation metadata cddf40a539bcf446856681a2e4a2e69bd037b2aa; regression db610452b4b4c5d8a1d673ea8c476a21f7b5757a. CI observed: []. No local test execution this run. Offsets do not establish earlier batch coverage. Xi'an official 2026-10-28 notice https://zygh.xa.gov.cn/ywpd/tdcrgg/zpgcrgg/2115058672871788545.html confirms multi-row grouped headers; 2026-09-15 termination https://zygh.xa.gov.cn/ywpd/tdcrgg/zpgcrgg/2099714649207402497.html confirms prose-only event format. Next: source-specific table and termination parsing, retain parcel-level evidence; live connector verification still pending.
 
 - 2026-12-19: head 210e88bbb824071d01c603fc88bed6e4683c9d64 CI #257 and newsroom-os-ci #136 passed. Added explicit independent labelled parcel block parser c63d4c55bf45f72e7352ae8f7083a5486112b959, regression tests db1d915b3d743c76a80824bc24510bb200f58f6d. New CI not yet confirmed; no local execution. Standalone parser only, not wired to monitoring; no claim of real HTML table coverage. Official reference https://zygh.xa.gov.cn/ywpd/tdcrgg/zpgcrgg/2115058672871788545.html (2026-10-28). Next: extract real table rows with grouped headers, associate parcel-specific clauses and integrate with monitor. Live interfaces remain unverified.
+
+- 2026-12-19: integrated monitor head c4d13318740e8128e4021e09e186281dc4701c86 passed CI #260 and newsroom-os-ci #144. Fixed repeated identical parcel IDs bypassing block review in 1ddb186e296de2b1202a09c439407d8bb10a1d08; regression a2ff24a2cbadd0cada849b44c86b0a32f04581ba. CI observed: []. No local execution. Repeated explicit ID lines now require independent block parsing, conservatively reviewing ambiguous formatting. Official Xi'an index https://zygh.xa.gov.cn/ywpd/tdcrgg/zpgcrgg/1.html rechecked; November 21 notice 24 and November 20 notice 23 listed. Next: real grouped table fixtures and live connector validation; no production merge.
