@@ -75,6 +75,13 @@ class ModelOrchestrator:
         risk_level = self._risk_level(topic, signals, risk_preference)
 
         decision = self._decision_by_type(resolved_type, topic, signals, data_scope, risk_level)
+        # Reserve final review before enforcing the support-agent limit.
+        support = list(dict.fromkeys(decision.support_models))
+        support = [role for role in support if role not in {decision.primary_model, "final_check"}]
+        decision.support_models = support[:2] + ["final_check"]
+        decision.suppressed_models = self._suppress_except(
+            [decision.primary_model] + decision.support_models
+        )
         return asdict(decision)
 
     def _decision_by_type(

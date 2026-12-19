@@ -1,0 +1,67 @@
+# Newsroom OS 3.0 — delivery acceptance checklist
+
+Keep the upgrade branch separate from main until the acceptance gates pass.
+Do not mistake simulated connectors, model stubs, or a green unit-test run for
+production readiness.
+
+## Land monitoring
+
+`codex land-monitor approved-land.json --project land --db data/newsroom.db --authorize-research --baseline`
+
+Input is a JSON array of explicit city and HTTPS notice URL pairs, e.g.
+`[{"city":"西安","url":"https://zygh.xa.gov.cn/ywpd/tdcrgg/zpgcrgg/2115058672871788545.html"}]`.
+Remove --baseline for subsequent runs. The command collects approved URLs only,
+retains source URL/document fingerprints and parcel histories, suppresses identical
+structured observations even if page chrome changes, reports explicit errors and
+review items, and never authorizes publication. It does not itself discover notices,
+establish a complete current listing/30-day baseline, or automatically parse all
+real-world notice formats (including multi-parcel tables). Such documents must be
+reviewed. Only explicitly labelled single-parcel notices are extracted today.
+
+### Guangzhou bounded index discovery
+
+`codex land-discover --project land --db data/newsroom.db --pages 2 --authorize-research`
+
+The official Guangzhou listing is https://ghzyj.gz.gov.cn/ywpd/tdgl/tdjysc/crgg/ (page two: index_2.html).
+Discovery reads 1–5 configured index pages, archives originals and fingerprints, and returns canonical same-host notice links with source evidence. Add `--fetch-details --max-details 24` to explicitly authorize bounded retrieval; use `--detail-offset` for additional batches. This covers configured pages only, not a complete 30-day or active-listing baseline. Live Python retrieval is unverified. Existing raw fingerprints with conflicting newly decoded text require review rather than overwriting their old extraction.
+
+### Official source directory (research links, not tested live connector endpoints)
+
+- Beijing: https://ghzrzyw.beijing.gov.cn/zhengwuxinxi/tzgg/sj/202101/t20210106_2199054.html ; https://ggzyfw.beijing.gov.cn/xycrcrgg/index.html
+- Shanghai: https://biz.ghzyj.sh.gov.cn/shtdsc/wz/wzxx/7E5EB0DDE9764B41E63CF8B613E18114.jhtml
+- Guangzhou: https://ghzyj.gz.gov.cn/ywpd/tdgl/tdjysc/crgg/content/post_9981106.html
+- Shenzhen: https://pnr.sz.gov.cn/attachment/0/812/812320/9049545.pdf
+- Hangzhou: https://www.hhtz.gov.cn/col/col1229250261/art/2026/art_cd9abf9792d44427a96e08d55cc0a4f4.html
+- Chengdu: candidate https://www.cdggzy.com/ ; not enabled pending endpoint and security verification.
+- Xi'an: https://zygh.xa.gov.cn/ywpd/tdcrgg/zpgcrgg/1.html
+
+## Acceptance gates
+
+- [x] Explicit gateway authorization, project-scoped evidence and source fingerprints
+- [x] Durable queue, bounded research rounds and land registry
+- [x] Local incremental land monitoring tests with injected connector
+- [ ] All seven official source connections executed against live notices
+- [x] Guangzhou bounded index discovery and pagination (injected connector tests)
+- [ ] Real multi-parcel HTML/PDF fixtures, other city discovery, 30-day baseline
+- [ ] Public facilities and sales-condition parsing with source quotations
+- [ ] Exchange disclosures, policy, financial reports and REITs specialized connectors
+- [ ] Live model API test with supported model, credentials and budget
+- [ ] End-to-end desktop/API installation and workflow verification
+- [ ] Production deployment, backup, incident/recovery testing and final acceptance
+
+The source directory was assembled from publicly indexed documents. The restricted
+development environment could not verify live network connectivity; it must be
+tested separately before asserting full coverage.
+
+## 2026-12-19 engineering checkpoint
+
+- Previous head 6f7702ed29d196478a61dde2b9ee6eb8427e492c: CI #249 and newsroom-os-ci #112 passed.
+- Parser f815da17ff3f26d92c9650e6bfd0f424e80b288a supports explicit Chinese dates and field aliases; regression tests f585312acd532f79816453b08672b1709773b81a. CI at inspection: [{"name":"newsroom-os-ci","status":"queued","conclusion":null},{"name":"CI","status":"queued","conclusion":null}].
+- Chengdu government source candidate: https://mpnr.chengdu.gov.cn/ (official planning bureau documents indexed, land listing endpoint not verified; not enabled).
+- Next: bounded notice-link discovery, real source fixtures, multi-parcel parsing and live connector validation. No production merge.
+
+- Guangzhou discovery 293a0a5508a2720eae7cecbb1c8ba20f9cad8360; tests b2a952e5b2356f7faa577113b3f9bbf393987fc1; CLI 54d00a8828f5cc80cb3aae3666eebce2faeba634. Local 14 land tests and 3 encoding tests passed using prior parser snapshot; remote CI pending. Real index and page-two path inspected through web search (not live Python connector verification).
+
+- 2026-12-19: verified fe0398e98c1e4e932460e8ca626bf56bc605b1d1 CI #254 and newsroom-os-ci #128 passed. Discovery continuation metadata cddf40a539bcf446856681a2e4a2e69bd037b2aa; regression db610452b4b4c5d8a1d673ea8c476a21f7b5757a. CI observed: []. No local test execution this run. Offsets do not establish earlier batch coverage. Xi'an official 2026-10-28 notice https://zygh.xa.gov.cn/ywpd/tdcrgg/zpgcrgg/2115058672871788545.html confirms multi-row grouped headers; 2026-09-15 termination https://zygh.xa.gov.cn/ywpd/tdcrgg/zpgcrgg/2099714649207402497.html confirms prose-only event format. Next: source-specific table and termination parsing, retain parcel-level evidence; live connector verification still pending.
+
+- 2026-12-19: head 210e88bbb824071d01c603fc88bed6e4683c9d64 CI #257 and newsroom-os-ci #136 passed. Added explicit independent labelled parcel block parser c63d4c55bf45f72e7352ae8f7083a5486112b959, regression tests db1d915b3d743c76a80824bc24510bb200f58f6d. New CI not yet confirmed; no local execution. Standalone parser only, not wired to monitoring; no claim of real HTML table coverage. Official reference https://zygh.xa.gov.cn/ywpd/tdcrgg/zpgcrgg/2115058672871788545.html (2026-10-28). Next: extract real table rows with grouped headers, associate parcel-specific clauses and integrate with monitor. Live interfaces remain unverified.
