@@ -44,3 +44,10 @@ reviewed. Only explicitly labelled single-parcel notices are extracted today.
 The source directory was assembled from publicly indexed documents. The restricted
 development environment could not verify live network connectivity; it must be
 tested separately before asserting full coverage.
+
+## 2026-12-19 engineering checkpoint
+
+- Previous head 6f7702ed29d196478a61dde2b9ee6eb8427e492c: CI #249 and newsroom-os-ci #112 passed.
+- Parser f815da17ff3f26d92c9650e6bfd0f424e80b288a supports explicit Chinese dates and field aliases; regression tests f585312acd532f79816453b08672b1709773b81a. CI at inspection: [{"name":"newsroom-os-ci","status":"queued","conclusion":null},{"name":"CI","status":"queued","conclusion":null}].
+- Chengdu government source candidate: https://mpnr.chengdu.gov.cn/ (official planning bureau documents indexed, land listing endpoint not verified; not enabled).
+- Next: bounded notice-link discovery, real source fixtures, multi-parcel parsing and live connector validation. No production merge.
