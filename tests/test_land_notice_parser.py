@@ -47,3 +47,13 @@ class LandParserTests(unittest.TestCase):
     def test_invalid_chinese_date(self):
         result = parse_land_notice(TEXT.replace("2026-12-01", "2026年2月30日"), "a" * 64)
         self.assertIn("invalid:notice_date", result["issues"])
+
+    def test_xian_explicit_labels_and_price_unit(self):
+        result = parse_land_notice(TEXT.replace("宗地编号", "地籍编号")
+                                   .replace("起始总价：22亿元", "挂牌起始价（万元）：220000")
+                                   + "\n出让面积：1000平方米", "a" * 64)
+        self.assertEqual(result["status"], "candidate")
+        self.assertEqual(result["notice"]["parcel_id"], "TEST-001")
+        self.assertEqual(result["notice"]["fields"]["starting_price"], "220000万元")
+        self.assertEqual(result["quotes"]["starting_price"], "挂牌起始价（万元）：220000")
+        self.assertEqual(result["notice"]["fields"]["land_area"], "1000平方米")
