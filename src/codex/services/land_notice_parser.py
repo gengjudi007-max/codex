@@ -9,12 +9,12 @@ import re
 from datetime import date
 
 LABELS = {
-    "地块编号": "parcel_id", "宗地编号": "parcel_id",
+    "地块编号": "parcel_id", "宗地编号": "parcel_id", "地籍编号": "parcel_id",
     "公告日期": "notice_date", "发布日期": "notice_date",
     "公告类型": "event_type", "城市": "city",
-    "起始价": "starting_price", "起始总价": "starting_price",
+    "起始价": "starting_price", "起始总价": "starting_price", "挂牌起始价（万元）": "starting_price",
     "成交价": "transaction_price", "成交总价": "transaction_price",
-    "土地面积": "land_area", "宗地面积": "land_area", "计容建筑面积": "floor_area",
+    "土地面积": "land_area", "宗地面积": "land_area", "出让面积": "land_area", "计容建筑面积": "floor_area",
     "容积率": "far", "公建配套": "public_facilities",
     "销售条件": "sales_conditions", "商品住房销售条件": "sales_conditions", "竞得人": "buyer",
     "成交日期": "transaction_date",
@@ -36,6 +36,8 @@ def parse_land_notice(text: str, evidence_digest: str) -> dict:
             continue
         label, value = match.groups()
         key = LABELS[label]
+        if label == "挂牌起始价（万元）" and re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", value):
+            value += "万元"
         if key in found and found[key] != value:
             conflicts.add(key)
         else:
