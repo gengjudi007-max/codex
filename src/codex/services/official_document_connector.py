@@ -97,6 +97,6 @@ class OfficialDocumentConnector:
             raise ValueError("Empty or oversized extracted document")
         return {"source": url, "url": url, "date": "", "text": text,
                 "retrieved_at": datetime.now(timezone.utc).isoformat(),
-                "raw_sha256": hashlib.sha256(body).hexdigest(),
+                "raw_sha256": hashlib.sha256(body).hexdigest(), "raw_body": body,
                 "verification_status": "needs_check", "mime_type": mime}
 
