@@ -56,6 +56,13 @@ research_loop_parser.add_argument("--max-rounds", type=int, default=3)
 research_loop_parser.add_argument("--approve-url", action="append", default=[])
 research_loop_parser.add_argument("--authorize-research", action="store_true", required=True)
 
+land_parser = subparsers.add_parser("land-monitor")
+land_parser.add_argument("input", help="JSON array of explicit city/url pairs")
+land_parser.add_argument("--project", required=True)
+land_parser.add_argument("--db", default="data/newsroom.db")
+land_parser.add_argument("--baseline", action="store_true")
+land_parser.add_argument("--authorize-research", action="store_true", required=True)
+
 queue_parser = subparsers.add_parser("astra-queue")
 queue_parser.add_argument("--db", default="data/newsroom.db")
 queue_commands = queue_parser.add_subparsers(dest="action", required=True)
@@ -90,6 +97,12 @@ def main() -> None:
         result = build_control_center()
     elif args.command == "executive":
         result = run_executive_intelligence()
+    elif args.command == "land-monitor":
+        from codex.services.durable_newsroom_queue import DurableNewsroomQueue
+        from codex.services.land_monitor import run_land_monitor
+        sources = json.loads(Path(args.input).read_text(encoding="utf-8"))
+        result = run_land_monitor(DurableNewsroomQueue(args.db), args.project, sources,
+                                  authorized=args.authorize_research, baseline=args.baseline)
     elif args.command == "research-loop":
         from codex.services.durable_newsroom_queue import DurableNewsroomQueue
         from codex.services.research_loop import ResearchLoop
@@ -143,3 +156,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
