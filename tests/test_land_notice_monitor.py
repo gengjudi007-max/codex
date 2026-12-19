@@ -1,0 +1,79 @@
+import hashlib
+import tempfile
+import unittest
+from pathlib import Path
+
+from codex.services.durable_newsroom_queue import DurableNewsroomQueue
+from codex.services.land_monitor import run_land_monitor
+
+URL = "https://ghzrzyw.beijing.gov.cn/test"
+TEXT = """城市：北京
+地块编号：TEST-01
+公告日期：2026-12-01
+公告类型：挂牌
+销售条件：现房销售
+公建配套：无偿移交"""
+
+
+class Connector:
+    def __init__(self):
+        self.text = TEXT
+        self.fail = False
+
+    def fetch(self, url, *, authorized=False):
+        assert authorized
+        if self.fail:
+            raise RuntimeError("offline")
+        return {"url": url, "source": url, "text": self.text, "date": "",
+                "raw_sha256": hashlib.sha256(self.text.encode()).hexdigest(),
+                "retrieved_at": "2026-12-02T00:00:00Z", "mime_type": "text/plain"}
+
+
+class MonitorTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.queue = DurableNewsroomQueue(str(Path(tmp.name) / "land.db"))
+        self.connector = Connector()
+
+    def run_monitor(self, **kwargs):
+        return run_land_monitor(self.queue, "land", [{"city": "北京", "url": URL}],
+                                authorized=True, connector=self.connector, **kwargs)
+
+    def test_incremental_and_persistent(self):
+        first = self.run_monitor(baseline=True)
+        self.assertEqual(len(first["candidates"]), 1)
+        self.assertTrue(first["candidates"][0]["baseline"])
+        self.assertEqual(first["candidates"][0]["url"], URL)
+        second = self.run_monitor()
+        self.assertEqual(second["candidates"], [])
+        self.assertEqual(len(second["unchanged"]), 1)
+        self.connector.text += "\n其他信息：新增页脚"
+        self.assertEqual(self.run_monitor()["candidates"], [])
+        self.connector.text = TEXT.replace("2026-12-01", "2026-12-02").replace(
+            "挂牌", "条件变更").replace("无偿移交", "代建及回购")
+        third = self.run_monitor()
+        self.assertEqual(len(third["candidates"]), 1)
+        changes = third["candidates"][0]["comparisons"]
+        self.assertTrue(any(c["changes"].get("public_facilities", {}).get("after")
+                            == "代建及回购" for c in changes))
+        self.assertFalse(third["publication_authorized"])
+
+    def test_review_and_failure(self):
+        self.connector.text = TEXT.replace("北京", "上海")
+        result = self.run_monitor()
+        self.assertEqual(result["candidates"], [])
+        self.assertIn("city_mismatch", result["reviews"][0]["issues"])
+        self.connector.fail = True
+        result = self.run_monitor()
+        self.assertEqual(result["status"], "partial")
+        self.assertEqual(len(result["failures"]), 1)
+
+    def test_reject_mismatched_host_and_unauthorized(self):
+        for city, url in (("上海", URL), ("北京", "https://ghzrzyw.beijing.gov.cn.evil.test/"),
+                          ("成都", "https://www.gov.cn/")):
+            with self.assertRaises(PermissionError):
+                run_land_monitor(self.queue, "land", [{"city": city, "url": url}],
+                                 authorized=True, connector=self.connector)
+        with self.assertRaises(PermissionError):
+            run_land_monitor(self.queue, "land", [{"city": "北京", "url": URL}])
