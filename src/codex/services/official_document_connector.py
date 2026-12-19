@@ -8,7 +8,6 @@ from datetime import datetime, timezone
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
 
-import requests
 
 OFFICIAL_DOMAINS = (
     "gov.cn", "sse.com.cn", "szse.cn", "hkexnews.hk", "cninfo.com.cn",
@@ -52,7 +51,10 @@ class _HTMLText(HTMLParser):
 
 class OfficialDocumentConnector:
     def __init__(self, session=None):
-        self.session = session or requests.Session()
+        if session is None:
+            import requests
+            session = requests.Session()
+        self.session = session
         self.session.trust_env = False
 
     def fetch(self, url: str, *, authorized: bool = False):
@@ -97,3 +99,4 @@ class OfficialDocumentConnector:
                 "retrieved_at": datetime.now(timezone.utc).isoformat(),
                 "raw_sha256": hashlib.sha256(body).hexdigest(),
                 "verification_status": "needs_check", "mime_type": mime}
+
