@@ -59,6 +59,22 @@ class MonitorTests(unittest.TestCase):
                             == "代建及回购" for c in changes))
         self.assertFalse(third["publication_authorized"])
 
+    def test_independent_parcels_and_repeat(self):
+        self.connector.text = TEXT + "\n\n" + TEXT.replace("TEST-01", "TEST-02").replace("无偿移交", "代建及回购")
+        result = self.run_monitor()
+        self.assertEqual(len(result["candidates"]), 2)
+        self.assertEqual(result["reviews"], [])
+        self.assertEqual(len(self.run_monitor()["unchanged"]), 2)
+        self.assertFalse(result["publication_authorized"])
+
+    def test_incomplete_second_parcel_requires_review(self):
+        self.connector.text = TEXT + "\n\n地块编号：TEST-02"
+        result = self.run_monitor()
+        self.assertEqual(len(result["candidates"]), 1)
+        self.assertEqual(len(result["reviews"]), 1)
+        self.assertIn("missing:city", result["reviews"][0]["issues"])
+        self.assertEqual(result["status"], "partial")
+
     def test_review_and_failure(self):
         self.connector.text = TEXT.replace("北京", "上海")
         result = self.run_monitor()
