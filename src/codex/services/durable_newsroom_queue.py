@@ -46,6 +46,13 @@ CREATE TABLE IF NOT EXISTS astra_official_documents (
     retrieved_at TEXT NOT NULL, mime_type TEXT NOT NULL,
     PRIMARY KEY(project_id,url,raw_sha256)
 );
+CREATE TABLE IF NOT EXISTS astra_official_raw (
+    project_id TEXT NOT NULL, url TEXT NOT NULL, raw_sha256 TEXT NOT NULL,
+    body BLOB NOT NULL,
+    PRIMARY KEY(project_id,url,raw_sha256),
+    FOREIGN KEY(project_id,url,raw_sha256)
+        REFERENCES astra_official_documents(project_id,url,raw_sha256)
+);
 CREATE TABLE IF NOT EXISTS astra_job_evidence (
     job_id TEXT NOT NULL REFERENCES astra_jobs(id),
     ordinal INTEGER NOT NULL,
@@ -209,7 +216,7 @@ class DurableNewsroomQueue:
                     for row in rows]
 
     def store_official_document(self, project_id: str, document: dict[str, Any]):
-        from codex.services.official_document_connector import validate_url
+        from codex.services.official_document_connector import validate_url, MAX_BYTES
         import re
         url = validate_url(document["url"])
         raw_hash = document["raw_sha256"]
@@ -219,6 +226,11 @@ class DurableNewsroomQueue:
             raise ValueError("Invalid project")
         if not isinstance(document["text"], str) or not document["text"].strip() or len(document["text"]) > 100000:
             raise ValueError("Invalid document text")
+        body = document.get("raw_body")
+        if body is not None and (not isinstance(body, bytes) or not body
+                                 or len(body) > MAX_BYTES
+                                 or hashlib.sha256(body).hexdigest() != raw_hash):
+            raise ValueError("Raw document integrity check failed")
         normalized = {"source": url, "date": str(document.get("date", "")), "text": document["text"]}
         digest = hashlib.sha256(encode(normalized).encode("utf-8")).hexdigest()
         now = time.time()
@@ -233,7 +245,26 @@ class DurableNewsroomQueue:
                 (project_id, url, raw_hash)).fetchone()
             if stored["digest"] != digest:
                 raise ValueError("Document fingerprint conflicts with stored extraction")
-        return {**dict(stored), "verification_status": "needs_check"}
+            if body is not None:
+                conn.execute("INSERT OR IGNORE INTO astra_official_raw VALUES(?,?,?,?)",
+                             (project_id, url, raw_hash, body))
+            archived = conn.execute(
+                "SELECT 1 FROM astra_official_raw WHERE project_id=? AND url=? AND raw_sha256=?",
+                (project_id, url, raw_hash)).fetchone() is not None
+        return {**dict(stored), "raw_archived": archived, "verification_status": "needs_check"}
+
+    def official_raw_document(self, project_id: str, url: str, raw_sha256: str) -> bytes:
+        """Retrieve a project-scoped original and verify its integrity."""
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT body FROM astra_official_raw WHERE project_id=? AND url=? AND raw_sha256=?",
+                (project_id, url, raw_sha256)).fetchone()
+        if row is None:
+            raise KeyError("Archived original unavailable")
+        body = bytes(row["body"])
+        if hashlib.sha256(body).hexdigest() != raw_sha256:
+            raise ValueError("Archived original integrity check failed")
+        return body
 
     def official_documents(self, project_id: str, limit: int = 100):
         if not 1 <= limit <= 1000:
@@ -313,3 +344,4 @@ class JobCheckpoint:
             self._assert_lease(conn)
             conn.execute("INSERT OR IGNORE INTO astra_stage_checkpoints VALUES(?,?,?,?)",
                          (self.job_id, fingerprint, encode(result), time.time()))
+
