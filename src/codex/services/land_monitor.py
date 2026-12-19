@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from urllib.parse import urlsplit
 
-from codex.services.land_notice_parser import parse_land_notice
+from codex.services.land_notice_parser import parse_land_notice, parse_labelled_parcel_blocks
 from codex.services.land_notice_registry import LandNoticeRegistry
 from codex.services.tool_gateway import ToolGateway
 
@@ -54,27 +54,31 @@ def run_land_monitor(queue, project_id, sources, *, authorized=False,
         try:
             document = gateway.execute("fetch_official_document", {"url": url})[0]
             parsed = parse_land_notice(document["text"], document["digest"])
+            parcels = [parsed]
+            if "conflicting:parcel_id" in parsed["issues"]:
+                parcels = parse_labelled_parcel_blocks(document["text"], document["digest"])["parcels"]
             provenance = {"city": city, "url": url, "evidence_digest": document["digest"],
                           "raw_sha256": document["raw_sha256"]}
-            notice = parsed["notice"]
-            if notice.get("city") != city:
-                parsed["issues"].append("city_mismatch")
-            if parsed["issues"]:
-                reviews.append({**provenance, "issues": parsed["issues"],
-                                "quotes": parsed["quotes"]})
-                continue
-            history = registry.history(city, notice["parcel_id"])
-            same = [row for row in history if all(
-                row[key] == notice[key] for key in ("notice_date", "event_type", "fields"))]
-            saved = registry.ingest(notice)
-            if same or not saved["inserted"]:
-                unchanged.append({**provenance, "parcel_id": notice["parcel_id"]})
-                continue
-            comparisons = registry.compare(city, notice["parcel_id"])["comparisons"]
-            candidates.append({**saved, **provenance, "quotes": parsed["quotes"],
-                               "comparisons": [item for item in comparisons
-                                               if saved["digest"] in (item["before"], item["after"])],
-                               "baseline": bool(baseline)})
+            for parsed in parcels:
+                notice = parsed["notice"]
+                if notice.get("city") != city:
+                    parsed["issues"].append("city_mismatch")
+                if parsed["issues"]:
+                    reviews.append({**provenance, "issues": parsed["issues"],
+                                    "quotes": parsed["quotes"]})
+                    continue
+                history = registry.history(city, notice["parcel_id"])
+                same = [row for row in history if all(
+                    row[key] == notice[key] for key in ("notice_date", "event_type", "fields"))]
+                saved = registry.ingest(notice)
+                if same or not saved["inserted"]:
+                    unchanged.append({**provenance, "parcel_id": notice["parcel_id"]})
+                    continue
+                comparisons = registry.compare(city, notice["parcel_id"])["comparisons"]
+                candidates.append({**saved, **provenance, "quotes": parsed["quotes"],
+                                   "comparisons": [item for item in comparisons
+                                                   if saved["digest"] in (item["before"], item["after"])],
+                                   "baseline": bool(baseline)})
         except Exception as exc:
             failures.append({"city": city, "url": url, "error_type": type(exc).__name__})
     return {"status": "partial" if reviews or failures else "supplied_urls_processed",
