@@ -107,11 +107,16 @@ def discover_guangzhou(queue, project_id, *, authorized=False, pages=2,
         details = run_land_monitor(queue, project_id,
             [{"city": item["city"], "url": item["url"]} for item in batch],
             authorized=True, connector=connector)
+    # Offset skips candidates; it does not prove earlier batches were processed.
+    # Report both sides of the current window as unprocessed in this invocation.
     deferred = len(selected) - len(batch) if fetch_details else len(selected)
+    skipped_before = min(detail_offset, len(selected)) if fetch_details else 0
+    next_offset = detail_offset + len(batch) if fetch_details and batch and detail_offset + len(batch) < len(selected) else None
     partial = bool(failures or deferred or (details and details["status"] == "partial"))
     return {"status": "partial" if partial else "index_pages_processed",
             "coverage": "configured_guangzhou_index_pages_only",
             "candidates": selected, "index_snapshots": snapshots, "failures": failures,
             "details": details, "deferred_details": deferred, "detail_offset": detail_offset,
+            "skipped_before": skipped_before, "next_detail_offset": next_offset,
             "tool_audit": gateway.audit, "verification_status": "needs_check",
             "publication_authorized": False}
