@@ -13,10 +13,17 @@ Input is a JSON array of explicit city and HTTPS notice URL pairs, e.g.
 Remove --baseline for subsequent runs. The command collects approved URLs only,
 retains source URL/document fingerprints and parcel histories, suppresses identical
 structured observations even if page chrome changes, reports explicit errors and
-review items, and never authorizes publication. It does not yet discover notices,
+review items, and never authorizes publication. It does not itself discover notices,
 establish a complete current listing/30-day baseline, or automatically parse all
 real-world notice formats (including multi-parcel tables). Such documents must be
 reviewed. Only explicitly labelled single-parcel notices are extracted today.
+
+### Guangzhou bounded index discovery
+
+`codex land-discover --project land --db data/newsroom.db --pages 2 --authorize-research`
+
+The official Guangzhou listing is https://ghzyj.gz.gov.cn/ywpd/tdgl/tdjysc/crgg/ (page two: index_2.html).
+Discovery reads 1–5 configured index pages, archives originals and fingerprints, and returns canonical same-host notice links with source evidence. Add `--fetch-details --max-details 24` to explicitly authorize bounded retrieval; use `--detail-offset` for additional batches. This covers configured pages only, not a complete 30-day or active-listing baseline. Live Python retrieval is unverified. Existing raw fingerprints with conflicting newly decoded text require review rather than overwriting their old extraction.
 
 ### Official source directory (research links, not tested live connector endpoints)
 
@@ -34,7 +41,8 @@ reviewed. Only explicitly labelled single-parcel notices are extracted today.
 - [x] Durable queue, bounded research rounds and land registry
 - [x] Local incremental land monitoring tests with injected connector
 - [ ] All seven official source connections executed against live notices
-- [ ] Real multi-parcel HTML/PDF fixtures, discovery and pagination, 30-day baseline
+- [x] Guangzhou bounded index discovery and pagination (injected connector tests)
+- [ ] Real multi-parcel HTML/PDF fixtures, other city discovery, 30-day baseline
 - [ ] Public facilities and sales-condition parsing with source quotations
 - [ ] Exchange disclosures, policy, financial reports and REITs specialized connectors
 - [ ] Live model API test with supported model, credentials and budget
@@ -51,3 +59,5 @@ tested separately before asserting full coverage.
 - Parser f815da17ff3f26d92c9650e6bfd0f424e80b288a supports explicit Chinese dates and field aliases; regression tests f585312acd532f79816453b08672b1709773b81a. CI at inspection: [{"name":"newsroom-os-ci","status":"queued","conclusion":null},{"name":"CI","status":"queued","conclusion":null}].
 - Chengdu government source candidate: https://mpnr.chengdu.gov.cn/ (official planning bureau documents indexed, land listing endpoint not verified; not enabled).
 - Next: bounded notice-link discovery, real source fixtures, multi-parcel parsing and live connector validation. No production merge.
+
+- Guangzhou discovery 293a0a5508a2720eae7cecbb1c8ba20f9cad8360; tests b2a952e5b2356f7faa577113b3f9bbf393987fc1; CLI 54d00a8828f5cc80cb3aae3666eebce2faeba634. Local 14 land tests and 3 encoding tests passed using prior parser snapshot; remote CI pending. Real index and page-two path inspected through web search (not live Python connector verification).
