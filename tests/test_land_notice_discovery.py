@@ -74,3 +74,15 @@ class DiscoveryTests(unittest.TestCase):
                 discover_guangzhou(self.queue, "land", authorized=True,
                                    connector=self.connector, **kwargs)
         self.assertEqual(self.connector.calls, [])
+
+    def test_index_explicit_charset_is_preserved(self):
+        class GBConnector(Connector):
+            def fetch(self, url, *, authorized=False):
+                doc = super().fetch(url, authorized=authorized)
+                body = ('<meta charset="gb18030">' + HTML).encode("gb18030")
+                doc.update(raw_body=body, raw_sha256=hashlib.sha256(body).hexdigest())
+                return doc
+        result = discover_guangzhou(self.queue, "land", authorized=True, pages=1,
+                                    connector=GBConnector())
+        self.assertEqual(result["failures"], [])
+        self.assertEqual(result["candidates"][0]["title"], "测试挂牌公告")
