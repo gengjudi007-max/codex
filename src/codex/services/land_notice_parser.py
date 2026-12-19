@@ -68,3 +68,26 @@ def parse_land_notice(text: str, evidence_digest: str) -> dict:
     return {"notice": notice, "quotes": quotes, "issues": issues,
             "status": "review_required" if issues else "candidate",
             "verification_status": "needs_check"}
+
+
+def parse_labelled_parcel_blocks(text: str, evidence_digest: str) -> dict:
+    """Parse explicit independent parcel blocks separated by blank lines.
+
+    No shared metadata inheritance: incomplete blocks stay under review.
+    This is not an HTML table parser.
+    """
+    if not isinstance(text, str) or not text.strip() or len(text) > 100000:
+        raise ValueError("Invalid notice text")
+    blocks = re.split(r"\n[ \t\r]*\n", text.strip())
+    if len(blocks) > 100:
+        raise ValueError("Parcel block budget exceeded")
+    results = [parse_land_notice(block, evidence_digest) for block in blocks]
+    ids = [item["notice"].get("parcel_id") for item in results]
+    duplicates = {pid for pid in ids if pid and ids.count(pid) > 1}
+    for item in results:
+        if item["notice"].get("parcel_id") in duplicates:
+            item["issues"].append("duplicate:parcel_id")
+            item["status"] = "review_required"
+    return {"parcels": results,
+            "status": "review_required" if any(item["issues"] for item in results) else "candidate",
+            "verification_status": "needs_check", "publication_authorized": False}
