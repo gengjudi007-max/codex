@@ -57,3 +57,22 @@ class LandParserTests(unittest.TestCase):
         self.assertEqual(result["notice"]["fields"]["starting_price"], "220000万元")
         self.assertEqual(result["quotes"]["starting_price"], "挂牌起始价（万元）：220000")
         self.assertEqual(result["notice"]["fields"]["land_area"], "1000平方米")
+
+
+    def test_independent_parcel_blocks(self):
+        from codex.services.land_notice_parser import parse_labelled_parcel_blocks
+        second = TEXT.replace("TEST-001", "TEST-002").replace("代建及回购", "无偿移交")
+        result = parse_labelled_parcel_blocks(TEXT + "\n\n" + second, "a" * 64)
+        self.assertEqual(result["status"], "candidate")
+        self.assertEqual([p["notice"]["fields"]["public_facilities"] for p in result["parcels"]],
+                         ["代建及回购", "无偿移交"])
+        self.assertFalse(result["publication_authorized"])
+
+    def test_duplicate_and_incomplete_blocks_require_review(self):
+        from codex.services.land_notice_parser import parse_labelled_parcel_blocks
+        result = parse_labelled_parcel_blocks(TEXT + "\n\n" + TEXT, "a" * 64)
+        self.assertEqual(result["status"], "review_required")
+        self.assertTrue(all("duplicate:parcel_id" in p["issues"] for p in result["parcels"]))
+        result = parse_labelled_parcel_blocks(TEXT + "\n\n宗地编号：TEST-002", "a" * 64)
+        self.assertIn("missing:notice_date", result["parcels"][1]["issues"])
+        self.assertEqual(result["status"], "review_required")
