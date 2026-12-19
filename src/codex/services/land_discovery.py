@@ -10,7 +10,7 @@ from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
 
 from codex.services.land_monitor import run_land_monitor
-from codex.services.official_document_connector import MAX_BYTES, validate_url
+from codex.services.official_document_connector import MAX_BYTES, decode_official_text, validate_url
 from codex.services.tool_gateway import ToolGateway
 
 GUANGZHOU_INDEX = "https://ghzyj.gz.gov.cn/ywpd/tdgl/tdjysc/crgg/"
@@ -88,11 +88,7 @@ def discover_guangzhou(queue, project_id, *, authorized=False, pages=2,
             if doc["mime_type"] != "text/html":
                 raise ValueError("Index is not HTML")
             body = queue.official_raw_document(project_id, url, doc["raw_sha256"])
-            # Supported encodings; reject un-decodable pages instead of corrupting links.
-            try:
-                html = body.decode("utf-8-sig")
-            except UnicodeDecodeError:
-                html = body.decode("gb18030")
+            html = decode_official_text(body)
             links = parse_guangzhou_index(html, url)
             if not links:
                 raise ValueError("No matching official article links")
