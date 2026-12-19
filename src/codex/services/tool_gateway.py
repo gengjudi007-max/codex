@@ -79,4 +79,7 @@ class ToolGateway:
         self.audit.append({"tool": "fetch_official_document", "url": url,
                            "status": "retrieved", "digest": saved["digest"],
                            "raw_sha256": saved["raw_sha256"]})
-        return [{**document, **saved}]
+        # Original bytes remain in the project archive, never in model context
+        # or the JSON CLI result.
+        return [{**{k: v for k, v in document.items() if k != "raw_body"}, **saved}]
+
