@@ -86,3 +86,13 @@ class DiscoveryTests(unittest.TestCase):
                                     connector=GBConnector())
         self.assertEqual(result["failures"], [])
         self.assertEqual(result["candidates"][0]["title"], "测试挂牌公告")
+
+    def test_offset_does_not_claim_prior_candidates_processed(self):
+        result = discover_guangzhou(self.queue, "land", authorized=True, pages=1,
+                                    fetch_details=True, detail_offset=1,
+                                    connector=self.connector)
+        self.assertEqual(result["skipped_before"], 1)
+        self.assertEqual(result["deferred_details"], 1)
+        self.assertIsNone(result["next_detail_offset"])
+        self.assertEqual(result["status"], "partial")
+        self.assertNotIn(ARTICLE, self.connector.calls)
