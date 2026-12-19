@@ -33,3 +33,17 @@ class LandParserTests(unittest.TestCase):
     def test_invalid_evidence_digest(self):
         with self.assertRaises(ValueError):
             parse_land_notice(TEXT, "invalid")
+
+    def test_chinese_date_and_aliases(self):
+        result = parse_land_notice(TEXT.replace("2026-12-01", "2026年12月1日")
+                                   .replace("销售条件", "商品住房销售条件")
+                                   + "\n宗地面积：1000平方米", "a" * 64)
+        self.assertEqual(result["status"], "candidate")
+        self.assertEqual(result["notice"]["notice_date"], "2026-12-01")
+        self.assertEqual(result["quotes"]["notice_date"], "公告日期：2026年12月1日")
+        self.assertEqual(result["notice"]["fields"]["land_area"], "1000平方米")
+        self.assertEqual(result["notice"]["fields"]["sales_conditions"], "现房销售")
+
+    def test_invalid_chinese_date(self):
+        result = parse_land_notice(TEXT.replace("2026-12-01", "2026年2月30日"), "a" * 64)
+        self.assertIn("invalid:notice_date", result["issues"])
