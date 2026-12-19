@@ -55,7 +55,12 @@ def run_land_monitor(queue, project_id, sources, *, authorized=False,
             document = gateway.execute("fetch_official_document", {"url": url})[0]
             parsed = parse_land_notice(document["text"], document["digest"])
             parcels = [parsed]
-            if "conflicting:parcel_id" in parsed["issues"]:
+            # Repeated identical identifiers can otherwise merge separate blocks.
+            # Count explicit identifier lines, including aliases, before accepting.
+            if sum(1 for line in document["text"].splitlines()
+                   if line.strip().split("：", 1)[0].split(":", 1)[0].strip()
+                   in ("地块编号", "宗地编号", "地籍编号")
+                   and ("：" in line or ":" in line)) > 1:
                 parcels = parse_labelled_parcel_blocks(document["text"], document["digest"])["parcels"]
             provenance = {"city": city, "url": url, "evidence_digest": document["digest"],
                           "raw_sha256": document["raw_sha256"]}
