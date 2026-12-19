@@ -63,6 +63,15 @@ land_parser.add_argument("--db", default="data/newsroom.db")
 land_parser.add_argument("--baseline", action="store_true")
 land_parser.add_argument("--authorize-research", action="store_true", required=True)
 
+discovery_parser = subparsers.add_parser("land-discover")
+discovery_parser.add_argument("--project", required=True)
+discovery_parser.add_argument("--db", default="data/newsroom.db")
+discovery_parser.add_argument("--pages", type=int, default=2)
+discovery_parser.add_argument("--fetch-details", action="store_true")
+discovery_parser.add_argument("--max-details", type=int, default=24)
+discovery_parser.add_argument("--detail-offset", type=int, default=0)
+discovery_parser.add_argument("--authorize-research", action="store_true", required=True)
+
 queue_parser = subparsers.add_parser("astra-queue")
 queue_parser.add_argument("--db", default="data/newsroom.db")
 queue_commands = queue_parser.add_subparsers(dest="action", required=True)
@@ -97,6 +106,13 @@ def main() -> None:
         result = build_control_center()
     elif args.command == "executive":
         result = run_executive_intelligence()
+    elif args.command == "land-discover":
+        from codex.services.durable_newsroom_queue import DurableNewsroomQueue
+        from codex.services.land_discovery import discover_guangzhou
+        result = discover_guangzhou(DurableNewsroomQueue(args.db), args.project,
+                                    authorized=args.authorize_research, pages=args.pages,
+                                    fetch_details=args.fetch_details, max_details=args.max_details,
+                                    detail_offset=args.detail_offset)
     elif args.command == "land-monitor":
         from codex.services.durable_newsroom_queue import DurableNewsroomQueue
         from codex.services.land_monitor import run_land_monitor
@@ -156,4 +172,5 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
 
