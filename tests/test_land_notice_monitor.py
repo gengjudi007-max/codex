@@ -75,6 +75,16 @@ class MonitorTests(unittest.TestCase):
         self.assertIn("missing:city", result["reviews"][0]["issues"])
         self.assertEqual(result["status"], "partial")
 
+    def test_duplicate_identifier_requires_review(self):
+        self.connector.text = TEXT + "\n\n" + TEXT.replace("地块编号", "地籍编号")
+        result = self.run_monitor()
+        self.assertEqual(result["candidates"], [])
+        self.assertEqual(len(result["reviews"]), 2)
+        self.assertTrue(all("duplicate:parcel_id" in item["issues"]
+                            for item in result["reviews"]))
+        self.assertEqual(result["status"], "partial")
+        self.assertFalse(result["publication_authorized"])
+
     def test_review_and_failure(self):
         self.connector.text = TEXT.replace("北京", "上海")
         result = self.run_monitor()
