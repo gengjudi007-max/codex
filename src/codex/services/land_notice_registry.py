@@ -86,8 +86,19 @@ class LandNoticeRegistry:
     def compare(self, city, parcel_id):
         history = self.history(city, parcel_id)
         comparisons = []
-        for before, after in zip(history, history[1:]):
-            if before["notice_date"] == after["notice_date"]:
+        # Keep every evidence-linked version in history, but compare unique
+        # structured notices only. Multiple different notices on one day
+        # have no established order, including relative to adjacent days.
+        unique = {}
+        for row in history:
+            key = (row["notice_date"], row["event_type"], json.dumps(row["fields"], sort_keys=True))
+            unique.setdefault(key, row)
+        ordered = list(unique.values())
+        counts = {}
+        for row in ordered:
+            counts[row["notice_date"]] = counts.get(row["notice_date"], 0) + 1
+        for before, after in zip(ordered, ordered[1:]):
+            if (counts[before["notice_date"]] > 1 or counts[after["notice_date"]] > 1):
                 comparisons.append({"before": before["digest"], "after": after["digest"],
                                     "status": "same_day_order_unknown", "changes": {}})
                 continue
@@ -101,3 +112,4 @@ class LandNoticeRegistry:
                                 "not_disclosed_after": sorted(before["fields"].keys() - after["fields"].keys())})
         return {"city": city, "parcel_id": parcel_id, "history": history,
                 "comparisons": comparisons, "verification_status": "needs_check"}
+
