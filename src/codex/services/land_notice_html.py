@@ -38,6 +38,12 @@ class _Tables(HTMLParser):
             elif tag == "br" and self.cell is not None:
                 self.cell[3].append(" ")
 
+    def handle_startendtag(self, tag, attrs):
+        # HTML void syntax cannot close structural table elements.
+        if tag in ("table", "tr", "th", "td", "thead", "tbody", "tfoot"):
+            raise ValueError("Self-closing table structure")
+        super().handle_startendtag(tag, attrs)
+
     def handle_data(self, data):
         if self.cell is not None:
             self.cell[3].append(data)
