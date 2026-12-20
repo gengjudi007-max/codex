@@ -64,3 +64,15 @@ class LandNoticeHTMLTests(unittest.TestCase):
                     ValueError, "Duplicate span attribute"
                 ):
                     extract_html_tables(html)
+
+    def test_self_closing_structure_rejected_but_void_break_allowed(self):
+        for fragment in ("<table/>", "<tr/>", "<th/>", "<td/>",
+                         "<thead/>", "<tbody/>", "<tfoot/>"):
+            with self.subTest(fragment=fragment), self.assertRaisesRegex(
+                ValueError, "Self-closing table structure"
+            ):
+                extract_html_tables("<table>" + fragment + "</table>")
+        result = extract_html_tables(
+            "<table><tr><th>A</th></tr><tr><td>B<br/>C</td></tr></table>"
+        )
+        self.assertEqual(result[0]["rows"][0]["A"], "B C")
