@@ -76,3 +76,28 @@ class LandParserTests(unittest.TestCase):
         result = parse_labelled_parcel_blocks(TEXT + "\n\n宗地编号：TEST-002", "a" * 64)
         self.assertIn("missing:notice_date", result["parcels"][1]["issues"])
         self.assertEqual(result["status"], "review_required")
+
+
+    def test_grouped_table_header_spans(self):
+        from codex.services.land_notice_parser import parse_grouped_table_rows
+        headers = [[("地籍编号", 2, 1), ("规划条件", 1, 2),
+                    ("挂牌起始价（万元）", 2, 1)],
+                   [("容积率", 1, 1), ("配建设施", 1, 1)]]
+        rows = [["TEST-1", "2.0", "无偿移交", "100"],
+                ["TEST-2", "3.0", "代建回购", "200"]]
+        result = parse_grouped_table_rows(headers, rows)
+        self.assertEqual(result[0]["配建设施"], "无偿移交")
+        self.assertEqual(result[1]["地籍编号"], "TEST-2")
+        self.assertEqual(result[1]["挂牌起始价（万元）"], "200")
+        with self.assertRaises(ValueError):
+            parse_grouped_table_rows(headers, [rows[0][:-1]])
+
+    def test_grouped_table_rejects_ambiguous_headers(self):
+        from codex.services.land_notice_parser import parse_grouped_table_rows
+        for headers in [
+            [[("重复", 1, 2)]],
+            [[("编号", 3, 1)]],
+            [[("编号", 2, 1), ("条件", 1, 2)], [("容积率", 1, 1)]],
+        ]:
+            with self.assertRaises(ValueError):
+                parse_grouped_table_rows(headers, [])
