@@ -53,3 +53,14 @@ class LandNoticeHTMLTests(unittest.TestCase):
             extract_archived_html_tables(body, **dict(args, source_url="https://example.com/"))
         with self.assertRaises(ValueError):
             extract_archived_html_tables(body, **dict(args, content_type="application/pdf"))
+
+    def test_duplicate_span_attributes_fail_closed(self):
+        for attr in ("rowspan", "colspan"):
+            for values in (("1", "2"), ("2", "1"), ("1", "1")):
+                html = (f"<table><tr><th {attr}='{values[0]}' "
+                        f"{attr.upper()}='{values[1]}'>A</th></tr>"
+                        "<tr><td>B</td></tr></table>")
+                with self.subTest(attr=attr, values=values), self.assertRaisesRegex(
+                    ValueError, "Duplicate span attribute"
+                ):
+                    extract_html_tables(html)
