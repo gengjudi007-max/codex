@@ -29,3 +29,27 @@ class LandNoticeHTMLTests(unittest.TestCase):
         ):
             with self.subTest(html=html), self.assertRaises(ValueError):
                 extract_html_tables(html)
+
+
+    def test_archived_bytes_binding(self):
+        import hashlib
+        from codex.services.land_notice_html import extract_archived_html_tables
+
+        body = "<table><tr><th>配建设施</th></tr><tr><td>回购</td></tr></table>".encode("gb18030")
+        digest = hashlib.sha256(body).hexdigest()
+        url = "https://zygh.xa.gov.cn/notice.html"
+        args = dict(expected_sha256=digest, source_url=url,
+                    content_type="text/html; charset=gb18030")
+        record = extract_archived_html_tables(body, **args)[0]
+        self.assertEqual(record["raw_sha256"], digest)
+        self.assertEqual(record["source_url"], url)
+        self.assertEqual(record["table_index"], 0)
+        self.assertEqual(record["rows"][0]["配建设施"], "回购")
+        self.assertEqual(record["evidence_kind"], "decoded_html_table")
+        self.assertFalse(record["publication_authorized"])
+        with self.assertRaises(ValueError):
+            extract_archived_html_tables(body + b" ", **args)
+        with self.assertRaises(PermissionError):
+            extract_archived_html_tables(body, **dict(args, source_url="https://example.com/"))
+        with self.assertRaises(ValueError):
+            extract_archived_html_tables(body, **dict(args, content_type="application/pdf"))
