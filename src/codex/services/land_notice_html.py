@@ -23,6 +23,9 @@ class _Tables(HTMLParser):
                 if self.row is None or self.cell is not None or len(self.row) >= 64:
                     raise ValueError("Invalid cell")
                 values = dict(attrs)
+                if any(sum(name == key for name, _ in attrs) > 1
+                       for key in ("rowspan", "colspan")):
+                    raise ValueError("Duplicate span attribute")
                 spans = []
                 for key in ("rowspan", "colspan"):
                     value = values.get(key, "1")
