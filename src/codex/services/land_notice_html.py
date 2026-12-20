@@ -89,3 +89,27 @@ def extract_html_tables(html: str) -> list:
                         "rows": parse_grouped_table_rows(headers, rows),
                         "status": "review_required", "publication_authorized": False})
     return results
+
+
+def extract_archived_html_tables(body: bytes, *, expected_sha256: str,
+                                 source_url: str, content_type: str = "text/html") -> list:
+    """Bind review records to verified raw bytes, not a re-encoded text digest."""
+    import hashlib
+    from codex.services.official_document_connector import (
+        MAX_BYTES, decode_official_text, validate_url,
+    )
+
+    validate_url(source_url)
+    if not isinstance(body, bytes) or not body or len(body) > MAX_BYTES:
+        raise ValueError("Invalid archived HTML body")
+    if content_type.split(";")[0].strip().lower() != "text/html":
+        raise ValueError("Expected archived HTML")
+    digest = hashlib.sha256(body).hexdigest()
+    if digest != expected_sha256:
+        raise ValueError("Archived source fingerprint mismatch")
+    records = extract_html_tables(decode_official_text(body, content_type))
+    for record in records:
+        record["source_url"] = source_url
+        record["raw_sha256"] = digest
+        record["evidence_kind"] = "decoded_html_table"
+    return records
