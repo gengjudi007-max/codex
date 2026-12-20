@@ -91,3 +91,38 @@ def parse_labelled_parcel_blocks(text: str, evidence_digest: str) -> dict:
     return {"parcels": results,
             "status": "review_required" if any(item["issues"] for item in results) else "candidate",
             "verification_status": "needs_check", "publication_authorized": False}
+
+
+def parse_grouped_table_rows(headers: list[list[tuple[str, int, int]]],
+                             rows: list[list[str]]) -> list[dict[str, str]]:
+    """Flatten explicit header spans (text, rowspan, colspan).
+
+    Structural helper only; callers must establish table provenance and
+    parcel identity. Reject ambiguous layouts rather than shift columns.
+    """
+    if not 1 <= len(headers) <= 8 or len(rows) > 100:
+        raise ValueError("Table budget exceeded")
+    grid = [{} for _ in headers]
+    for i, cells in enumerate(headers):
+        col = 0
+        for label, rowspan, colspan in cells:
+            while col in grid[i]:
+                col += 1
+            if (not label.strip() or not 1 <= rowspan <= len(headers) - i
+                    or not 1 <= colspan <= 64 or col + colspan > 64):
+                raise ValueError("Invalid header span")
+            for j in range(i, i + rowspan):
+                for k in range(col, col + colspan):
+                    if k in grid[j]:
+                        raise ValueError("Overlapping header spans")
+                    grid[j][k] = label.strip()
+            col += colspan
+    width = len(grid[0])
+    if not width or any(set(row) != set(range(width)) for row in grid):
+        raise ValueError("Incomplete header grid")
+    labels = [grid[-1][i] for i in range(width)]
+    if len(set(labels)) != width:
+        raise ValueError("Ambiguous leaf headers")
+    if any(len(row) != width for row in rows):
+        raise ValueError("Unexpected data row width")
+    return [dict(zip(labels, row)) for row in rows]
