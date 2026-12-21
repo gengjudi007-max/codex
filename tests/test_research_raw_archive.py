@@ -67,3 +67,25 @@ class RawArchiveTests(unittest.TestCase):
         self.assertFalse(saved["raw_archived"])
         with self.assertRaises(KeyError):
             self.queue.official_raw_document("test", URL, hashlib.sha256(BODY).hexdigest())
+
+    def test_html_review_uses_archived_project_and_mime(self):
+        url = "https://zygh.xa.gov.cn/example.html"
+        body = b"<table><tr><th>ID</th></tr><tr><td>A1</td></tr></table>"
+        digest = hashlib.sha256(body).hexdigest()
+        document = {"url": url, "raw_sha256": digest, "raw_body": body,
+                    "text": "ID A1", "retrieved_at": "2026-12-21",
+                    "mime_type": "text/html"}
+        self.queue.store_official_document("land", document)
+        reopened = DurableNewsroomQueue(self.path)
+        records = reopened.official_html_table_review("land", url, digest)
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0]["raw_sha256"], digest)
+        self.assertFalse(records[0]["publication_authorized"])
+        with self.assertRaises(KeyError):
+            reopened.official_html_table_review("other", url, digest)
+        self.queue.store_official_document("pdf", dict(document, mime_type="application/pdf"))
+        with self.assertRaises(ValueError):
+            reopened.official_html_table_review("pdf", url, digest)
+        self.queue.store_official_document("legacy", {k: v for k, v in document.items() if k != "raw_body"})
+        with self.assertRaises(KeyError):
+            reopened.official_html_table_review("legacy", url, digest)
