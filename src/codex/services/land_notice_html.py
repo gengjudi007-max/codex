@@ -45,7 +45,7 @@ class _Tables(HTMLParser):
                         raise ValueError("Invalid span")
                     spans.append(int(value))
                 self.cell = [tag, spans[0], spans[1], []]
-            elif tag in ("script", "style"):
+            elif tag in ("script", "style", "template", "noscript"):
                 raise ValueError("Active content in table")
             elif tag == "br" and self.cell is not None:
                 self.cell[3].append(" ")
