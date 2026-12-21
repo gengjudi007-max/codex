@@ -117,3 +117,12 @@ class LandNoticeHTMLTests(unittest.TestCase):
             "<table style=' '><tr><th>A</th></tr><tr><td>B</td></tr></table>"
         )
         self.assertEqual(result[0]["rows"][0]["A"], "B")
+
+    def test_inert_content_inside_table_requires_review(self):
+        for tag in ("template", "noscript"):
+            html = (f"<table><tr><th>A</th></tr><tr><td>"
+                    f"<{tag}>hidden</{tag}>B</td></tr></table>")
+            with self.subTest(tag=tag), self.assertRaisesRegex(
+                ValueError, "Active content in table"
+            ):
+                extract_html_tables(html)
