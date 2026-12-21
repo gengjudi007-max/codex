@@ -19,6 +19,9 @@ class _Tables(HTMLParser):
                    (value or "").strip().lower() == "true")
                    for name, value in attrs):
                 raise ValueError("Hidden table content")
+            # Do not interpret CSS without a browser; inline styles require review.
+            if any(name == "style" and (value or "").strip() for name, value in attrs):
+                raise ValueError("Inline style in table requires review")
         if tag == "table":
             if self.table is not None or len(self.tables) >= 20:
                 raise ValueError("Nested table or table budget exceeded")
