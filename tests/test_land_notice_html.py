@@ -88,3 +88,16 @@ class LandNoticeHTMLTests(unittest.TestCase):
                 extract_html_tables(fragment)
         result = extract_html_tables("<table><tr><th>A</th></tr><tr><td aria-hidden='false'>B</td></tr></table>")
         self.assertEqual(result[0]["rows"][0]["A"], "B")
+
+    def test_duplicate_visibility_attributes_rejected(self):
+        for attrs in ("aria-hidden='false' ARIA-HIDDEN='true'",
+                      "aria-hidden='false' aria-hidden='false'",
+                      "hidden hidden", "style='color:red' STYLE='display:none'"):
+            for tag in ("table", "td", "span"):
+                html = ("<table><tr><th>A</th></tr><tr><td>"
+                        "<span>B</span></td></tr></table>")
+                html = html.replace("<" + tag + ">", "<" + tag + " " + attrs + ">")
+                with self.subTest(attrs=attrs, tag=tag), self.assertRaisesRegex(
+                    ValueError, "Duplicate visibility attribute"
+                ):
+                    extract_html_tables(html)
