@@ -76,3 +76,15 @@ class LandNoticeHTMLTests(unittest.TestCase):
             "<table><tr><th>A</th></tr><tr><td>B<br/>C</td></tr></table>"
         )
         self.assertEqual(result[0]["rows"][0]["A"], "B C")
+
+    def test_explicit_hidden_table_content_rejected(self):
+        for fragment in (
+            "<table hidden><tr><th>A</th></tr><tr><td>B</td></tr></table>",
+            "<table><tr hidden><th>A</th></tr><tr><td>B</td></tr></table>",
+            "<table><tr><th>A</th></tr><tr><td aria-hidden='TRUE'>B</td></tr></table>",
+            "<table><tr><th>A</th></tr><tr><td><span hidden>B</span>C</td></tr></table>",
+        ):
+            with self.subTest(fragment=fragment), self.assertRaisesRegex(ValueError, "Hidden table content"):
+                extract_html_tables(fragment)
+        result = extract_html_tables("<table><tr><th>A</th></tr><tr><td aria-hidden='false'>B</td></tr></table>")
+        self.assertEqual(result[0]["rows"][0]["A"], "B")
