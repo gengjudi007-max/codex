@@ -10,18 +10,20 @@ class _Tables(HTMLParser):
         self.table = self.row = self.cell = None
 
     def handle_starttag(self, tag, attrs):
-        # Explicitly hidden table content cannot be treated as visible evidence.
-        if tag == "table" or self.table is not None:
-            if any(sum(name == key for name, _ in attrs) > 1
-                   for key in ("hidden", "aria-hidden", "style")):
-                raise ValueError("Duplicate visibility attribute")
-            if any(name == "hidden" or (name == "aria-hidden" and
-                   (value or "").strip().lower() == "true")
-                   for name, value in attrs):
-                raise ValueError("Hidden table content")
-            # Do not interpret CSS without a browser; inline styles require review.
-            if any(name == "style" and (value or "").strip() for name, value in attrs):
-                raise ValueError("Inline style in table requires review")
+        # Fail closed for explicit visibility markers anywhere in the document.
+        # HTMLParser does not implement browser ancestor or CSS semantics.
+        if tag in ("template", "noscript") and self.table is None:
+            raise ValueError("Inert document content requires review")
+        if any(sum(name == key for name, _ in attrs) > 1
+               for key in ("hidden", "aria-hidden", "style")):
+            raise ValueError("Duplicate visibility attribute")
+        if any(name == "hidden" or (name == "aria-hidden" and
+               (value or "").strip().lower() == "true")
+               for name, value in attrs):
+            raise ValueError("Hidden table content")
+        # Do not interpret CSS without a browser; inline styles require review.
+        if any(name == "style" and (value or "").strip() for name, value in attrs):
+            raise ValueError("Inline style in table requires review")
         if tag == "table":
             if self.table is not None or len(self.tables) >= 20:
                 raise ValueError("Nested table or table budget exceeded")
