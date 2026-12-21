@@ -266,6 +266,21 @@ class DurableNewsroomQueue:
             raise ValueError("Archived original integrity check failed")
         return body
 
+    def official_html_table_review(self, project_id: str, url: str, raw_sha256: str) -> list:
+        """Extract review-only tables using project-scoped archived metadata."""
+        from codex.services.land_notice_html import extract_archived_html_tables
+
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT mime_type FROM astra_official_documents WHERE project_id=? AND url=? AND raw_sha256=?",
+                (project_id, url, raw_sha256)).fetchone()
+        if row is None:
+            raise KeyError("Archived document metadata unavailable")
+        body = self.official_raw_document(project_id, url, raw_sha256)
+        return extract_archived_html_tables(
+            body, expected_sha256=raw_sha256, source_url=url,
+            content_type=row["mime_type"])
+
     def official_documents(self, project_id: str, limit: int = 100):
         if not 1 <= limit <= 1000:
             raise ValueError("Invalid limit")
