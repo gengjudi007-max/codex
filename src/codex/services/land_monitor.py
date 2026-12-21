@@ -53,6 +53,23 @@ def run_land_monitor(queue, project_id, sources, *, authorized=False,
     for url, city in approved.items():
         try:
             document = gateway.execute("fetch_official_document", {"url": url})[0]
+            # HTML must be inspected from its archived original before flattened
+            # text can become a parcel candidate. Ambiguous tables stay in review.
+            if document["mime_type"].split(";")[0].strip().lower() == "text/html":
+                provenance = {"city": city, "url": url,
+                              "evidence_digest": document["digest"],
+                              "raw_sha256": document["raw_sha256"]}
+                try:
+                    tables = queue.official_html_table_review(
+                        project_id, url, document["raw_sha256"])
+                except (KeyError, ValueError) as exc:
+                    reviews.append({**provenance, "issues": ["html_review_required"],
+                                    "error_type": type(exc).__name__, "quotes": []})
+                    continue
+                if tables:
+                    reviews.append({**provenance, "issues": ["html_table_review_required"],
+                                    "tables": tables, "quotes": []})
+                    continue
             parsed = parse_land_notice(document["text"], document["digest"])
             parcels = [parsed]
             # Repeated identical identifiers can otherwise merge separate blocks.
