@@ -85,6 +85,36 @@ class MonitorTests(unittest.TestCase):
         self.assertEqual(result["status"], "partial")
         self.assertFalse(result["publication_authorized"])
 
+    def test_archived_html_tables_are_review_only(self):
+        body = b"<table><tr><th>ID</th></tr><tr><td>A1</td></tr></table>"
+        original = self.connector.fetch
+
+        def fetch(url, *, authorized=False):
+            return dict(original(url, authorized=authorized), raw_body=body,
+                        raw_sha256=hashlib.sha256(body).hexdigest(),
+                        mime_type="text/html")
+
+        self.connector.fetch = fetch
+        result = self.run_monitor()
+        self.assertEqual(result["candidates"], [])
+        self.assertEqual(result["status"], "partial")
+        self.assertEqual(result["reviews"][0]["issues"], ["html_table_review_required"])
+        self.assertEqual(result["reviews"][0]["tables"][0]["raw_sha256"],
+                         hashlib.sha256(body).hexdigest())
+        self.assertFalse(result["publication_authorized"])
+
+    def test_html_without_original_requires_review(self):
+        original = self.connector.fetch
+
+        def fetch(url, *, authorized=False):
+            return dict(original(url, authorized=authorized), mime_type="text/html")
+
+        self.connector.fetch = fetch
+        result = self.run_monitor()
+        self.assertEqual(result["candidates"], [])
+        self.assertEqual(result["reviews"][0]["issues"], ["html_review_required"])
+        self.assertEqual(result["failures"], [])
+
     def test_review_and_failure(self):
         self.connector.text = TEXT.replace("北京", "上海")
         result = self.run_monitor()
