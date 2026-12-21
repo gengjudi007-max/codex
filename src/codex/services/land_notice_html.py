@@ -12,6 +12,9 @@ class _Tables(HTMLParser):
     def handle_starttag(self, tag, attrs):
         # Explicitly hidden table content cannot be treated as visible evidence.
         if tag == "table" or self.table is not None:
+            if any(sum(name == key for name, _ in attrs) > 1
+                   for key in ("hidden", "aria-hidden", "style")):
+                raise ValueError("Duplicate visibility attribute")
             if any(name == "hidden" or (name == "aria-hidden" and
                    (value or "").strip().lower() == "true")
                    for name, value in attrs):
