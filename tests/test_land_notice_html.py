@@ -126,3 +126,19 @@ class LandNoticeHTMLTests(unittest.TestCase):
                 ValueError, "Active content in table"
             ):
                 extract_html_tables(html)
+
+    def test_document_visibility_requires_review(self):
+        table = "<table><tr><th>A</th></tr><tr><td>B</td></tr></table>"
+        for opening, closing in (
+            ("<div hidden>", "</div>"),
+            ("<section aria-hidden='true'>", "</section>"),
+            ("<div style='display:none'>", "</div>"),
+            ("<template>", "</template>"),
+            ("<noscript>", "</noscript>"),
+        ):
+            with self.subTest(opening=opening), self.assertRaises(ValueError):
+                extract_html_tables(opening + table + closing)
+        self.assertEqual(extract_html_tables("<div>" + table + "</div>")[0]["rows"][0]["A"], "B")
+        # Conservative document-wide policy also rejects unrelated hidden siblings.
+        with self.assertRaises(ValueError):
+            extract_html_tables("<div hidden>navigation</div>" + table)
