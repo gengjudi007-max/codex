@@ -101,3 +101,19 @@ class LandNoticeHTMLTests(unittest.TestCase):
                     ValueError, "Duplicate visibility attribute"
                 ):
                     extract_html_tables(html)
+
+    def test_inline_css_requires_review(self):
+        for style in ("display:none", "visibility:hidden", "opacity:0",
+                      "color:red", "display: n&#111;ne"):
+            for tag in ("table", "tr", "td", "span"):
+                html = ("<table><tr><th>A</th></tr><tr><td>"
+                        "<span>B</span></td></tr></table>")
+                html = html.replace("<" + tag + ">", "<" + tag + " style='" + style + "'>")
+                with self.subTest(style=style, tag=tag), self.assertRaisesRegex(
+                    ValueError, "Inline style in table requires review"
+                ):
+                    extract_html_tables(html)
+        result = extract_html_tables(
+            "<table style=' '><tr><th>A</th></tr><tr><td>B</td></tr></table>"
+        )
+        self.assertEqual(result[0]["rows"][0]["A"], "B")
