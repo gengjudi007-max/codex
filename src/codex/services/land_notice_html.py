@@ -10,6 +10,12 @@ class _Tables(HTMLParser):
         self.table = self.row = self.cell = None
 
     def handle_starttag(self, tag, attrs):
+        # Explicitly hidden table content cannot be treated as visible evidence.
+        if tag == "table" or self.table is not None:
+            if any(name == "hidden" or (name == "aria-hidden" and
+                   (value or "").strip().lower() == "true")
+                   for name, value in attrs):
+                raise ValueError("Hidden table content")
         if tag == "table":
             if self.table is not None or len(self.tables) >= 20:
                 raise ValueError("Nested table or table budget exceeded")
