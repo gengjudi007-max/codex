@@ -102,6 +102,13 @@ class MonitorTests(unittest.TestCase):
         self.assertEqual(result["reviews"][0]["tables"][0]["raw_sha256"],
                          hashlib.sha256(body).hexdigest())
         self.assertFalse(result["publication_authorized"])
+        self.assertEqual(self.queue.land_reviews("land"), result["reviews"])
+        self.run_monitor()
+        reopened = DurableNewsroomQueue(self.queue.db_path)
+        self.assertEqual(reopened.land_reviews("land"), result["reviews"])
+        self.assertEqual(reopened.land_reviews("other"), [])
+        with self.assertRaises(ValueError):
+            reopened.store_land_review("other", result["reviews"][0])
 
     def test_html_without_original_requires_review(self):
         original = self.connector.fetch
