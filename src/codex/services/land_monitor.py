@@ -5,6 +5,7 @@ candidates and failures remain review items, not verified market events.
 """
 from __future__ import annotations
 
+import json
 from urllib.parse import urlsplit
 
 from codex.services.land_notice_parser import parse_land_notice, parse_labelled_parcel_blocks
@@ -51,6 +52,8 @@ def run_land_monitor(queue, project_id, sources, *, authorized=False,
     registry = LandNoticeRegistry(queue, project_id)
     candidates, reviews, failures, unchanged = [], [], [], []
     def retain_review(review):
+        # Match the durable JSON representation (including nested header spans).
+        review = json.loads(json.dumps(review, ensure_ascii=False, allow_nan=False))
         queue.store_land_review(project_id, review)
         reviews.append(review)
 
