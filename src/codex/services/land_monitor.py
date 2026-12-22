@@ -50,6 +50,10 @@ def run_land_monitor(queue, project_id, sources, *, authorized=False,
                           approved_urls=approved, connector=connector)
     registry = LandNoticeRegistry(queue, project_id)
     candidates, reviews, failures, unchanged = [], [], [], []
+    def retain_review(review):
+        queue.store_land_review(project_id, review)
+        reviews.append(review)
+
     for url, city in approved.items():
         try:
             document = gateway.execute("fetch_official_document", {"url": url})[0]
@@ -63,11 +67,11 @@ def run_land_monitor(queue, project_id, sources, *, authorized=False,
                     tables = queue.official_html_table_review(
                         project_id, url, document["raw_sha256"])
                 except (KeyError, ValueError) as exc:
-                    reviews.append({**provenance, "issues": ["html_review_required"],
+                    retain_review({**provenance, "issues": ["html_review_required"],
                                     "error_type": type(exc).__name__, "quotes": []})
                     continue
                 if tables:
-                    reviews.append({**provenance, "issues": ["html_table_review_required"],
+                    retain_review({**provenance, "issues": ["html_table_review_required"],
                                     "tables": tables, "quotes": []})
                     continue
             parsed = parse_land_notice(document["text"], document["digest"])
@@ -86,7 +90,7 @@ def run_land_monitor(queue, project_id, sources, *, authorized=False,
                 if notice.get("city") != city:
                     parsed["issues"].append("city_mismatch")
                 if parsed["issues"]:
-                    reviews.append({**provenance, "issues": parsed["issues"],
+                    retain_review({**provenance, "issues": parsed["issues"],
                                     "quotes": parsed["quotes"]})
                     continue
                 history = registry.history(city, notice["parcel_id"])
