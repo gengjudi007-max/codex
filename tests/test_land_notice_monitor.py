@@ -102,6 +102,7 @@ class MonitorTests(unittest.TestCase):
         self.assertEqual(result["reviews"][0]["tables"][0]["raw_sha256"],
                          hashlib.sha256(body).hexdigest())
         self.assertFalse(result["publication_authorized"])
+        self.assertEqual(result["reviews"][0]["tables"][0]["headers"], [[["ID", 1, 1]]])
         self.assertEqual(self.queue.land_reviews("land"), result["reviews"])
         self.run_monitor()
         reopened = DurableNewsroomQueue(self.queue.db_path)
