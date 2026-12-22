@@ -1,4 +1,8 @@
 import hashlib
+import io
+import json
+from contextlib import redirect_stdout, redirect_stderr
+from unittest.mock import patch
 import tempfile
 import unittest
 from pathlib import Path
@@ -110,6 +114,27 @@ class MonitorTests(unittest.TestCase):
         self.assertEqual(reopened.land_reviews("other"), [])
         with self.assertRaises(ValueError):
             reopened.store_land_review("other", result["reviews"][0])
+
+    def test_review_cli_scope_and_bounds(self):
+        from codex.cli import main
+        self.connector.text = TEXT + "\n\n地块编号：TEST-02"
+        expected = self.run_monitor()["reviews"]
+        self.assertTrue(expected)
+        base = ["codex", "land-reviews", "--db", str(self.queue.db_path)]
+        for project, reviews in (("land", expected), ("other", [])):
+            output = io.StringIO()
+            with patch("sys.argv", base + ["--project", project, "--limit", "1",
+                                           "--authorize-local"]), redirect_stdout(output):
+                main()
+            result = json.loads(output.getvalue())
+            self.assertEqual(result["reviews"], reviews[:1])
+            self.assertFalse(result["publication_authorized"])
+            self.assertEqual(result["verification_status"], "needs_check")
+        for extra in ([], ["--authorize-local", "--limit", "0"],
+                      ["--authorize-local", "--limit", "1001"]):
+            with patch("sys.argv", base + ["--project", "land"] + extra), redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit):
+                    main()
 
     def test_html_without_original_requires_review(self):
         original = self.connector.fetch
