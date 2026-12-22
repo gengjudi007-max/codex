@@ -53,6 +53,13 @@ CREATE TABLE IF NOT EXISTS astra_official_raw (
     FOREIGN KEY(project_id,url,raw_sha256)
         REFERENCES astra_official_documents(project_id,url,raw_sha256)
 );
+CREATE TABLE IF NOT EXISTS astra_land_reviews (
+    project_id TEXT NOT NULL, url TEXT NOT NULL, raw_sha256 TEXT NOT NULL,
+    review_sha256 TEXT NOT NULL, payload TEXT NOT NULL, created_at REAL NOT NULL,
+    PRIMARY KEY(project_id,url,raw_sha256,review_sha256),
+    FOREIGN KEY(project_id,url,raw_sha256)
+        REFERENCES astra_official_documents(project_id,url,raw_sha256)
+);
 CREATE TABLE IF NOT EXISTS astra_job_evidence (
     job_id TEXT NOT NULL REFERENCES astra_jobs(id),
     ordinal INTEGER NOT NULL,
@@ -280,6 +287,29 @@ class DurableNewsroomQueue:
         return extract_archived_html_tables(
             body, expected_sha256=raw_sha256, source_url=url,
             content_type=row["mime_type"])
+
+    def store_land_review(self, project_id: str, review: dict[str, Any]):
+        """Persist a review candidate, never an editorial approval."""
+        payload = encode(review)
+        fingerprint = hashlib.sha256(payload.encode("utf-8")).hexdigest()
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT digest FROM astra_official_documents WHERE project_id=? AND url=? AND raw_sha256=?",
+                (project_id, review["url"], review["raw_sha256"])).fetchone()
+            if row is None or row["digest"] != review["evidence_digest"]:
+                raise ValueError("Review evidence does not match project archive")
+            conn.execute("INSERT OR IGNORE INTO astra_land_reviews VALUES(?,?,?,?,?,?)",
+                         (project_id, review["url"], review["raw_sha256"], fingerprint,
+                          payload, time.time()))
+        return fingerprint
+
+    def land_reviews(self, project_id: str, limit: int = 100):
+        if not 1 <= limit <= 1000:
+            raise ValueError("Invalid limit")
+        with self._connect() as conn:
+            return [json.loads(row["payload"]) for row in conn.execute(
+                "SELECT payload FROM astra_land_reviews WHERE project_id=? ORDER BY created_at DESC,review_sha256 LIMIT ?",
+                (project_id, limit)).fetchall()]
 
     def official_documents(self, project_id: str, limit: int = 100):
         if not 1 <= limit <= 1000:
