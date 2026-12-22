@@ -63,6 +63,12 @@ land_parser.add_argument("--db", default="data/newsroom.db")
 land_parser.add_argument("--baseline", action="store_true")
 land_parser.add_argument("--authorize-research", action="store_true", required=True)
 
+review_parser = subparsers.add_parser("land-reviews")
+review_parser.add_argument("--project", required=True)
+review_parser.add_argument("--db", default="data/newsroom.db")
+review_parser.add_argument("--limit", type=int, choices=range(1, 1001), metavar="1-1000", default=100)
+review_parser.add_argument("--authorize-local", action="store_true", required=True)
+
 discovery_parser = subparsers.add_parser("land-discover")
 discovery_parser.add_argument("--project", required=True)
 discovery_parser.add_argument("--db", default="data/newsroom.db")
@@ -106,6 +112,11 @@ def main() -> None:
         result = build_control_center()
     elif args.command == "executive":
         result = run_executive_intelligence()
+    elif args.command == "land-reviews":
+        from codex.services.durable_newsroom_queue import DurableNewsroomQueue
+        reviews = DurableNewsroomQueue(args.db).land_reviews(args.project, args.limit)
+        result = {"project_id": args.project, "limit": args.limit, "reviews": reviews,
+                  "verification_status": "needs_check", "publication_authorized": False}
     elif args.command == "land-discover":
         from codex.services.durable_newsroom_queue import DurableNewsroomQueue
         from codex.services.land_discovery import discover_guangzhou
