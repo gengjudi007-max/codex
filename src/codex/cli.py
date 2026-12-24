@@ -72,7 +72,8 @@ review_parser.add_argument("--authorize-local", action="store_true", required=Tr
 discovery_parser = subparsers.add_parser("land-discover")
 discovery_parser.add_argument("--project", required=True)
 discovery_parser.add_argument("--db", default="data/newsroom.db")
-discovery_parser.add_argument("--pages", type=int, default=2)
+discovery_parser.add_argument("--city", choices=("guangzhou", "xian"), default="guangzhou")
+discovery_parser.add_argument("--pages", type=int, default=None, help="Guangzhou index pages (default 2); Xi’an supports one page")
 discovery_parser.add_argument("--fetch-details", action="store_true")
 discovery_parser.add_argument("--max-details", type=int, default=24)
 discovery_parser.add_argument("--detail-offset", type=int, default=0)
@@ -119,11 +120,17 @@ def main() -> None:
                   "verification_status": "needs_check", "publication_authorized": False}
     elif args.command == "land-discover":
         from codex.services.durable_newsroom_queue import DurableNewsroomQueue
-        from codex.services.land_discovery import discover_guangzhou
-        result = discover_guangzhou(DurableNewsroomQueue(args.db), args.project,
-                                    authorized=args.authorize_research, pages=args.pages,
-                                    fetch_details=args.fetch_details, max_details=args.max_details,
-                                    detail_offset=args.detail_offset)
+        from codex.services.land_discovery import discover_guangzhou, discover_xian
+        if args.city == "xian" and args.pages not in (None, 1):
+            parser.error("Xi'an discovery supports exactly one index page")
+        queue = DurableNewsroomQueue(args.db)
+        options = dict(authorized=args.authorize_research, fetch_details=args.fetch_details,
+                       max_details=args.max_details, detail_offset=args.detail_offset)
+        if args.city == "xian":
+            result = discover_xian(queue, args.project, **options)
+        else:
+            result = discover_guangzhou(queue, args.project,
+                                        pages=2 if args.pages is None else args.pages, **options)
     elif args.command == "land-monitor":
         from codex.services.durable_newsroom_queue import DurableNewsroomQueue
         from codex.services.land_monitor import run_land_monitor
