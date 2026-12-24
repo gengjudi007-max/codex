@@ -96,3 +96,14 @@ class DiscoveryTests(unittest.TestCase):
         self.assertIsNone(result["next_detail_offset"])
         self.assertEqual(result["status"], "partial")
         self.assertNotIn(ARTICLE, self.connector.calls)
+
+    def test_xian_index_canonical_paths(self):
+        from codex.services.land_discovery import XIAN_INDEX, parse_xian_index
+        article = "https://zygh.xa.gov.cn/ywpd/tdcrgg/zpgcrgg/2109948537043255298.html"
+        html = f'<a href="{article}">住宅挂牌</a><a href="2109948537043255298.html">重复</a>'
+        html += '<a href="https://evil.test/ywpd/tdcrgg/zpgcrgg/2109948537043255298.html">外站</a>'
+        html += '<a href="2109948537043255298.html?x=1">参数</a><a href="2.html">分页</a>'
+        self.assertEqual(parse_xian_index(html, XIAN_INDEX), [
+            {"city": "西安", "url": article, "title": "住宅挂牌", "index_url": XIAN_INDEX}])
+        with self.assertRaises(PermissionError):
+            parse_xian_index(html, GUANGZHOU_INDEX)
