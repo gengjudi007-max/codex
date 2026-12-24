@@ -38,9 +38,21 @@ class _Links(HTMLParser):
             self.anchor = None
 
 
+XIAN_INDEX = "https://zygh.xa.gov.cn/ywpd/tdcrgg/zpgcrgg/1.html"
+XIAN_ARTICLE_PATH = re.compile(r"/ywpd/tdcrgg/zpgcrgg/[0-9]{16,20}\.html")
+
+
+def parse_xian_index(html: str, index_url: str) -> list[dict]:
+    return _parse_index(html, index_url, {XIAN_INDEX}, "zygh.xa.gov.cn", XIAN_ARTICLE_PATH, "西安")
+
+
 def parse_guangzhou_index(html: str, index_url: str) -> list[dict]:
     allowed_indexes = {GUANGZHOU_INDEX} | {
         GUANGZHOU_INDEX + f"index_{i}.html" for i in range(2, 6)}
+    return _parse_index(html, index_url, allowed_indexes, "ghzyj.gz.gov.cn", ARTICLE_PATH, "广州")
+
+
+def _parse_index(html, index_url, allowed_indexes, host, article_path, city):
     if index_url not in allowed_indexes:
         raise PermissionError("Unknown official index")
     if not isinstance(html, str) or len(html) > MAX_BYTES:
@@ -56,13 +68,13 @@ def parse_guangzhou_index(html: str, index_url: str) -> list[dict]:
             url = urlsplit(absolute)
         except (ValueError, PermissionError):
             continue
-        if (url.netloc != "ghzyj.gz.gov.cn" or url.query or url.fragment
-                or not ARTICLE_PATH.fullmatch(url.path)):
+        if (url.netloc != host or url.query or url.fragment
+                or not article_path.fullmatch(url.path)):
             continue
         label = " ".join((title or "".join(parts)).split())
         if not label or len(label) > 500:
             continue
-        results.setdefault(absolute, {"city": "广州", "url": absolute,
+        results.setdefault(absolute, {"city": city, "url": absolute,
                                       "title": label, "index_url": index_url})
     return list(results.values())
 
