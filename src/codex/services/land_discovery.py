@@ -91,7 +91,27 @@ def discover_guangzhou(queue, project_id, *, authorized=False, pages=2,
         raise ValueError("Invalid detail offset")
     urls = [GUANGZHOU_INDEX] + [GUANGZHOU_INDEX + f"index_{i}.html"
                                for i in range(2, pages + 1)]
-    gateway = ToolGateway(queue, project_id, max_calls=pages,
+    return _discover(queue, project_id, urls, parse_guangzhou_index,
+                     "configured_guangzhou_index_pages_only", fetch_details,
+                     max_details, detail_offset, connector)
+
+
+def discover_xian(queue, project_id, *, authorized=False, fetch_details=False,
+                  max_details=24, detail_offset=0, connector=None):
+    if authorized is not True:
+        raise PermissionError("Explicit official index authorization required")
+    if type(max_details) is not int or not 1 <= max_details <= 24:
+        raise ValueError("Detail budget must be 1–24")
+    if type(detail_offset) is not int or not 0 <= detail_offset <= 1000:
+        raise ValueError("Invalid detail offset")
+    return _discover(queue, project_id, [XIAN_INDEX], parse_xian_index,
+                     "configured_xian_index_page_only", fetch_details,
+                     max_details, detail_offset, connector)
+
+
+def _discover(queue, project_id, urls, parser, coverage, fetch_details,
+              max_details, detail_offset, connector):
+    gateway = ToolGateway(queue, project_id, max_calls=len(urls),
                           approved_urls=urls, connector=connector)
     candidates, failures, snapshots = {}, [], []
     for url in urls:
@@ -101,7 +121,7 @@ def discover_guangzhou(queue, project_id, *, authorized=False, pages=2,
                 raise ValueError("Index is not HTML")
             body = queue.official_raw_document(project_id, url, doc["raw_sha256"])
             html = decode_official_text(body)
-            links = parse_guangzhou_index(html, url)
+            links = parser(html, url)
             if not links:
                 raise ValueError("No matching official article links")
             snapshots.append({"url": url, "digest": doc["digest"],
@@ -126,7 +146,7 @@ def discover_guangzhou(queue, project_id, *, authorized=False, pages=2,
     next_offset = detail_offset + len(batch) if fetch_details and batch and detail_offset + len(batch) < len(selected) else None
     partial = bool(failures or deferred or (details and details["status"] == "partial"))
     return {"status": "partial" if partial else "index_pages_processed",
-            "coverage": "configured_guangzhou_index_pages_only",
+            "coverage": coverage,
             "candidates": selected, "index_snapshots": snapshots, "failures": failures,
             "details": details, "deferred_details": deferred, "detail_offset": detail_offset,
             "skipped_before": skipped_before, "next_detail_offset": next_offset,
