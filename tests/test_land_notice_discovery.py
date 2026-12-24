@@ -147,3 +147,33 @@ class DiscoveryTests(unittest.TestCase):
         self.assertEqual(connector.calls, [XIAN_INDEX, XIAN_INDEX, article])
         self.assertEqual(second["details"]["candidates"][0]["parcel_id"], "TEST-XA")
         self.assertFalse(second["publication_authorized"])
+
+
+    def test_cli_xian_dispatch_and_guangzhou_default(self):
+        from contextlib import redirect_stdout, redirect_stderr
+        from io import StringIO
+        from unittest.mock import patch
+        from codex.cli import main
+
+        base = ["codex", "land-discover", "--project", "land",
+                "--authorize-research"]
+        with patch("codex.services.durable_newsroom_queue.DurableNewsroomQueue") as queue, \
+                patch("codex.services.land_discovery.discover_xian", return_value={}) as xa, \
+                patch("codex.services.land_discovery.discover_guangzhou", return_value={}) as gz, \
+                redirect_stdout(StringIO()), redirect_stderr(StringIO()):
+            with patch("sys.argv", base + ["--city", "xian", "--fetch-details",
+                                           "--max-details", "3", "--detail-offset", "2"]):
+                main()
+            xa.assert_called_once_with(queue.return_value, "land", authorized=True,
+                                       fetch_details=True, max_details=3, detail_offset=2)
+            gz.assert_not_called()
+            with patch("sys.argv", base):
+                main()
+            gz.assert_called_once_with(queue.return_value, "land", pages=2,
+                                       authorized=True, fetch_details=False,
+                                       max_details=24, detail_offset=0)
+            with patch("sys.argv", base + ["--city", "xian", "--pages", "2"]):
+                with self.assertRaises(SystemExit):
+                    main()
+            self.assertEqual(xa.call_count, 1)
+            self.assertEqual(queue.call_count, 2)
