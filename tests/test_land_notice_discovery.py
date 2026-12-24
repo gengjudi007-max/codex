@@ -107,3 +107,43 @@ class DiscoveryTests(unittest.TestCase):
             {"city": "西安", "url": article, "title": "住宅挂牌", "index_url": XIAN_INDEX}])
         with self.assertRaises(PermissionError):
             parse_xian_index(html, GUANGZHOU_INDEX)
+
+
+    def test_xian_bounded_gateway_discovery(self):
+        from codex.services.land_discovery import XIAN_INDEX, discover_xian
+        article = "https://zygh.xa.gov.cn/ywpd/tdcrgg/zpgcrgg/2109948537043255298.html"
+
+        class XianConnector(Connector):
+            def fetch(self, url, *, authorized=False):
+                assert authorized
+                self.calls.append(url)
+                if url == XIAN_INDEX:
+                    text, mime = '<a href="2109948537043255298.html">住宅挂牌</a>', "text/html"
+                elif url == article:
+                    text, mime = NOTICE.replace("广州", "西安").replace("TEST-GZ", "TEST-XA"), "text/plain"
+                else:
+                    raise AssertionError("Unexpected URL")
+                body = text.encode()
+                return {"url": url, "source": url, "text": text, "date": "",
+                        "raw_sha256": hashlib.sha256(body).hexdigest(), "raw_body": body,
+                        "retrieved_at": "2026-12-24T00:00:00Z", "mime_type": mime}
+
+        connector = XianConnector()
+        with self.assertRaises(PermissionError):
+            discover_xian(self.queue, "land", connector=connector)
+        with self.assertRaises(ValueError):
+            discover_xian(self.queue, "land", authorized=True, max_details=25, connector=connector)
+        self.assertEqual(connector.calls, [])
+        first = discover_xian(self.queue, "land", authorized=True, connector=connector)
+        self.assertEqual(first["failures"], [])
+        self.assertEqual(connector.calls, [XIAN_INDEX])
+        self.assertEqual(first["coverage"], "configured_xian_index_page_only")
+        self.assertEqual(first["candidates"][0]["url"], article)
+        self.assertEqual(first["candidates"][0]["index_raw_sha256"],
+                         first["index_snapshots"][0]["raw_sha256"])
+        self.assertEqual(first["deferred_details"], 1)
+        second = discover_xian(self.queue, "land", authorized=True,
+                               fetch_details=True, connector=connector)
+        self.assertEqual(connector.calls, [XIAN_INDEX, XIAN_INDEX, article])
+        self.assertEqual(second["details"]["candidates"][0]["parcel_id"], "TEST-XA")
+        self.assertFalse(second["publication_authorized"])
