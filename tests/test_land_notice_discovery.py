@@ -177,3 +177,9 @@ class DiscoveryTests(unittest.TestCase):
                     main()
             self.assertEqual(xa.call_count, 1)
             self.assertEqual(queue.call_count, 2)
+
+    def test_duplicate_anchor_attributes_are_not_discovered(self):
+        html = ('<a href="content/post_456.html" HREF="content/post_123.html">ambiguous</a>'
+                '<a href="content/post_456.html" title="one" TITLE="two">ambiguous</a>'
+                '<a href="content/post_123.html">valid</a>')
+        self.assertEqual([r["url"] for r in parse_guangzhou_index(html, GUANGZHOU_INDEX)], [ARTICLE])
