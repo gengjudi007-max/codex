@@ -183,3 +183,18 @@ class DiscoveryTests(unittest.TestCase):
                 '<a href="content/post_456.html" title="one" TITLE="two">ambiguous</a>'
                 '<a href="content/post_123.html">valid</a>')
         self.assertEqual([r["url"] for r in parse_guangzhou_index(html, GUANGZHOU_INDEX)], [ARTICLE])
+
+    def test_xian_termination_notice_discovery_preserves_distinct_urls(self):
+        from codex.services.land_discovery import XIAN_INDEX, parse_xian_index
+        html = (
+            '<a href="2096957402174242818.html">挂牌公告</a>'
+            '<a href="2099714649207402497.html">终止公告</a>'
+            '<a href="2099714649207402497.html">重复终止公告</a>'
+        )
+        rows = parse_xian_index(html, XIAN_INDEX)
+        self.assertEqual([row["title"] for row in rows], ["挂牌公告", "终止公告"])
+        self.assertEqual([row["url"] for row in rows], [
+            "https://zygh.xa.gov.cn/ywpd/tdcrgg/zpgcrgg/2096957402174242818.html",
+            "https://zygh.xa.gov.cn/ywpd/tdcrgg/zpgcrgg/2099714649207402497.html",
+        ])
+        self.assertTrue(all(row["index_url"] == XIAN_INDEX for row in rows))
