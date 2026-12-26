@@ -25,6 +25,11 @@ class _Links(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         if tag == "a":
+            # Ambiguous duplicate attributes must not authorize a detail fetch.
+            names = [name for name, _ in attrs]
+            if names.count("href") != 1 or names.count("title") > 1:
+                self.anchor = None
+                return
             attrs = dict(attrs)
             self.anchor = (attrs.get("href") or "", attrs.get("title") or "", [])
 
