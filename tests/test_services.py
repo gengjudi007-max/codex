@@ -110,7 +110,7 @@ class ServiceTests(unittest.TestCase):
         quality = source_quality("https://www.mohurd.gov.cn/example.html", "住建部")
 
         self.assertEqual(quality["source_type"], "government")
-        self.assertFalse(quality["requires_cross_check"])
+        self.assertTrue(quality["requires_cross_check"])
 
     def test_terminal_importer_reads_land_csv(self):
         path = Path(__file__).resolve().parents[1] / "examples" / "sample_land_terminal.csv"
