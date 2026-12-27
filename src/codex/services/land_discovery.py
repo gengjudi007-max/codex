@@ -25,6 +25,10 @@ class _Links(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         if tag == "a":
+            if self.anchor is not None:
+                # Nested anchors are malformed; discard both candidates.
+                self.anchor = None
+                return
             # Ambiguous duplicate attributes must not authorize a detail fetch.
             names = [name for name, _ in attrs]
             if names.count("href") != 1 or names.count("title") > 1:
