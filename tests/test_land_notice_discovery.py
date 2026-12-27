@@ -215,3 +215,15 @@ class DiscoveryTests(unittest.TestCase):
         self.assertEqual(rows[0]["url"], "https://zygh.xa.gov.cn/ywpd/tdcrgg/zpgcrgg/2115058672871788545.html")
         self.assertEqual(rows[0]["city"], "西安")
         self.assertEqual(rows[0]["index_url"], XIAN_INDEX)
+
+    def test_xian_distinct_termination_notices_with_identical_titles(self):
+        from codex.services.land_discovery import XIAN_INDEX, parse_xian_index
+        # The official index lists multiple distinct termination notices with
+        # identical titles. Deduplicate by canonical URL, never by title.
+        html = ('<a href="2099714649207402497.html">终止公告</a>'
+                '<a href="2099714649207402498.html">终止公告</a>'
+                '<a href="2099714649207402497.html">终止公告</a>')
+        rows = parse_xian_index(html, XIAN_INDEX)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual([row["title"] for row in rows], ["终止公告", "终止公告"])
+        self.assertNotEqual(rows[0]["url"], rows[1]["url"])
