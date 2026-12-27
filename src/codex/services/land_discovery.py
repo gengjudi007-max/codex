@@ -33,6 +33,14 @@ class _Links(HTMLParser):
             attrs = dict(attrs)
             self.anchor = (attrs.get("href") or "", attrs.get("title") or "", [])
 
+    def handle_startendtag(self, tag, attrs):
+        # HTML anchors are not void elements; malformed self-closing anchors
+        # must not authorize discovery or capture subsequent text.
+        if tag == "a":
+            self.anchor = None
+        else:
+            super().handle_startendtag(tag, attrs)
+
     def handle_data(self, data):
         if self.anchor is not None:
             self.anchor[2].append(data)
