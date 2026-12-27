@@ -198,3 +198,10 @@ class DiscoveryTests(unittest.TestCase):
             "https://zygh.xa.gov.cn/ywpd/tdcrgg/zpgcrgg/2099714649207402497.html",
         ])
         self.assertTrue(all(row["index_url"] == XIAN_INDEX for row in rows))
+
+    def test_self_closing_anchor_does_not_authorize_discovery(self):
+        html = ('<a href="content/post_456.html" title="malformed"/>'
+                '<a href="content/post_123.html">valid<br/>notice</a>')
+        rows = parse_guangzhou_index(html, GUANGZHOU_INDEX)
+        self.assertEqual([row["url"] for row in rows], [ARTICLE])
+        self.assertEqual(rows[0]["title"], "validnotice")
