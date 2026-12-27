@@ -227,3 +227,9 @@ class DiscoveryTests(unittest.TestCase):
         self.assertEqual(len(rows), 2)
         self.assertEqual([row["title"] for row in rows], ["终止公告", "终止公告"])
         self.assertNotEqual(rows[0]["url"], rows[1]["url"])
+
+    def test_nested_anchors_do_not_authorize_discovery(self):
+        html = ('<a href="content/post_456.html">outer'
+                '<a href="content/post_789.html">inner</a></a>'
+                '<a href="content/post_123.html">valid</a>')
+        self.assertEqual([r["url"] for r in parse_guangzhou_index(html, GUANGZHOU_INDEX)], [ARTICLE])
