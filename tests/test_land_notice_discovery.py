@@ -205,3 +205,13 @@ class DiscoveryTests(unittest.TestCase):
         rows = parse_guangzhou_index(html, GUANGZHOU_INDEX)
         self.assertEqual([row["url"] for row in rows], [ARTICLE])
         self.assertEqual(rows[0]["title"], "validnotice")
+
+    def test_xian_mixed_use_notice_is_discovered_without_residential_title(self):
+        from codex.services.land_discovery import XIAN_INDEX, parse_xian_index
+        # Synthetic index anchor based on the official 2026-10-28 notice.
+        html = '<a href="2115058672871788545.html">西安市国有建设用地使用权网上挂牌出让公告（西土出告字〔2026〕22号）</a>'
+        rows = parse_xian_index(html, XIAN_INDEX)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["url"], "https://zygh.xa.gov.cn/ywpd/tdcrgg/zpgcrgg/2115058672871788545.html")
+        self.assertEqual(rows[0]["city"], "西安")
+        self.assertEqual(rows[0]["index_url"], XIAN_INDEX)
