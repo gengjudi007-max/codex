@@ -19,14 +19,14 @@ Codex 负责集成分支、架构、代码审查和验收。Antigravity 可作�
 
 ## 使用流程
 
-在有 Git 与 Python 3.9+ 的可信本地或云端工作区，检出集成分支并取得真实基准：
+在有 Git 与 Python 3.9+ 的可信本地或云端工作区，检出集成分支、用现有安装流程 `python -m pip install -e .` 安装，并取得真实基准：
 
 ```bash
 git fetch origin upgrade/newsroom-os-3-astra
 git switch upgrade/newsroom-os-3-astra
 git merge --ff-only origin/upgrade/newsroom-os-3-astra
 BASE=$(git rev-parse HEAD)
-PYTHONPATH=src python -m codex.services.engineering_handoff plan \
+codex engineering-handoff plan \
   --task exchange-disclosures --base-sha "$BASE"
 ```
 
@@ -36,7 +36,7 @@ PYTHONPATH=src python -m codex.services.engineering_handoff plan \
 git switch -c eng/antigravity/exchange-disclosures "$BASE"
 # 编写该任务的代码、离线测试和文档；运行任务书中的测试命令。
 # 只暂存任务范围内的文件，提交后检查工作区干净。
-PYTHONPATH=src python -m codex.services.engineering_handoff check \
+codex engineering-handoff check \
   --task exchange-disclosures --base-sha "$BASE"
 ```
 
@@ -55,3 +55,5 @@ PYTHONPATH=src python -m unittest discover -s tests -p test_engineering_handoff.
 ```
 
 当前代码提供工程协作前置工具，尚未验证 Antigravity 账户、额度、远程 Agent 或跨平台真实协作。上述四个业务任务为待执行分工，不视为已完成。
+
+内置 `codex engineering-handoff` 入口与原独立模块命令使用相同实现。土地复核决策的本地实现已在集成分支交付；其真实业务验收及其他三个连接器任务仍待执行。任务清单保留作为范围和验收依据，不应将已完成的本地功能反复重建。

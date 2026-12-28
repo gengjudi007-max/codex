@@ -117,3 +117,18 @@ tested separately before asserting full coverage.
 - 2026-12-27 UTC: verified head b78841c422f7dde53218355d57bc55518f0aa4e1 CI #317 and newsroom-os-ci #271 passed. Reject malformed nested index anchors 60fdc699a7198cd45917f33e67523263303255b1; regression 5b1121456595800b9d8c315d5d7db3dfa22076d3. CI observed: {"result":{"workflow_runs":[]}}. No local execution or live connector validation. Official Xi'an termination notice dated 2026-09-15 https://zygh.xa.gov.cn/ywpd/tdcrgg/zpgcrgg/2099714649207402497.html rechecked via public search. Next: verify CI, human review resolution and remaining city discovery. No production merge.
 
 - 2026-12-28 Asia/Shanghai: verified previous head 4f64ce71a2f37b194659c853a2cb07834a88f031, CI #319 and newsroom-os-ci #276 passed. Added offline dual-engine engineering handoff tool, disjoint task manifest, worker branch/scope validation, nine passing local Git-backed regression tests (Python 3.12), and explicit specialist CI coverage. See `docs/engineering-handoff.md`. Antigravity account connection, external agent launch, actual business adapter implementation, remote CI on this change, live interfaces and production deployment remain unverified. Integration branch only; no publication or automatic merges. Next: independent task branches, full CI, actual endpoint and model validation.
+
+### Local land-review decision workflow and original CLI integration
+
+The existing SQLite store is upgraded additively on open, preserving previous reviews, originals and job history. The default `land-reviews` output is backward compatible. To list review identifiers and decisions:
+
+```sh
+codex land-reviews --project land --db data/newsroom.db --include-decisions --authorize-local
+codex land-resolve decision.json --project land --db data/newsroom.db --authorize-local
+```
+
+`decision.json` must contain exactly `review_sha256` (from the list), `decision` (reviewed, dismissed, or follow_up), `reviewer` (local operator label), and nonempty bounded `reason`. An identical retry returns the original decision without inserting another record; conflicting overwrites and cross-project attempts are rejected. Existing review payloads and archived evidence remain unchanged. No decision verifies a fact, updates a parcel candidate automatically, or authorizes publication. Local authorization flags are not identity authentication: protect the database and decision input with OS access controls. Correction/reopening and pagination beyond the configured limit remain future work.
+
+The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` entry point invokes the dual-engine offline handoff tool. See [engineering-handoff.md](engineering-handoff.md).
+
+- 2026-12-28 Asia/Shanghai: verified handoff commit 30a7404514189fcdd4eaeca8b031db8d44d72304, CI #320 and newsroom-os-ci #278 passed. Integrated handoff into existing CLI, added immutable project-scoped land-review decisions, backward-compatible listing, explicit local authorization and additive SQLite migration. 15 durable queue/evidence tests and 10 engineering handoff/CLI tests passed locally (Python 3.12, repository dependencies retrieved at the pinned revision). New remote CI pending. No production merge, no external agent launch, no live source/API verification. Next: verify CI, dispatch/implement independent disclosure, policy and REIT tasks, continue real seven-city discovery and end-to-end acceptance.

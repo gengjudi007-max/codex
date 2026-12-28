@@ -1,6 +1,10 @@
 """Regression coverage for durable jobs, source verification and graph rebuild."""
 from __future__ import annotations
 
+import hashlib
+import io
+import json
+from contextlib import redirect_stdout, redirect_stderr
 import tempfile
 import unittest
 from pathlib import Path
@@ -98,6 +102,107 @@ class DurableQueueTests(unittest.TestCase):
         self.assertEqual(result["summary"]["node_types"]["risk"], 1)
 
 
+class LandReviewDecisionTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.db = str(Path(tmp.name) / "land.db")
+        self.queue = DurableNewsroomQueue(self.db)
+        self.body = b"official notice fixture"
+        self.url = "https://zygh.xa.gov.cn/example.html"
+        self.raw_hash = hashlib.sha256(self.body).hexdigest()
+        self.document = {"url": self.url, "raw_sha256": self.raw_hash,
+                         "raw_body": self.body, "text": self.body.decode(),
+                         "retrieved_at": "2026-12-28T00:00:00Z", "mime_type": "text/plain"}
+        doc = self.queue.store_official_document("land", self.document)
+        self.review = {"url": self.url, "raw_sha256": self.raw_hash,
+                       "evidence_digest": doc["digest"], "issues": ["missing:parcel_id"]}
+        self.review_id = self.queue.store_land_review("land", self.review)
+
+    def resolve(self, **overrides):
+        options = {"decision": "follow_up", "reviewer": "editor", "reason": "Need source",
+                   "authorized": True}
+        options.update(overrides)
+        return self.queue.resolve_land_review("land", self.review_id, **options)
+
+    def test_decision_audit_persists_and_original_unchanged(self):
+        self.assertEqual(self.queue.land_review_items("land")[0]["status"], "pending")
+        record = self.resolve()
+        self.assertTrue(record["inserted"])
+        self.assertFalse(record["publication_authorized"])
+        reopened = DurableNewsroomQueue(self.db)
+        item = reopened.land_review_items("land")[0]
+        self.assertEqual(item["review_sha256"], self.review_id)
+        self.assertEqual(item["decision"], "follow_up")
+        self.assertEqual(item["review"], self.review)
+        self.assertEqual(reopened.land_reviews("land"), [self.review])
+        self.assertEqual(reopened.official_raw_document("land", self.url, self.raw_hash), self.body)
+        self.assertFalse(item["publication_authorized"])
+
+    def test_existing_database_migrates_without_losing_review(self):
+        # Simulate an existing installation without the new audit table.
+        with self.queue._connect() as conn:
+            conn.execute("DROP TABLE astra_land_review_decisions")
+        reopened = DurableNewsroomQueue(self.db)
+        self.assertEqual(reopened.land_reviews("land"), [self.review])
+        self.assertEqual(reopened.land_review_items("land")[0]["status"], "pending")
+        self.assertTrue(self.resolve()["inserted"])
+
+    def test_identical_retry_is_idempotent_and_conflict_rejected(self):
+        first = self.resolve()
+        second = self.resolve()
+        self.assertFalse(second["inserted"])
+        self.assertEqual(first["decided_at"], second["decided_at"])
+        with self.assertRaisesRegex(ValueError, "immutable"):
+            self.resolve(decision="reviewed")
+        self.assertEqual(self.queue.land_review_items("land")[0]["decision"], "follow_up")
+
+    def test_review_cli_is_explicit_and_backward_compatible(self):
+        from codex.cli import main
+        path = Path(self.db).parent / "decision.json"
+        path.write_text(json.dumps({"review_sha256": self.review_id,
+                                    "decision": "dismissed", "reviewer": "editor",
+                                    "reason": "Duplicate evidence"}), encoding="utf-8")
+        base = ["codex", "land-resolve", str(path), "--project", "land", "--db", self.db]
+        with patch("sys.argv", base), redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit):
+                main()
+        out = io.StringIO()
+        with patch("sys.argv", base + ["--authorize-local"]), redirect_stdout(out):
+            main()
+        self.assertFalse(json.loads(out.getvalue())["publication_authorized"])
+        base = ["codex", "land-reviews", "--project", "land", "--db", self.db,
+                "--authorize-local"]
+        for flags in ([], ["--include-decisions"]):
+            out = io.StringIO()
+            with patch("sys.argv", base + flags), redirect_stdout(out):
+                main()
+            row = json.loads(out.getvalue())["reviews"][0]
+            if flags:
+                self.assertEqual(row["decision"], "dismissed")
+                self.assertFalse(row["publication_authorized"])
+            else:
+                self.assertEqual(row, self.review)
+
+    def test_authorization_input_and_project_isolation(self):
+        with self.assertRaises(PermissionError):
+            self.resolve(authorized=False)
+        with self.assertRaises(ValueError):
+            self.resolve(decision="publish")
+        with self.assertRaises(ValueError):
+            self.resolve(reason=" ")
+        with self.assertRaises(ValueError):
+            self.queue.resolve_land_review("other", self.review_id, decision="reviewed",
+                                           reviewer="editor", reason="test", authorized=True)
+        self.assertEqual(self.queue.land_review_items("other"), [])
+        other_doc = self.queue.store_official_document("other", self.document)
+        other_id = self.queue.store_land_review(
+            "other", {**self.review, "evidence_digest": other_doc["digest"]})
+        self.assertEqual(self.review_id, other_id)
+        self.resolve()
+        self.assertEqual(self.queue.land_review_items("other")[0]["status"], "pending")
+
+
 class EvidenceTests(unittest.TestCase):
     def test_url_does_not_verify_claim(self):
         evidence = build_evidence({"title": "测试", "url": "https://www.gov.cn/",
@@ -115,3 +220,4 @@ class EvidenceTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

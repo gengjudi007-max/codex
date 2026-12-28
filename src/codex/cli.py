@@ -68,6 +68,19 @@ review_parser.add_argument("--project", required=True)
 review_parser.add_argument("--db", default="data/newsroom.db")
 review_parser.add_argument("--limit", type=int, choices=range(1, 1001), metavar="1-1000", default=100)
 review_parser.add_argument("--authorize-local", action="store_true", required=True)
+review_parser.add_argument("--include-decisions", action="store_true")
+
+resolve_parser = subparsers.add_parser("land-resolve")
+resolve_parser.add_argument("input", help="JSON with review_sha256, decision, reviewer and reason")
+resolve_parser.add_argument("--project", required=True)
+resolve_parser.add_argument("--db", default="data/newsroom.db")
+resolve_parser.add_argument("--authorize-local", action="store_true", required=True)
+
+handoff_parser = subparsers.add_parser("engineering-handoff")
+handoff_parser.add_argument("action", choices=("plan", "check"))
+handoff_parser.add_argument("--repo", type=Path, default=Path("."))
+handoff_parser.add_argument("--base-sha", required=True)
+handoff_parser.add_argument("--task", required=True)
 
 discovery_parser = subparsers.add_parser("land-discover")
 discovery_parser.add_argument("--project", required=True)
@@ -115,9 +128,30 @@ def main() -> None:
         result = run_executive_intelligence()
     elif args.command == "land-reviews":
         from codex.services.durable_newsroom_queue import DurableNewsroomQueue
-        reviews = DurableNewsroomQueue(args.db).land_reviews(args.project, args.limit)
+        queue = DurableNewsroomQueue(args.db)
+        reviews = (queue.land_review_items(args.project, args.limit) if args.include_decisions
+                   else queue.land_reviews(args.project, args.limit))
         result = {"project_id": args.project, "limit": args.limit, "reviews": reviews,
                   "verification_status": "needs_check", "publication_authorized": False}
+    elif args.command == "land-resolve":
+        from codex.services.durable_newsroom_queue import DurableNewsroomQueue
+        try:
+            payload = json.loads(Path(args.input).read_text(encoding="utf-8"))
+            if not isinstance(payload, dict) or set(payload) != {
+                    "review_sha256", "decision", "reviewer", "reason"}:
+                raise ValueError("Unexpected review decision fields")
+            result = DurableNewsroomQueue(args.db).resolve_land_review(
+                args.project, authorized=args.authorize_local, **payload)
+        except (ValueError, OSError) as exc:
+            parser.error(str(exc))
+    elif args.command == "engineering-handoff":
+        from subprocess import SubprocessError
+        from codex.services.engineering_handoff import plan, check
+        try:
+            result = (plan if args.action == "plan" else check)(
+                args.repo, args.base_sha, args.task)
+        except (ValueError, OSError, SubprocessError) as exc:
+            parser.error(str(exc))
     elif args.command == "land-discover":
         from codex.services.durable_newsroom_queue import DurableNewsroomQueue
         from codex.services.land_discovery import discover_guangzhou, discover_xian
@@ -190,5 +224,6 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
 
 

@@ -1,4 +1,7 @@
 import copy
+import io
+from contextlib import redirect_stdout
+from unittest.mock import patch
 import json
 import subprocess
 import tempfile
@@ -67,6 +70,19 @@ class EngineeringHandoffTest(unittest.TestCase):
         self.assertFalse(receipt["tests_verified"])
         self.assertFalse(receipt["ci_verified"])
         self.assertFalse(receipt["integration_approved"])
+
+    def test_original_cli_plan_and_check(self):
+        from codex.cli import main
+        self.valid_change()
+        for action in ("plan", "check"):
+            args = ["codex", "engineering-handoff", action, "--repo", str(self.repo),
+                    "--base-sha", self.base, "--task", TASK]
+            output = io.StringIO()
+            with patch("sys.argv", args), redirect_stdout(output):
+                main()
+            result = json.loads(output.getvalue())
+            self.assertEqual(result["task_id"], TASK)
+            self.assertFalse(result["integration_approved"])
 
     def test_contract_cannot_be_widened_in_worker_branch(self):
         self.valid_change()

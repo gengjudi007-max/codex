@@ -60,6 +60,14 @@ CREATE TABLE IF NOT EXISTS astra_land_reviews (
     FOREIGN KEY(project_id,url,raw_sha256)
         REFERENCES astra_official_documents(project_id,url,raw_sha256)
 );
+CREATE TABLE IF NOT EXISTS astra_land_review_decisions (
+    project_id TEXT NOT NULL, url TEXT NOT NULL, raw_sha256 TEXT NOT NULL,
+    review_sha256 TEXT NOT NULL, decision TEXT NOT NULL,
+    reviewer TEXT NOT NULL, reason TEXT NOT NULL, created_at REAL NOT NULL,
+    PRIMARY KEY(project_id,url,raw_sha256,review_sha256),
+    FOREIGN KEY(project_id,url,raw_sha256,review_sha256)
+        REFERENCES astra_land_reviews(project_id,url,raw_sha256,review_sha256)
+);
 CREATE TABLE IF NOT EXISTS astra_job_evidence (
     job_id TEXT NOT NULL REFERENCES astra_jobs(id),
     ordinal INTEGER NOT NULL,
@@ -311,6 +319,82 @@ class DurableNewsroomQueue:
                 "SELECT payload FROM astra_land_reviews WHERE project_id=? ORDER BY created_at DESC,review_sha256 LIMIT ?",
                 (project_id, limit)).fetchall()]
 
+    def land_review_items(self, project_id: str, limit: int = 100):
+        """Return exact review identities and their immutable local decisions."""
+        if not 1 <= limit <= 1000:
+            raise ValueError("Invalid limit")
+        with self._connect() as conn:
+            rows = conn.execute(
+                """SELECT r.url,r.raw_sha256,r.review_sha256,r.payload,r.created_at,
+                          d.decision,d.reviewer,d.reason,d.created_at AS decided_at
+                   FROM astra_land_reviews r LEFT JOIN astra_land_review_decisions d
+                   ON r.project_id=d.project_id AND r.url=d.url
+                       AND r.raw_sha256=d.raw_sha256 AND r.review_sha256=d.review_sha256
+                   WHERE r.project_id=? ORDER BY r.created_at DESC,r.review_sha256 LIMIT ?""",
+                (project_id, limit)).fetchall()
+        return [{**{k: row[k] for k in ("url", "raw_sha256", "review_sha256", "created_at",
+                                       "decision", "reviewer", "reason", "decided_at")},
+                 "review": json.loads(row["payload"]),
+                 "status": "pending" if row["decision"] is None else "recorded",
+                 "publication_authorized": False} for row in rows]
+
+    def resolve_land_review(self, project_id: str, review_sha256: str, *,
+                            decision: str, reviewer: str, reason: str,
+                            authorized: bool = False):
+        """Record one explicitly authorized local disposition, never publication.
+
+        Replaying the identical decision is idempotent. A conflicting decision
+        requires a separate future correction workflow, not an overwrite.
+        """
+        import re
+
+        if authorized is not True:
+            raise PermissionError("Explicit local review authorization required")
+        if not isinstance(project_id, str) or not project_id.strip() or len(project_id) > 120:
+            raise ValueError("Invalid project")
+        if not isinstance(review_sha256, str) or not re.fullmatch(r"[0-9a-f]{64}", review_sha256):
+            raise ValueError("Invalid review fingerprint")
+        if decision not in ("reviewed", "dismissed", "follow_up"):
+            raise ValueError("Invalid review decision")
+        if not isinstance(reviewer, str) or not reviewer.strip() or len(reviewer) > 120:
+            raise ValueError("Invalid reviewer")
+        if not isinstance(reason, str) or not reason.strip() or len(reason) > 4000:
+            raise ValueError("A bounded review reason is required")
+        with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            reviews = conn.execute(
+                """SELECT url,raw_sha256,payload FROM astra_land_reviews
+                   WHERE project_id=? AND review_sha256=? LIMIT 2""",
+                (project_id, review_sha256)).fetchall()
+            if len(reviews) != 1:
+                raise ValueError("Review missing or ambiguous in this project")
+            row = reviews[0]
+            if hashlib.sha256(row["payload"].encode("utf-8")).hexdigest() != review_sha256:
+                raise ValueError("Review fingerprint mismatch")
+            key = (project_id, row["url"], row["raw_sha256"], review_sha256)
+            existing = conn.execute(
+                """SELECT decision,reviewer,reason,created_at
+                   FROM astra_land_review_decisions
+                   WHERE project_id=? AND url=? AND raw_sha256=? AND review_sha256=?""",
+                key).fetchone()
+            if existing is not None:
+                if (existing["decision"], existing["reviewer"], existing["reason"]) != (
+                        decision, reviewer, reason):
+                    raise ValueError("Review already has a different immutable decision")
+                created = existing["created_at"]
+                inserted = False
+            else:
+                created = time.time()
+                conn.execute(
+                    "INSERT INTO astra_land_review_decisions VALUES(?,?,?,?,?,?,?,?)",
+                    (*key, decision, reviewer, reason, created))
+                inserted = True
+        return {"project_id": project_id, "review_sha256": review_sha256,
+                "url": row["url"], "raw_sha256": row["raw_sha256"],
+                "decision": decision, "reviewer": reviewer, "reason": reason,
+                "decided_at": created, "inserted": inserted,
+                "verification_status": "needs_check", "publication_authorized": False}
+
     def official_documents(self, project_id: str, limit: int = 100):
         if not 1 <= limit <= 1000:
             raise ValueError("Invalid limit")
@@ -389,4 +473,5 @@ class JobCheckpoint:
             self._assert_lease(conn)
             conn.execute("INSERT OR IGNORE INTO astra_stage_checkpoints VALUES(?,?,?,?)",
                          (self.job_id, fingerprint, encode(result), time.time()))
+
 
