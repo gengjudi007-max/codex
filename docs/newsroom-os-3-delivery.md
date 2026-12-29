@@ -175,3 +175,13 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+
+## 2026-12-29 UTC — dedicated complete land regression workflow
+
+- Added `.github/workflows/land_regression_ci.yml` on integration-branch pushes and pull requests, with Python 3.9 and 3.12 matrix execution.
+- The workflow installs the declared development extra and runs the complete `tests/test_land*.py` suite with pytest. This covers the source registry and land-price tests in addition to notice monitor/parser/HTML/table/discovery/registry tests; the previous broad unittest pattern did not include every `test_land*.py` module (notably `test_land_source_registry.py`).
+- Fixed base SHA: `11b5828082da4e4c519a3c423ca512fd0eafb19c`; workflow commit: `2ebe604c9f029eebbb3d01dd21fdac26fc6226bd`.
+- Dedicated Actions execution for this PR is pending. No local test execution is claimed; no test is accepted until both matrix jobs pass and logs show the pytest command completed.
+- Existing PR #22 run 430 (ID `52627009669`) completed successfully but only ran smoke/Astra steps; it did not execute the dedicated land URL test file. PR #21 run 427 (ID `52616827475`) likewise showed the configured smoke/Astra step names; connector-specific test execution must be confirmed from the job log before acceptance.
+- Next: inspect this workflow's own Actions matrix and logs, fix any actual failures without weakening checks, then use this stable suite for future land-module PRs. Live seven-city connectivity, 30-day discovery, real model entitlement/API invocation, desktop packaging and production acceptance remain unverified.
