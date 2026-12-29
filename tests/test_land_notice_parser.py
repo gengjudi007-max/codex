@@ -86,7 +86,7 @@ class LandParserTests(unittest.TestCase):
         rows = [["TEST-1", "2.0", "无偿移交", "100"],
                 ["TEST-2", "3.0", "代建回购", "200"]]
         result = parse_grouped_table_rows(headers, rows)
-        self.assertEqual(result[0]["规划条件 / 配建设施"], "无偿移交")
+        self.assertEqual(result[0]["配建设施"], "无偿移交")
         self.assertEqual(result[1]["地籍编号"], "TEST-2")
         self.assertEqual(result[1]["挂牌起始价（万元）"], "200")
         with self.assertRaises(ValueError):
@@ -124,7 +124,7 @@ class LandParserTests(unittest.TestCase):
         ]
         result = parse_grouped_table_rows(headers, [["A-01", "42000平方米", "2.8"]])
         self.assertEqual(result[0]["宗地编号"], "A-01")
-        self.assertEqual(result[0]["规划设计条件 / 计容建筑面积"], "42000平方米")
+        self.assertEqual(result[0]["计容建筑面积"], "42000平方米")
 
     def test_rejects_malformed_header_cells_and_data_rows(self):
         from codex.services.land_notice_parser import parse_grouped_table_rows
