@@ -204,7 +204,7 @@ def _source_entities(row: sqlite3.Row) -> List[Tuple[str, str, str]]:
         entities.append((f"city:{row['city']}", "city", row["city"]))
     if row["company"]:
         entities.append((f"company:{row['company']}", "company", row["company"]))
-    if row["source_type"]:
+    if "source_type" in row.keys() and row["source_type"]:
         entities.append((f"source_type:{row['source_type']}", "source_type", row["source_type"]))
     return entities
 

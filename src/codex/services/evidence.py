@@ -30,7 +30,7 @@ def build_evidence(item: Dict[str, Any], context: Optional[Dict[str, Any]] = Non
             "published_at": published_at or None,
             "excerpt": excerpt,
             "source_type": _source_type(source, url),
-            "status": VERIFICATION_NEEDS_CHECK if not url else VERIFICATION_VERIFIED,
+            "status": VERIFICATION_NEEDS_CHECK,
         }
     )
 
@@ -67,17 +67,15 @@ def assess_confidence(
         source_score += 0.25
     if has_metrics:
         source_score += 0.2
-    if required:
-        source_score += 0.1
-    if len(evidence) >= 2:
+    actual_sources = [record for record in evidence if record.get("source_type") != "required_material"]
+    if len({record.get("url") for record in actual_sources if record.get("url")}) >= 2:
         source_score += 0.1
     if any(record.get("source_type") in {"government", "exchange", "company"} for record in evidence):
         source_score += 0.1
 
     confidence = round(min(source_score, 0.95), 2)
-    if confidence >= 0.75:
-        status = VERIFICATION_VERIFIED
-    elif confidence >= 0.4:
+    # Source availability and heuristic scores cannot establish factual truth.
+    if confidence >= 0.4 and actual_sources:
         status = VERIFICATION_NEEDS_CHECK
     else:
         status = VERIFICATION_INSUFFICIENT
@@ -125,7 +123,7 @@ def source_quality(url: str, source: str = "") -> Dict[str, Any]:
     return {
         "source_type": source_type,
         "reliability_score": scores.get(source_type, 0.4),
-        "requires_cross_check": source_type not in {"government", "exchange", "company"},
+        "requires_cross_check": True,
     }
 
 
