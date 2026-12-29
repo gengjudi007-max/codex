@@ -28,7 +28,7 @@ def parse_land_notice(text: str, evidence_digest: str) -> dict:
         raise ValueError("Invalid notice text")
     if not isinstance(evidence_digest, str) or not re.fullmatch(r"[a-f0-9]{64}", evidence_digest):
         raise ValueError("Invalid evidence digest")
-    pattern = re.compile(r"^\\s*(" + "|".join(map(re.escape, LABELS)) + r")\\s*[:：]\\s*(.+?)\\s*$")
+    pattern = re.compile(r"^\s*(" + "|".join(map(re.escape, LABELS)) + r")\s*[:：]\s*(.+?)\s*$")
     found, quotes, conflicts = {}, {}, set()
     for line in text.splitlines():
         match = pattern.fullmatch(line)
@@ -36,7 +36,7 @@ def parse_land_notice(text: str, evidence_digest: str) -> dict:
             continue
         label, value = match.groups()
         key = LABELS[label]
-        if label == "挂牌起始价（万元）" and re.fullmatch(r"[0-9]+(?:\\.[0-9]+)?", value):
+        if label == "挂牌起始价（万元）" and re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", value):
             value += "万元"
         if key in found and found[key] != value:
             conflicts.add(key)
@@ -50,7 +50,7 @@ def parse_land_notice(text: str, evidence_digest: str) -> dict:
     if "notice_date" in found:
         try:
             raw_date = found["notice_date"]
-            chinese = re.fullmatch(r"(\\d{4})年(\\d{1,2})月(\\d{1,2})日", raw_date)
+            chinese = re.fullmatch(r"(\d{4})年(\d{1,2})月(\d{1,2})日", raw_date)
             if chinese:
                 found["notice_date"] = date(*map(int, chinese.groups())).isoformat()
             else:
@@ -78,7 +78,7 @@ def parse_labelled_parcel_blocks(text: str, evidence_digest: str) -> dict:
     """
     if not isinstance(text, str) or not text.strip() or len(text) > 100000:
         raise ValueError("Invalid notice text")
-    blocks = re.split(r"\\n[ \\t\\r]*\\n", text.strip())
+    blocks = re.split(r"\n[ \t\r]*\n", text.strip())
     if len(blocks) > 100:
         raise ValueError("Parcel block budget exceeded")
     results = [parse_land_notice(block, evidence_digest) for block in blocks]
