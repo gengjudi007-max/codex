@@ -28,7 +28,7 @@ def parse_land_notice(text: str, evidence_digest: str) -> dict:
         raise ValueError("Invalid notice text")
     if not isinstance(evidence_digest, str) or not re.fullmatch(r"[a-f0-9]{64}", evidence_digest):
         raise ValueError("Invalid evidence digest")
-    pattern = re.compile(r"^\s*(" + "|".join(map(re.escape, LABELS)) + r")\s*[:：]\s*(.+?)\s*$")
+    pattern = re.compile(r"^\\s*(" + "|".join(map(re.escape, LABELS)) + r")\\s*[:：]\\s*(.+?)\\s*$")
     found, quotes, conflicts = {}, {}, set()
     for line in text.splitlines():
         match = pattern.fullmatch(line)
@@ -36,7 +36,7 @@ def parse_land_notice(text: str, evidence_digest: str) -> dict:
             continue
         label, value = match.groups()
         key = LABELS[label]
-        if label == "挂牌起始价（万元）" and re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", value):
+        if label == "挂牌起始价（万元）" and re.fullmatch(r"[0-9]+(?:\\.[0-9]+)?", value):
             value += "万元"
         if key in found and found[key] != value:
             conflicts.add(key)
@@ -50,7 +50,7 @@ def parse_land_notice(text: str, evidence_digest: str) -> dict:
     if "notice_date" in found:
         try:
             raw_date = found["notice_date"]
-            chinese = re.fullmatch(r"(\d{4})年(\d{1,2})月(\d{1,2})日", raw_date)
+            chinese = re.fullmatch(r"(\\d{4})年(\\d{1,2})月(\\d{1,2})日", raw_date)
             if chinese:
                 found["notice_date"] = date(*map(int, chinese.groups())).isoformat()
             else:
@@ -78,7 +78,7 @@ def parse_labelled_parcel_blocks(text: str, evidence_digest: str) -> dict:
     """
     if not isinstance(text, str) or not text.strip() or len(text) > 100000:
         raise ValueError("Invalid notice text")
-    blocks = re.split(r"\n[ \t\r]*\n", text.strip())
+    blocks = re.split(r"\\n[ \\t\\r]*\\n", text.strip())
     if len(blocks) > 100:
         raise ValueError("Parcel block budget exceeded")
     results = [parse_land_notice(block, evidence_digest) for block in blocks]
@@ -95,20 +95,31 @@ def parse_labelled_parcel_blocks(text: str, evidence_digest: str) -> dict:
 
 def parse_grouped_table_rows(headers: list[list[tuple[str, int, int]]],
                              rows: list[list[str]]) -> list[dict[str, str]]:
-    """Flatten explicit header spans (text, rowspan, colspan).
+    """Flatten grouped HTML table headers while preserving parent-column context.
 
-    Structural helper only; callers must establish table provenance and
-    parcel identity. Reject ambiguous layouts rather than shift columns.
+    Header cells are explicit (text, rowspan, colspan) triples. Each output
+    column uses its distinct top-to-bottom header path, so repeated leaf labels
+    under different parent groups remain distinguishable. Ambiguous or
+    malformed layouts are rejected rather than shifting values between fields.
+    This structural helper does not establish table provenance or parcel identity.
     """
-    if not 1 <= len(headers) <= 8 or len(rows) > 100:
+    if (not isinstance(headers, list) or not 1 <= len(headers) <= 8
+            or not isinstance(rows, list) or len(rows) > 100):
         raise ValueError("Table budget exceeded")
     grid = [{} for _ in headers]
     for i, cells in enumerate(headers):
+        if not isinstance(cells, list):
+            raise ValueError("Invalid header row")
         col = 0
-        for label, rowspan, colspan in cells:
+        for cell in cells:
+            if not isinstance(cell, (list, tuple)) or len(cell) != 3:
+                raise ValueError("Invalid header cell")
+            label, rowspan, colspan = cell
             while col in grid[i]:
                 col += 1
-            if (not label.strip() or not 1 <= rowspan <= len(headers) - i
+            if (not isinstance(label, str) or not label.strip()
+                    or type(rowspan) is not int or type(colspan) is not int
+                    or not 1 <= rowspan <= len(headers) - i
                     or not 1 <= colspan <= 64 or col + colspan > 64):
                 raise ValueError("Invalid header span")
             for j in range(i, i + rowspan):
@@ -118,11 +129,22 @@ def parse_grouped_table_rows(headers: list[list[tuple[str, int, int]]],
                     grid[j][k] = label.strip()
             col += colspan
     width = len(grid[0])
-    if not width or any(set(row) != set(range(width)) for row in grid):
+    if not width or width > 64 or any(set(row) != set(range(width)) for row in grid):
         raise ValueError("Incomplete header grid")
-    labels = [grid[-1][i] for i in range(width)]
+    labels = []
+    for column in range(width):
+        path = []
+        for header_row in grid:
+            label = header_row[column]
+            if not path or path[-1] != label:
+                path.append(label)
+        labels.append(" / ".join(path))
     if len(set(labels)) != width:
-        raise ValueError("Ambiguous leaf headers")
-    if any(len(row) != width for row in rows):
-        raise ValueError("Unexpected data row width")
-    return [dict(zip(labels, row)) for row in rows]
+        raise ValueError("Ambiguous header paths")
+    normalized_rows = []
+    for row in rows:
+        if (not isinstance(row, list) or len(row) != width
+                or any(not isinstance(value, str) for value in row)):
+            raise ValueError("Unexpected data row width or value type")
+        normalized_rows.append(dict(zip(labels, row)))
+    return normalized_rows
