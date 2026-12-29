@@ -4,6 +4,7 @@
 
 - Supports explicit parcel IDs, notice metadata supplied by the caller, starting/transaction prices, areas, FAR, public-facility terms and housing-sale conditions.
 - Recognizes `配建设施`, `配套设施` and `配套建设` as aliases for the public-facilities field.
+- Recognizes explicit `起始价（万元）`, `挂牌起始价（万元）`, `成交价（万元）` and `成交总价（万元）` labels. A numeric value under one of these labels retains the stated 万元 unit; a value that already contains a unit is not modified.
 - Preserves the raw-document SHA-256, source URL, decoded row values and parser field quotations.
 - Duplicate semantic headers, missing required fields and incomplete metadata remain review items; ambiguity identifiers use the canonical field key (`public_facilities`) for downstream review consistency.
 - Every row is marked `review_required`; no parser result authorizes publication or changes the durable land-review queue.
@@ -11,4 +12,6 @@
 
 Run the offline regression suite:
 
-```bash\npython -m pytest tests/test_land_notice_table_parser.py tests/test_land_notice_html.py tests/test_land_notice_parser.py -q\n```
+```bash
+python -m pytest tests/test_land_notice_table_parser.py tests/test_land_notice_html.py tests/test_land_notice_parser.py -q
+```
