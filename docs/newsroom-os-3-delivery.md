@@ -170,3 +170,13 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 
 - CI follow-up: `newsroom-os-ci` run 355 (`52519717655`) completed successfully for code/test/documentation head `9a73ac4bf03ec67a253c38e634d7653451a166b4`; the job completed Install, Smoke Tests and Astra regression tests successfully. The subsequent `50417ae251b6d032fa7164ebeeccbef8a7f0e8ae` commit only appended this delivery record. No CI run was returned for that documentation-only commit at the time of recording. The two-workflow Python 3.9/3.12 full CI gate for PR #13 remains unverified.
+
+
+## 2026-12-29 UTC — grouped thousands in explicit land-price units
+
+- Extended the existing PR #13 price parser within its established isolated branch. Explicit `（万元）` price labels now accept correctly grouped thousands (for example `125,000`) and retain the original numeric presentation before appending `万元`. Malformed comma grouping is deliberately left unchanged; no inferred unit is added. Existing unit suffixes remain protected from duplication.
+- Added regression coverage for grouped starting/transaction prices, retained source quotations, and malformed grouping; updated parser documentation. No source fetching, inferred amount conversion, publication permission or live endpoint capability was added.
+- Commits this run: parser `3628a3da2028a52e59d8148d607961f5347b1a67`; tests `e0a70ad33a9029ee3b987cde689ed8af3a4f57ef`; documentation `ed38e83bf67a41c13747c324bb89eedda90b9448`. CI is pending for these commits; no test pass is claimed until Actions completes.
+- PR #13 remains draft and targets the upgrade integration branch. No merge, release, or main-branch change.
+- Current known boundaries: seven-city registry remains reference-only except bounded Guangzhou/Xi'an discovery; live seven-city source verification, multi-city active/30-day baseline, exchange/policy/REITs connectors, actual model entitlement/API call, desktop packaging, production deployment and end-to-end acceptance remain unverified.
+- Next: verify Actions for this branch head; continue a distinct end-to-end land-monitoring increment only after confirming latest integration SHA and PR state. Keep all unverified endpoints disabled and all parsed records review-only.
