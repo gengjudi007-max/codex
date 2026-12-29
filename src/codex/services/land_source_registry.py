@@ -79,3 +79,20 @@ def load_land_source_registry(path: str | Path | None = None) -> dict:
                 raise ValueError("Adapter is not approved for this city/source")
 
     return data
+
+
+def list_land_sources(city: str | None = None) -> dict:
+    """Return configured official source records without performing network I/O."""
+    if city is not None and city not in REQUIRED_CITIES:
+        raise ValueError("Unsupported city filter")
+    data = load_land_source_registry()
+    selected = [item for item in data["cities"] if city is None or item["city"] == city]
+    all_sources = [source for item in selected for source in item["sources"]]
+    return {
+        "cities": selected,
+        "live_connectivity_verified": bool(data.get("live_connectivity_verified"))
+        and bool(all_sources) and all(source["live_verified"] for source in all_sources),
+        "network_access_performed": False,
+        "verification_status": "needs_check",
+        "publication_authorized": False,
+    }

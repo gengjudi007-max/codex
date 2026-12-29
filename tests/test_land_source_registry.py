@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from codex.services.land_source_registry import REQUIRED_CITIES, load_land_source_registry
+from codex.services.land_source_registry import (REQUIRED_CITIES, load_land_source_registry, list_land_sources)
 
 
 class LandSourceRegistryTests(unittest.TestCase):
@@ -61,6 +61,18 @@ class LandSourceRegistryTests(unittest.TestCase):
             path.write_text(json.dumps(registry), encoding="utf-8")
             with self.assertRaises(ValueError):
                 load_land_source_registry(path)
+
+
+    def test_operator_listing_is_city_filterable_and_never_fetches(self):
+        all_sources = list_land_sources()
+        self.assertEqual({item["city"] for item in all_sources["cities"]}, set(REQUIRED_CITIES))
+        self.assertFalse(all_sources["network_access_performed"])
+        self.assertFalse(all_sources["live_connectivity_verified"])
+        self.assertFalse(all_sources["publication_authorized"])
+        beijing = list_land_sources("北京")
+        self.assertEqual([item["city"] for item in beijing["cities"]], ["北京"])
+        with self.assertRaises(ValueError):
+            list_land_sources("南京")
 
 
 if __name__ == "__main__":

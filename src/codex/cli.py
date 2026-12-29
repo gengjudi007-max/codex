@@ -82,6 +82,9 @@ handoff_parser.add_argument("--repo", type=Path, default=Path("."))
 handoff_parser.add_argument("--base-sha", required=True)
 handoff_parser.add_argument("--task", required=True)
 
+land_sources_parser = subparsers.add_parser("land-sources")
+land_sources_parser.add_argument("--city", choices=("北京", "上海", "广州", "深圳", "杭州", "成都", "西安"))
+
 discovery_parser = subparsers.add_parser("land-discover")
 discovery_parser.add_argument("--project", required=True)
 discovery_parser.add_argument("--db", default="data/newsroom.db")
@@ -152,6 +155,9 @@ def main() -> None:
                 args.repo, args.base_sha, args.task)
         except (ValueError, OSError, SubprocessError) as exc:
             parser.error(str(exc))
+    elif args.command == "land-sources":
+        from codex.services.land_source_registry import list_land_sources
+        result = list_land_sources(args.city)
     elif args.command == "land-discover":
         from codex.services.durable_newsroom_queue import DurableNewsroomQueue
         from codex.services.land_discovery import discover_guangzhou, discover_xian

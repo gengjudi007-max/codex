@@ -17,3 +17,13 @@ The loader `codex.services.land_source_registry.load_land_source_registry()` val
 Beijing, Shanghai, Shenzhen and Hangzhou entries are research references only. Chengdu's public procurement portal is a candidate, not a verified land-notice index. The Guangzhou and Xi'an adapters have offline regression coverage, but this registry does not claim current live reachability, complete 30-day coverage, or comprehensive listing discovery in any city.
 
 Source URLs are sourced from the repository delivery checklist and must be rechecked against the issuing authority before enabling new crawlers.
+
+
+## Operator CLI
+
+Use `codex land-sources` to print the configured source directory, or
+`codex land-sources --city 北京` to filter one city. This is a local, read-only
+configuration view: it performs no network requests, grants no retrieval
+authorization, and does not imply that a source is live or complete. At present,
+only Guangzhou and Xi'an have bounded discovery adapters; the other five cities
+remain reference-only pending endpoint and security verification.
