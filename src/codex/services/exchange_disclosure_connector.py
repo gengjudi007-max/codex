@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+from datetime import date
 from urllib.parse import urlsplit
 
 ALLOWED_HOSTS = {
@@ -17,7 +18,7 @@ ALLOWED_HOSTS = {
 }
 MAX_RECORDS = 1000
 MAX_DOCUMENT_BYTES = 20 * 1024 * 1024
-DATE_RE = re.compile(r"^\\d{4}-\\d{2}-\\d{2}$")
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 def _valid_source_url(exchange: str, url: str) -> bool:
@@ -82,6 +83,11 @@ def normalize_exchange_disclosures(
             issues.append("invalid:title")
         if not isinstance(published_at, str) or not DATE_RE.fullmatch(published_at):
             issues.append("invalid:published_at")
+        else:
+            try:
+                date.fromisoformat(published_at)
+            except ValueError:
+                issues.append("invalid:published_at")
         if not _valid_source_url(exchange, source_url):
             issues.append("unapproved:source_url")
         if not isinstance(raw_document, bytes) or not raw_document or len(raw_document) > MAX_DOCUMENT_BYTES:
