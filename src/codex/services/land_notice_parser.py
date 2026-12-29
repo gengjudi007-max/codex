@@ -131,14 +131,18 @@ def parse_grouped_table_rows(headers: list[list[tuple[str, int, int]]],
     width = len(grid[0])
     if not width or width > 64 or any(set(row) != set(range(width)) for row in grid):
         raise ValueError("Incomplete header grid")
-    labels = []
+    paths = []
     for column in range(width):
         path = []
         for header_row in grid:
             label = header_row[column]
             if not path or path[-1] != label:
                 path.append(label)
-        labels.append(" / ".join(path))
+        paths.append(path)
+    leaves = [path[-1] for path in paths]
+    repeated_leaves = {label for label in leaves if leaves.count(label) > 1}
+    labels = [(" / ".join(path) if path[-1] in repeated_leaves else path[-1])
+              for path in paths]
     if len(set(labels)) != width:
         raise ValueError("Ambiguous header paths")
     normalized_rows = []
