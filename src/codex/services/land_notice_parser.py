@@ -24,6 +24,9 @@ LABELS = {
 PRICE_LABELS_IN_WAN = {
     "挂牌起始价（万元）", "起始价（万元）", "成交价（万元）", "成交总价（万元）",
 }
+# Commas are accepted only in correctly grouped thousands; the original
+# presentation is retained because this parser does not normalize amounts.
+PRICE_VALUE_IN_WAN = re.compile(r"(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\.[0-9]+)?")
 EVENTS = {"挂牌", "条件变更", "成交", "流拍", "中止", "撤回", "终止", "恢复出让"}
 REQUIRED = ("city", "parcel_id", "notice_date", "event_type")
 
@@ -41,7 +44,7 @@ def parse_land_notice(text: str, evidence_digest: str) -> dict:
             continue
         label, value = match.groups()
         key = LABELS[label]
-        if label in PRICE_LABELS_IN_WAN and re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", value):
+        if label in PRICE_LABELS_IN_WAN and PRICE_VALUE_IN_WAN.fullmatch(value):
             value += "万元"
         if key in found and found[key] != value:
             conflicts.add(key)
