@@ -185,3 +185,6 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - PR #13 remains Draft; its latest recorded head `c0a4a51d406a8521893bbe63e399a0d385269373` has `newsroom-os-ci` run 372 successful. This is not a full two-workflow CI gate.
 - Still unverified: live seven-city land-source connections and active/30-day baseline; real multi-parcel HTML/PDF parsing; exchange live retrieval and durable fingerprint persistence; policy and REITs adapters; real API model entitlement/invocation; desktop packaging, deployment, backup/restore and end-to-end acceptance.
 - Next: confirm PR #15 Actions; integrate its normalizer only after review; add durable project-scoped exchange fingerprint storage through the approved queue/gateway; proceed with official source validation without enabling unverified endpoints.
+
+
+- CI follow-up: PR #15 head `7c102f6300707f32bc52315f1d04194cad069473` passed `newsroom-os-ci` push run 389 (`52552505904`); Install, Smoke Tests and Astra regression tests all completed successfully. The separate `CI` workflow for PR #15 was not observed, so the full two-workflow matrix remains unverified. No local execution.
