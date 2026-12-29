@@ -167,3 +167,13 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - Fixed base: `26a0880ff674a6822c96d780a3cf0804b87cd51c`. This is an isolated regression-only change; no source-fetch behavior, source catalogue status or publication permission is changed.
 - Test execution and GitHub Actions for the new branch are pending; do not mark this increment accepted until the dedicated test and CI complete.
 - Existing seven-city limits remain: source references do not equal live endpoint verification; Chengdu has no enabled host; Beijing, Shanghai, Shenzhen and Hangzhou remain reference-only; Guangzhou and Xi'an adapters remain bounded and live-unverified.
+
+
+## 2026-12-29 UTC — run evidence and commit identifiers
+
+- Integration branch / PR #8 latest inspected head: `11b5828082da4e4c519a3c423ca512fd0eafb19c`. Commit message: “Record policy offline tests and PR8 full CI verification”. PR #8 remains open and Draft.
+- PR #8 head Actions: `CI` run 339 (ID `52541409591`) passed; `newsroom-os-ci` run 383 (ID `52541409675`) passed. No failed jobs were returned for these completed runs.
+- This regression PR #22 code commit: `4eb7276ad8027d05afc307c8af85f4ace62bf314`.
+- This regression PR #22 delivery checkpoint commit: `3aef796f0046e5ad995cefdb55a52ff58ebf7727`.
+- PR #22 Actions `newsroom-os-ci` run 430 (ID `52627009669`) was queued at inspection; its test job was queued. Dedicated pytest and CI are therefore pending, not passed. No local test execution is claimed.
+- Next: await run 430; if it fails, inspect job logs and repair without weakening checks. If it passes, review the test result and rebase/revalidate against the then-current integration head before accepting. No merge, release or deployment.
