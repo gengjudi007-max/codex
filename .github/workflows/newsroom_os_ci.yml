@@ -49,3 +49,5 @@ jobs:
               echo "::notice::Deferred $test_file: neither connector implementation nor its test suite is present in this PR checkout."
             fi
           done
+          echo "Running complete land regression suite"
+          python -m pytest tests/test_land*.py -q
