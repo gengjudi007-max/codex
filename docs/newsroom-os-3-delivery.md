@@ -195,3 +195,13 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - Follow-up hardening: changed the connector test loop to fail when a connector implementation source file exists but its dedicated regression test file is missing. It emits a defer notice only when both implementation and test are absent; when the test exists, pytest must pass. This prevents an implementation-only PR from silently passing without its required tests.
 - Workflow hardening commit: `63688afee0dec836058261a34683c1fb99d0c3bd`. New Actions run is pending; do not mark this hardening accepted until its own run completes.
 - Current branch `eng/codex/connector-ci-coverage`, fixed base `11b5828082da4e4c519a3c423ca512fd0eafb19c`; keep PR #19 Draft. No module PR merged, no main-branch change, no live source/API test, no production deployment or publication.
+
+
+## 2026-12-29 UTC — land regression suite wired into active integration workflow
+
+- The first attempt to add a new workflow file in PR #23 would not be sufficient evidence because a newly introduced workflow may not be scheduled until it exists on the repository default branch. Kept that limitation explicit; no test result is claimed from PR #23.
+- Created a dependent integration-owner branch from PR #19's fixed workflow head `2f655b39411ab87007ae5e3c7546b053102016b0`, then extended the already-active `newsroom-os-ci` workflow to run `python -m pytest tests/test_land*.py -q` after the conditional connector suites.
+- Workflow commit: `e4c5ab33d080469c8feb2cb8262a6ae3e0d5e00e`. The existing workflow is present on the repository default branch, so PR-targeted workflow scheduling uses an established workflow path.
+- This dependent PR must be reviewed after PR #19; do not merge either without confirming the complete land suite and all connector suites in the same resulting merge tree. Its own CI is pending.
+- The separate PR #23 new-workflow proposal is superseded for execution purposes; its standalone workflow cannot be treated as a scheduled test until the workflow exists on the default branch. Keep it open only as a transparent record until the dependent PR's CI result is known.
+- No local test execution, live source retrieval, API entitlement check, merge, publication or deployment is claimed.
