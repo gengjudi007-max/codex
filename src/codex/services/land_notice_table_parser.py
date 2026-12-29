@@ -4,6 +4,7 @@ Only explicit known headers are mapped. Source metadata is caller-supplied and
 must be independently verified; successful parsing never authorizes publication.
 """
 from __future__ import annotations
+from typing import Optional
 
 from codex.services.land_notice_html import extract_archived_html_tables
 from codex.services.land_notice_parser import parse_land_notice
@@ -27,9 +28,9 @@ def parse_archived_land_notice_tables(
     *,
     expected_sha256: str,
     source_url: str,
-    city: str | None = None,
-    notice_date: str | None = None,
-    event_type: str | None = None,
+    city: Optional[str] = None,
+    notice_date: Optional[str] = None,
+    event_type: Optional[str] = None,
     content_type: str = "text/html",
 ) -> dict:
     """Map explicit table columns to parcel candidates; every result needs review."""
