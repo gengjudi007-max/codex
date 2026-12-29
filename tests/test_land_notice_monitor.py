@@ -166,3 +166,17 @@ class MonitorTests(unittest.TestCase):
                                  authorized=True, connector=self.connector)
         with self.assertRaises(PermissionError):
             run_land_monitor(self.queue, "land", [{"city": "北京", "url": URL}])
+
+    def test_rejects_non_https_and_ambiguous_url_components(self):
+        invalid_urls = (
+            "http://ghzrzyw.beijing.gov.cn/test",
+            "https://user@ghzrzyw.beijing.gov.cn/test",
+            "https://ghzrzyw.beijing.gov.cn:8443/test",
+            "https://ghzrzyw.beijing.gov.cn/test#fragment",
+        )
+        for url in invalid_urls:
+            with self.subTest(url=url), self.assertRaises(PermissionError):
+                run_land_monitor(
+                    self.queue, "land", [{"city": "北京", "url": url}],
+                    authorized=True, connector=self.connector,
+                )
