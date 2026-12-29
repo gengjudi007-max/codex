@@ -73,7 +73,8 @@ def load_land_source_registry(path: str | Path | None = None) -> dict:
             if adapter is None:
                 if automated:
                     raise ValueError("Automated discovery requires a supported adapter")
-            elif (adapter not in ADAPTER_CITIES or ADAPTER_CITIES[adapter] != city["city"]
+            elif (not isinstance(adapter, str) or adapter not in ADAPTER_CITIES
+                  or ADAPTER_CITIES[adapter] != city["city"]
                   or source["kind"] != "listing_index" or not automated):
                 raise ValueError("Adapter is not approved for this city/source")
 
