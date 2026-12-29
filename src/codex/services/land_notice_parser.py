@@ -95,20 +95,31 @@ def parse_labelled_parcel_blocks(text: str, evidence_digest: str) -> dict:
 
 def parse_grouped_table_rows(headers: list[list[tuple[str, int, int]]],
                              rows: list[list[str]]) -> list[dict[str, str]]:
-    """Flatten explicit header spans (text, rowspan, colspan).
+    """Flatten grouped HTML table headers while preserving parent-column context.
 
-    Structural helper only; callers must establish table provenance and
-    parcel identity. Reject ambiguous layouts rather than shift columns.
+    Header cells are explicit (text, rowspan, colspan) triples. Each output
+    column uses its distinct top-to-bottom header path, so repeated leaf labels
+    under different parent groups remain distinguishable. Ambiguous or
+    malformed layouts are rejected rather than shifting values between fields.
+    This structural helper does not establish table provenance or parcel identity.
     """
-    if not 1 <= len(headers) <= 8 or len(rows) > 100:
+    if (not isinstance(headers, list) or not 1 <= len(headers) <= 8
+            or not isinstance(rows, list) or len(rows) > 100):
         raise ValueError("Table budget exceeded")
     grid = [{} for _ in headers]
     for i, cells in enumerate(headers):
+        if not isinstance(cells, list):
+            raise ValueError("Invalid header row")
         col = 0
-        for label, rowspan, colspan in cells:
+        for cell in cells:
+            if not isinstance(cell, (list, tuple)) or len(cell) != 3:
+                raise ValueError("Invalid header cell")
+            label, rowspan, colspan = cell
             while col in grid[i]:
                 col += 1
-            if (not label.strip() or not 1 <= rowspan <= len(headers) - i
+            if (not isinstance(label, str) or not label.strip()
+                    or type(rowspan) is not int or type(colspan) is not int
+                    or not 1 <= rowspan <= len(headers) - i
                     or not 1 <= colspan <= 64 or col + colspan > 64):
                 raise ValueError("Invalid header span")
             for j in range(i, i + rowspan):
@@ -118,11 +129,26 @@ def parse_grouped_table_rows(headers: list[list[tuple[str, int, int]]],
                     grid[j][k] = label.strip()
             col += colspan
     width = len(grid[0])
-    if not width or any(set(row) != set(range(width)) for row in grid):
+    if not width or width > 64 or any(set(row) != set(range(width)) for row in grid):
         raise ValueError("Incomplete header grid")
-    labels = [grid[-1][i] for i in range(width)]
+    paths = []
+    for column in range(width):
+        path = []
+        for header_row in grid:
+            label = header_row[column]
+            if not path or path[-1] != label:
+                path.append(label)
+        paths.append(path)
+    leaves = [path[-1] for path in paths]
+    repeated_leaves = {label for label in leaves if leaves.count(label) > 1}
+    labels = [(" / ".join(path) if path[-1] in repeated_leaves else path[-1])
+              for path in paths]
     if len(set(labels)) != width:
-        raise ValueError("Ambiguous leaf headers")
-    if any(len(row) != width for row in rows):
-        raise ValueError("Unexpected data row width")
-    return [dict(zip(labels, row)) for row in rows]
+        raise ValueError("Ambiguous header paths")
+    normalized_rows = []
+    for row in rows:
+        if (not isinstance(row, list) or len(row) != width
+                or any(not isinstance(value, str) for value in row)):
+            raise ValueError("Unexpected data row width or value type")
+        normalized_rows.append(dict(zip(labels, row)))
+    return normalized_rows
