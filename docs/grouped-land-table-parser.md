@@ -23,3 +23,14 @@ The tests cover repeated leaf labels under distinct parent groups, rowspan handl
 ## Known limitation
 
 The helper is not yet wired into archived HTML table extraction or the land-monitor ingestion path. Current HTML tables remain review-only. Integration requires a source-specific fixture and proof that each extracted row maps to a parcel without inheriting unrelated metadata.
+
+
+## 2026-12-29 engineering record
+
+- Fixed integration baseline: `e7855f74438507fe9461ae13b47e651f332357f9`.
+- Implementation branch: `eng/codex/grouped-land-table-parser`.
+- Latest implementation commit: `41635862c8e1450ebd35bf11fc02963e873075d2`.
+- Draft integration PR: [#9](https://github.com/gengjudi007-max/codex/pull/9).
+- Added hierarchical header-path preservation and defensive validation; extended the existing parser regression suite.
+- GitHub Actions push run #288 and PR run #289 were queued at the time of this record. No local test execution was available; acceptance remains pending until both required checks complete successfully.
+- The parser remains a structural helper only. HTML table extraction is still review-only and not connected to parcel ingestion.
