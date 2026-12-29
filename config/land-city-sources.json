@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "catalog_date": "2026-12-28",
+  "scope": "Official public land-notice source references for seven priority cities. Reference entries are not proof of live connector coverage.",
+  "cities": [
+    {"city":"北京","sources":[{"id":"beijing-land-listing","url":"https://ggzyfw.beijing.gov.cn/xycrcrgg/index.html","kind":"listing_index","state":"reference_only","discovery_supported":false,"live_verified":false,"coverage":"Official Beijing public-resource transaction listing reference; index parsing and live retrieval are not enabled."}]},
+    {"city":"上海","sources":[{"id":"shanghai-land-notice-reference","url":"https://biz.ghzyj.sh.gov.cn/shtdsc/wz/wzxx/7E5EB0DDE9764B41E63CF8B613E18114.jhtml","kind":"notice_reference","state":"reference_only","discovery_supported":false,"live_verified":false,"coverage":"Official Shanghai planning and natural-resources notice reference; not a verified listing index."}]},
+    {"city":"广州","sources":[{"id":"guangzhou-land-listing","url":"https://ghzyj.gz.gov.cn/ywpd/tdgl/tdjysc/crgg/","kind":"listing_index","state":"offline_parser_tested_live_unverified","discovery_supported":true,"live_verified":false,"coverage":"Bounded index discovery supports the configured first five index pages; detail retrieval remains explicitly budgeted."}]},
+    {"city":"深圳","sources":[{"id":"shenzhen-land-notice-reference","url":"https://pnr.sz.gov.cn/attachment/0/812/812320/9049545.pdf","kind":"document_reference","state":"reference_only","discovery_supported":false,"live_verified":false,"coverage":"Official Shenzhen planning and natural-resources PDF reference; no listing discovery adapter is enabled."}]},
+    {"city":"杭州","sources":[{"id":"hangzhou-land-notice-reference","url":"https://www.hhtz.gov.cn/col/col1229250261/art/2026/art_cd9abf9792d44427a96e08d55cc0a4f4.html","kind":"notice_reference","state":"reference_only","discovery_supported":false,"live_verified":false,"coverage":"Official Hangzhou High-tech Zone government notice reference; not a verified citywide listing index."}]},
+    {"city":"成都","sources":[{"id":"chengdu-land-source-candidate","url":"https://www.cdggzy.com/","kind":"listing_candidate","state":"candidate_needs_endpoint_validation","discovery_supported":false,"live_verified":false,"coverage":"Candidate public-resource trading portal; land-notice endpoint and access policy must be verified before enablement."}]},
+    {"city":"西安","sources":[{"id":"xian-land-listing","url":"https://zygh.xa.gov.cn/ywpd/tdcrgg/zpgcrgg/1.html","kind":"listing_index","state":"offline_parser_tested_live_unverified","discovery_supported":true,"live_verified":false,"coverage":"Single configured official listing index; detail retrieval remains explicitly budgeted."}]}
+  ]
+}
