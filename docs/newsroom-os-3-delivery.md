@@ -205,3 +205,7 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - This dependent PR must be reviewed after PR #19; do not merge either without confirming the complete land suite and all connector suites in the same resulting merge tree. Its own CI is pending.
 - The separate PR #23 new-workflow proposal is superseded for execution purposes; its standalone workflow cannot be treated as a scheduled test until the workflow exists on the default branch. Keep it open only as a transparent record until the dependent PR's CI result is known.
 - No local test execution, live source retrieval, API entitlement check, merge, publication or deployment is claimed.
+
+
+- PR #23 was closed as superseded after confirming that adding a brand-new workflow in the PR branch alone would not establish a reliable scheduled test path. Its workflow file was not merged.
+- Replacement dependent PR #24 targets PR #19's existing workflow branch: https://github.com/gengjudi007-max/codex/pull/24. PR #24 is Draft/open; its own Actions run was not yet returned at the latest check. Do not infer success from PR #19's earlier run or PR #21's connector run.
