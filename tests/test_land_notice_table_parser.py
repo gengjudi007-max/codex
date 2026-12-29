@@ -65,7 +65,7 @@ class LandNoticeTableParserTests(unittest.TestCase):
         self.assertEqual(result["parcels"][0]["status"], "review_required")
 
     def test_fingerprint_and_source_validation_are_preserved(self):
-        body = b"<table><tr><th>宗地编号</th></tr><tr><td>A-1</td></tr></table>"
+        body = "<table><tr><th>宗地编号</th></tr><tr><td>A-1</td></tr></table>".encode("utf-8")
         digest = hashlib.sha256(body).hexdigest()
         args = dict(expected_sha256=digest,
                     source_url="https://ghzrzyw.beijing.gov.cn/notice.html")
