@@ -158,3 +158,12 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - CI verified for code commit `b3866fc49bda51777c641a466a2cd87abdf70d87`: `CI` run 333 (`52500353477`) passed on Python 3.9 and 3.12; `newsroom-os-ci` run 333 (`52500353425`) passed, including Astra regression tests. No local execution in this connector-only environment.
 - Current coverage boundary unchanged: seven cities have source references; only Guangzhou and Xi'an have bounded discovery adapters. Beijing, Shanghai, Shenzhen and Hangzhou remain reference-only; Chengdu remains an unverified candidate. No live endpoint connectivity, full active/30-day discovery, model entitlement/API invocation, exchange/policy/REITs connector, desktop packaging, deployment or production acceptance is claimed.
 - Next: verify CI for the source-directory CLI commit; integrate additional city indexes only after endpoint and SSRF verification; obtain real archived official fixtures; continue disclosure/policy/REITs connector work in authorized isolated environments or Codex-owned modules; complete real model/API and desktop/end-to-end verification.
+
+
+## 2026-12-29 UTC — land source URL boundary regression
+
+- Added regression coverage at the land-monitor boundary for non-HTTPS URLs, embedded user information, non-standard ports and URL fragments. These cases must be rejected by the shared official-document URL validator before any connector call.
+- Test file: `tests/test_land_notice_monitor.py`; required command: `python -m pytest tests/test_land_notice_monitor.py -q`.
+- Fixed base: `26a0880ff674a6822c96d780a3cf0804b87cd51c`. This is an isolated regression-only change; no source-fetch behavior, source catalogue status or publication permission is changed.
+- Test execution and GitHub Actions for the new branch are pending; do not mark this increment accepted until the dedicated test and CI complete.
+- Existing seven-city limits remain: source references do not equal live endpoint verification; Chengdu has no enabled host; Beijing, Shanghai, Shenzhen and Hangzhou remain reference-only; Guangzhou and Xi'an adapters remain bounded and live-unverified.
