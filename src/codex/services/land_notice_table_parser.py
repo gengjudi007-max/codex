@@ -61,7 +61,11 @@ def parse_archived_land_notice_tables(
             parsed = parse_land_notice("\n".join(lines), expected_sha256)
             issues = list(parsed["issues"])
             if ambiguous:
-                issues.extend("ambiguous_header:" + key for key in ambiguous)
+                canonical_issue_names = {"公建配套": "public_facilities"}
+                issues.extend(
+                    "ambiguous_header:" + canonical_issue_names.get(key, key)
+                    for key in ambiguous
+                )
             parsed["status"] = "review_required"
             parsed["verification_status"] = "needs_check"
             parcels.append({
