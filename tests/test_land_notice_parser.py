@@ -86,7 +86,7 @@ class LandParserTests(unittest.TestCase):
         rows = [["TEST-1", "2.0", "无偿移交", "100"],
                 ["TEST-2", "3.0", "代建回购", "200"]]
         result = parse_grouped_table_rows(headers, rows)
-        self.assertEqual(result[0]["配建设施"], "无偿移交")
+        self.assertEqual(result[0]["规划条件 / 配建设施"], "无偿移交")
         self.assertEqual(result[1]["地籍编号"], "TEST-2")
         self.assertEqual(result[1]["挂牌起始价（万元）"], "200")
         with self.assertRaises(ValueError):
@@ -101,3 +101,49 @@ class LandParserTests(unittest.TestCase):
         ]:
             with self.assertRaises(ValueError):
                 parse_grouped_table_rows(headers, [])
+
+
+    def test_repeated_leaf_labels_are_disambiguated_by_parent(self):
+        from codex.services.land_notice_parser import parse_grouped_table_rows
+        headers = [
+            [("用地指标", 1, 2), ("规划指标", 1, 2)],
+            [("面积", 1, 1), ("容积率", 1, 1),
+             ("面积", 1, 1), ("容积率", 1, 1)],
+        ]
+        result = parse_grouped_table_rows(headers, [
+            ["12000平方米", "2.0", "36000平方米", "3.0"]
+        ])
+        self.assertEqual(result[0]["用地指标 / 面积"], "12000平方米")
+        self.assertEqual(result[0]["规划指标 / 面积"], "36000平方米")
+
+    def test_rowspan_parent_is_preserved_once(self):
+        from codex.services.land_notice_parser import parse_grouped_table_rows
+        headers = [
+            [("宗地编号", 2, 1), ("规划设计条件", 1, 2)],
+            [("计容建筑面积", 1, 1), ("容积率", 1, 1)],
+        ]
+        result = parse_grouped_table_rows(headers, [["A-01", "42000平方米", "2.8"]])
+        self.assertEqual(result[0]["宗地编号"], "A-01")
+        self.assertEqual(result[0]["规划设计条件 / 计容建筑面积"], "42000平方米")
+
+    def test_rejects_malformed_header_cells_and_data_rows(self):
+        from codex.services.land_notice_parser import parse_grouped_table_rows
+        for headers in (
+            [[("A", True, 1)]], [[("A", 1.0, 1)]], [[("A", 1, 0)]],
+            [[(" ", 1, 1)]], [[("A", 1)]], ["not-a-header-row"],
+        ):
+            with self.subTest(headers=headers), self.assertRaises(ValueError):
+                parse_grouped_table_rows(headers, [])
+        headers = [[("宗地编号", 1, 1), ("面积", 1, 1)]]
+        for rows in ((["A-01"],), [["A-01"]], [["A-01", None]], ["bad-row"]):
+            with self.subTest(rows=rows), self.assertRaises(ValueError):
+                parse_grouped_table_rows(headers, rows)
+
+    def test_table_budgets_are_enforced(self):
+        from codex.services.land_notice_parser import parse_grouped_table_rows
+        with self.assertRaises(ValueError):
+            parse_grouped_table_rows([[("A", 1, 1)]] * 9, [])
+        with self.assertRaises(ValueError):
+            parse_grouped_table_rows([[("A", 1, 1)]], [["x"]] * 101)
+        with self.assertRaises(ValueError):
+            parse_grouped_table_rows([[("A", 1, 65)]], [])
