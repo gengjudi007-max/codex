@@ -149,3 +149,14 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - Implementation commits: parser `5565396fb5844f622bbc20bb97b8a5daf6a07756`; parser documentation `c7b527156bb1a1b1aad07ba33263459e1ef43d66`; delivery checklist restoration and run log `1cd46d9d282fe92075ea5e2d99c6422b88eb7f09`.
 - Tests: GitHub Actions at the pre-fix head reported 196 passed and 1 failed on Python 3.9, and 196 passed and 1 failed on Python 3.12; the dedicated land workflow reported 51 passed and 1 failed. No local execution in this environment. No workflow run was returned for repaired head `1cd46d9d282fe92075ea5e2d99c6422b88eb7f09` at this checkpoint; CI status remains unverified.
 - Remaining: verify CI; live seven-city source connectivity and comprehensive current/30-day coverage; exchange, policy, financial-report and REITs connectors; real model/API entitlement and invocation; full UI/desktop packaging, deployment, backup/restore and end-to-end acceptance. No merge to `main`, production deployment or publication.
+
+
+## 2026-12-29 UTC — land-condition header coverage
+
+- Base SHA: `b3866fc49bda51777c641a466a2cd87abdf70d87` (seven-city source CLI integration commit; prior CI run `newsroom-os-ci` #334 passed, and the preceding source-directory checkpoint records CI #333 plus `newsroom-os-ci` #333 as passed).
+- Created isolated Codex branch `eng/codex/land-notice-header-aliases`; no changes to `main` or the integration branch.
+- Added explicit public-facility header aliases (`公建配套建设要求`, `公建配套要求`, `配套公建`, `公共服务设施`) and explicit housing-sale aliases (`住房销售条件`, `商品住房销售方式`, `住宅销售方式`). Duplicate semantic columns still produce review flags; every parsed parcel remains review-only.
+- Added Shanghai-shaped offline regression fixture with parcel ID, public-facility clause and existing-home-sale condition; retained raw source-row evidence and publication-denied state.
+- Commits: parser `2bfce6c4fb0f171bc8a11519f0a01b10bf1a9708`; regression `d422f8fa12a24c760a9ac9b09abea07a3efa3329`; documentation `93e257d350d97c350c63d150ace0cd0fa83a9e98`.
+- Tests and CI for this isolated branch: pending at log update; do not treat the prior base CI as validation of these changes. No local runtime or official raw HTML fixture execution in this connector-only environment.
+- Remaining: verify this branch's CI; bind archived official HTML/PDF fixtures to the parser; connect review-only row records to the operator workflow through the existing authorized gateway; live endpoint and seven-city discovery remain unverified.
