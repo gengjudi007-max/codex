@@ -2,7 +2,7 @@
 
 ## Scope
 
-The parser helper `parse_grouped_table_rows` converts an explicitly supplied HTML-table header grid into row dictionaries. Header cells are represented as `(text, rowspan, colspan)` triples. It preserves the full parent-to-leaf header path, so repeated leaf labels under different groups (for example, separate land-area and floor-area columns) remain distinct.
+The parser helper `parse_grouped_table_rows` converts an explicitly supplied HTML-table header grid into row dictionaries. Header cells are represented as `(text, rowspan, colspan)` triples. It preserves parent-to-leaf header paths when leaf labels repeat under different groups (for example, separate land-area columns), while keeping unique leaf labels unchanged for backward compatibility.
 
 The helper rejects malformed spans, overlapping or incomplete grids, duplicate header paths, mismatched row widths, non-text cell values, and inputs outside its fixed row/column budgets. It does not fetch URLs, identify parcels, infer units, or establish the authenticity of a table.
 
@@ -31,6 +31,6 @@ The helper is not yet wired into archived HTML table extraction or the land-moni
 - Implementation branch: `eng/codex/grouped-land-table-parser`.
 - Latest implementation commit: `41635862c8e1450ebd35bf11fc02963e873075d2`.
 - Draft integration PR: [#9](https://github.com/gengjudi007-max/codex/pull/9).
-- Added hierarchical header-path preservation and defensive validation; extended the existing parser regression suite.
+- Added parent-qualified labels only where repeated leaf names would otherwise collide, retained existing unique leaf keys for compatibility, and extended defensive validation and parser regression coverage.
 - GitHub Actions push run #288 and PR run #289 were queued at the time of this record. No local test execution was available; acceptance remains pending until both required checks complete successfully.
 - The parser remains a structural helper only. HTML table extraction is still review-only and not connected to parcel ingestion.
