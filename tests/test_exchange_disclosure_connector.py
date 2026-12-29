@@ -58,10 +58,11 @@ class ExchangeDisclosureNormalizerTests(unittest.TestCase):
 
     def test_malformed_metadata_and_oversized_documents_require_review(self):
         result = normalize_exchange_disclosures(
-            [record(published_at="2026/12/28"), record(b"x" * (20 * 1024 * 1024 + 1))],
+            [record(published_at="2026/12/28"), record(published_at="2026-02-30"),
+             record(b"x" * (20 * 1024 * 1024 + 1))],
             exchange="sse",
         )
-        self.assertEqual(len(result["reviews"]), 2)
+        self.assertEqual(len(result["reviews"]), 3)
         self.assertEqual(result["items"], [])
 
     def test_rejects_unknown_exchange_and_oversized_batch(self):
