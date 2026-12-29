@@ -2,6 +2,7 @@ import hashlib
 import unittest
 
 from codex.services.land_notice_table_parser import parse_archived_land_notice_tables
+from codex.services.land_notice_parser import parse_land_notice
 
 
 class LandNoticeTableParserTests(unittest.TestCase):
@@ -75,6 +76,36 @@ class LandNoticeTableParserTests(unittest.TestCase):
             parse_archived_land_notice_tables(
                 body, expected_sha256=digest, source_url="https://example.org/notice.html"
             )
+
+    def test_explicit_wan_price_headers_preserve_units_for_starting_and_transaction_prices(self):
+        digest = hashlib.sha256(b"official notice fixture").hexdigest()
+        parsed = parse_land_notice(
+            "城市：北京\n地块编号：京-003\n公告日期：2026-12-21\n公告类型：成交\n"
+            "起始价（万元）：125,000\n成交价（万元）：131,500",
+            digest,
+        )
+        self.assertEqual(parsed["notice"]["fields"]["starting_price"], "125,000万元")
+        self.assertEqual(parsed["notice"]["fields"]["transaction_price"], "131,500万元")
+        self.assertEqual(parsed["quotes"]["starting_price"], "起始价（万元）：125,000")
+        self.assertEqual(parsed["quotes"]["transaction_price"], "成交价（万元）：131,500")
+
+    def test_explicit_unit_header_does_not_double_append_or_relabel_non_numeric_values(self):
+        digest = hashlib.sha256(b"official notice fixture").hexdigest()
+        parsed = parse_land_notice(
+            "城市：北京\n地块编号：京-004\n公告日期：2026-12-22\n公告类型：挂牌\n"
+            "挂牌起始价（万元）：125000万元",
+            digest,
+        )
+        self.assertEqual(parsed["notice"]["fields"]["starting_price"], "125000万元")
+
+    def test_malformed_comma_grouping_is_not_assigned_an_inferred_unit(self):
+        digest = hashlib.sha256(b"official notice fixture").hexdigest()
+        parsed = parse_land_notice(
+            "城市：北京\n地块编号：京-005\n公告日期：2026-12-23\n公告类型：挂牌\n"
+            "起始价（万元）：12,50",
+            digest,
+        )
+        self.assertEqual(parsed["notice"]["fields"]["starting_price"], "12,50")
 
 
 if __name__ == "__main__":
