@@ -29,8 +29,15 @@ The helper is not yet wired into archived HTML table extraction or the land-moni
 
 - Fixed integration baseline: `e7855f74438507fe9461ae13b47e651f332357f9`.
 - Implementation branch: `eng/codex/grouped-land-table-parser`.
-- Latest implementation commit: `41635862c8e1450ebd35bf11fc02963e873075d2`.
+- Latest implementation commit: `3f701f6301175d7a3f08f36bc87ec7ef2176ab4a`.
 - Draft integration PR: [#9](https://github.com/gengjudi007-max/codex/pull/9).
 - Added parent-qualified labels only where repeated leaf names would otherwise collide, retained existing unique leaf keys for compatibility, and extended defensive validation and parser regression coverage.
 - GitHub Actions push run #288 and PR run #289 were queued at the time of this record. No local test execution was available; acceptance remains pending until both required checks complete successfully.
 - The parser remains a structural helper only. HTML table extraction is still review-only and not connected to parcel ingestion.
+
+
+### CI correction history
+
+- Initial PR CI runs #288 (push) and #289 (pull request) completed with failure. The regression log identified a backward-compatibility break: unique leaf keys such as `容积率` had been changed to parent-qualified names, breaking the existing review-only HTML extraction contract.
+- Corrected the implementation to keep unique leaf labels unchanged and add parent qualification only when repeated leaf labels would otherwise collide. Updated the existing tests and this document.
+- The corrected branch head is `3f701f6301175d7a3f08f36bc87ec7ef2176ab4a`. GitHub reports no status checks for this SHA yet; the prior failed runs are not evidence about the corrected code. A fresh CI run is still required before acceptance or merge.
