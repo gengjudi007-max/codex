@@ -45,6 +45,12 @@ class ReitsDisclosureConnectorTests(unittest.TestCase):
             with self.subTest(url=url), self.assertRaises(ValueError):
                 validate_official_reits_url(url)
 
+    def test_malformed_url_authority_and_port_are_rejected_consistently(self):
+        for url in ("https://www.sse.com.cn:invalid/a.pdf", "https://www.sse.com.cn:99999/a.pdf",
+                    "https://[::1/a.pdf"):
+            with self.subTest(url=url), self.assertRaisesRegex(ValueError, "invalid source URL authority or port"):
+                validate_official_reits_url(url)
+
     def test_invalid_utf8_is_rejected(self):
         body = b"\xff"
         with self.assertRaises(UnicodeDecodeError):
