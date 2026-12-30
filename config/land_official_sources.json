@@ -17,6 +17,15 @@
         {
           "url": "https://ggzyfw.beijing.gov.cn/xycrcrgg/index.html",
           "host": "ggzyfw.beijing.gov.cn",
+          "kind": "notice_reference",
+          "adapter": null,
+          "automated_discovery": false,
+          "live_verified": false,
+          "coverage": "Official Beijing public-resource agreement-transfer notice reference; not the public listing page for 招拍挂出让."
+        },
+        {
+          "url": "https://ggzyfw.beijing.gov.cn/zpgcrgg/index.html",
+          "host": "ggzyfw.beijing.gov.cn",
           "kind": "listing_index",
           "adapter": null,
           "automated_discovery": false,

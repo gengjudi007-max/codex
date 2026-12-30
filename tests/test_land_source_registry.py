@@ -75,5 +75,19 @@ class LandSourceRegistryTests(unittest.TestCase):
             list_land_sources("南京")
 
 
+    def test_beijing_auction_listing_is_distinct_from_agreement_transfer_notices(self):
+        registry = load_land_source_registry()
+        beijing = next(item for item in registry["cities"] if item["city"] == "北京")
+        sources = {source["url"]: source for source in beijing["sources"]}
+        auction = sources["https://ggzyfw.beijing.gov.cn/zpgcrgg/index.html"]
+        agreement = sources["https://ggzyfw.beijing.gov.cn/xycrcrgg/index.html"]
+        self.assertEqual(auction["kind"], "listing_index")
+        self.assertIsNone(auction["adapter"])
+        self.assertFalse(auction["automated_discovery"])
+        self.assertFalse(auction["live_verified"])
+        self.assertEqual(agreement["kind"], "notice_reference")
+        self.assertFalse(agreement["automated_discovery"])
+
+
 if __name__ == "__main__":
     unittest.main()

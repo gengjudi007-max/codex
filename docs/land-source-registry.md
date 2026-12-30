@@ -27,3 +27,17 @@ configuration view: it performs no network requests, grants no retrieval
 authorization, and does not imply that a source is live or complete. At present,
 only Guangzhou and Xi'an have bounded discovery adapters; the other five cities
 remain reference-only pending endpoint and security verification.
+
+
+## Beijing listing-path correction (2026-12-30)
+
+The public-resource portal exposes a separate `/zpgcrgg/index.html` page for
+`招拍挂出让` announcements. Keep it as a reference-only listing index until
+the approved gateway has retrieved and validated it. The existing
+`/xycrcrgg/index.html` path is retained as an agreement-transfer notice
+reference; it must not be treated as the auction listing index.
+
+Publicly indexed portal content observed on 2026-12-30 included residential
+auction notices dated 2026-12-04 and 2026-12-09. This is public-index evidence,
+not an application-level live retrieval test. Neither Beijing source is
+enabled for automated discovery by this change.
