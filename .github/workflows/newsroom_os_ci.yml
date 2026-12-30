@@ -33,3 +33,21 @@ jobs:
           python -m unittest discover -s tests -p "test_land_notice*.py" -v
           python -m unittest discover -s tests -p "test_research*.py" -v
           python -m unittest discover -s tests -p "test_engineering_handoff.py" -v
+          for test_file in tests/test_exchange_disclosure_connector.py tests/test_policy_notice_connector.py tests/test_reits_disclosure_connector.py; do
+            case "$test_file" in
+              tests/test_exchange_disclosure_connector.py) source_file=src/codex/services/exchange_disclosure_connector.py ;;
+              tests/test_policy_notice_connector.py) source_file=src/codex/services/policy_notice_connector.py ;;
+              tests/test_reits_disclosure_connector.py) source_file=src/codex/services/reits_disclosure_connector.py ;;
+            esac
+            if [[ -f "$source_file" && ! -f "$test_file" ]]; then
+              echo "::error::Connector implementation exists without its required regression suite: $test_file"
+              exit 1
+            elif [[ -f "$test_file" ]]; then
+              echo "Running available connector regression suite: $test_file"
+              python -m pytest "$test_file" -q
+            else
+              echo "::notice::Deferred $test_file: neither connector implementation nor its test suite is present in this PR checkout."
+            fi
+          done
+          echo "Running complete land regression suite"
+          python -m pytest tests/test_land*.py -q

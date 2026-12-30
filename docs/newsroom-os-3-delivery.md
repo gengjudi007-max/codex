@@ -175,3 +175,55 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+
+## 2026-12-29 UTC — isolated disclosure connector CI coverage
+
+- Read the current integration-branch delivery checklist, engineering handoff contract and machine-readable task boundaries before changing files. Confirmed that the configured `newsroom-os-ci` workflow ran land, research, queue and handoff tests but omitted the dedicated exchange, policy and REITs connector suites. The full `CI` workflow remains limited to pull requests targeting `main`, so it cannot validate Draft PRs targeting the integration branch.
+- Created integration-owner branch `eng/codex/connector-ci-coverage` from the current `upgrade/newsroom-os-3-astra` ref. Updated only `.github/workflows/newsroom_os_ci.yml` to run `tests/test_exchange_disclosure_connector.py`, `tests/test_policy_notice_connector.py` and `tests/test_reits_disclosure_connector.py` with pytest after the existing regression suites. No connector source, source data, credentials or local database were changed or uploaded.
+- Workflow change commit: `381899feb17158c6cb9948f3bbf2a299ed835a2e`. Remote Actions result for this exact commit is pending at checkpoint; do not treat the existing PR #8 or connector PR runs as validation of this change. No tests were bypassed and no security checks were disabled.
+- Next: inspect the new PR's Actions jobs and logs; resolve any genuine failures; then use the expanded workflow to verify each connector PR's dedicated suite. Keep all connector PRs isolated until integration-owner review. Live source access, seven-city connectivity, real model entitlement/API invocation, desktop packaging and end-to-end production acceptance remain unverified.
+
+
+- 2026-12-29 UTC — CI workflow follow-up: PR #19 run 407 failed after all pre-existing smoke, land, research, archive and handoff tests passed. Exact failure: the integration-base checkout did not contain `tests/test_exchange_disclosure_connector.py`; the three connector test files are delivered by separate isolated PRs and are absent from the CI-workflow-only PR checkout. Updated the workflow to execute each dedicated connector suite when that test file is present, and emit an explicit GitHub Actions notice when it is not present. This avoids a false failure on the workflow-only PR while ensuring a connector PR that carries its test file executes that suite. A notice is not test evidence: each connector suite remains unaccepted until its own PR run shows the corresponding pytest command passed. Workflow fix commit: `993accf101a3e59eaf2ce729521596883095c464`. CI for this fix pending. No tests were disabled, no security checks were removed, and no module PR was merged. PR #8 current head is `11b5828082da4e4c519a3c423ca512fd0eafb19c`; PR-triggered CI run 339 and newsroom-os-ci run 383 both passed. Checklist's older 26a0880 entry is historical and superseded by the current PR metadata. Next: verify this workflow-fix run; then verify connector-specific PRs individually, and continue seven-city live endpoint validation only with approved network access.
+
+
+## 2026-12-29 UTC — connector CI fail-closed enforcement
+
+- Verified PR #8 integration head `11b5828082da4e4c519a3c423ca512fd0eafb19c`: PR-triggered CI run 339 (ID `52541409591`) and newsroom-os-ci run 383 (ID `52541409675`) passed. Push-triggered newsroom-os-ci run 404 (ID `52573929240`) also passed. The repository delivery log's older `26a0880` reference is historical; the latest recorded integration head is `11b582`.
+- Verified PR #19 workflow-fix commit `993accf101a3e59eaf2ce729521596883095c464`: newsroom-os-ci run 409 (ID `52585065803`) completed successfully; its single test job passed checkout, install, smoke and Astra regression steps. This validates the workflow-only change, but does not execute connector suites absent from that PR checkout.
+- Follow-up hardening: changed the connector test loop to fail when a connector implementation source file exists but its dedicated regression test file is missing. It emits a defer notice only when both implementation and test are absent; when the test exists, pytest must pass. This prevents an implementation-only PR from silently passing without its required tests.
+- Workflow hardening commit: `63688afee0dec836058261a34683c1fb99d0c3bd`. New Actions run is pending; do not mark this hardening accepted until its own run completes.
+- Current branch `eng/codex/connector-ci-coverage`, fixed base `11b5828082da4e4c519a3c423ca512fd0eafb19c`; keep PR #19 Draft. No module PR merged, no main-branch change, no live source/API test, no production deployment or publication.
+
+
+## 2026-12-29 UTC — land regression suite wired into active integration workflow
+
+- The first attempt to add a new workflow file in PR #23 would not be sufficient evidence because a newly introduced workflow may not be scheduled until it exists on the repository default branch. Kept that limitation explicit; no test result is claimed from PR #23.
+- Created a dependent integration-owner branch from PR #19's fixed workflow head `2f655b39411ab87007ae5e3c7546b053102016b0`, then extended the already-active `newsroom-os-ci` workflow to run `python -m pytest tests/test_land*.py -q` after the conditional connector suites.
+- Workflow commit: `e4c5ab33d080469c8feb2cb8262a6ae3e0d5e00e`. The existing workflow is present on the repository default branch, so PR-targeted workflow scheduling uses an established workflow path.
+- This dependent PR must be reviewed after PR #19; do not merge either without confirming the complete land suite and all connector suites in the same resulting merge tree. Its own CI is pending.
+- The separate PR #23 new-workflow proposal is superseded for execution purposes; its standalone workflow cannot be treated as a scheduled test until the workflow exists on the default branch. Keep it open only as a transparent record until the dependent PR's CI result is known.
+- No local test execution, live source retrieval, API entitlement check, merge, publication or deployment is claimed.
+
+
+
+## 2026-12-29 UTC — verified land regression CI result (follow-up)
+
+- Rechecked the dependent land-suite PR's actual GitHub Actions runs after the previous checkpoint. Push run 437 (ID `52637384822`) and pull-request run 439 (ID `52637406139`) both completed successfully.
+- Inspected pull-request run 439 job logs (job ID `162890464256`): the connector loop explicitly deferred exchange, policy and REITs suites because their implementation and tests are not present in this PR checkout; it then ran `python -m pytest tests/test_land*.py -q` and reported **58 passed, 67 subtests passed**.
+- The same job also ran the pre-existing smoke, Astra, research archive/security and engineering-handoff suites successfully. This is evidence for the land regression suite in the PR #24 checkout only; it does not validate the deferred connector suites or live data sources.
+- The earlier pending statement in the preceding checkpoint is superseded by these run results. PR #24 remains Draft and unmerged pending integration-owner review and dependency reconciliation with PR #19.
+- No local test execution, live seven-city retrieval, model API entitlement or invocation, production deployment, publication, or main-branch change is claimed.
+- Next: reconcile the fixed-base PR dependency chain; require policy, exchange and REITs suites to execute in a combined integration checkout; verify live official endpoints through the approved gateway; complete real model/API and desktop end-to-end acceptance.
+
+
+
+## 2026-12-29 UTC — connector CI log verification
+
+- Inspected the actual job logs rather than relying only on the green workflow conclusion.
+- PR #20 / newsroom-os-ci run 418 (ID `52607375501`): the connector loop executed `tests/test_exchange_disclosure_connector.py`; result **5 passed**. Policy and REITs were deferred in that checkout.
+- PR #21 / newsroom-os-ci run 427 (ID `52616827475`): the connector loop executed `tests/test_exchange_disclosure_connector.py` (**5 passed**) and `tests/test_reits_disclosure_connector.py` (**7 passed, 4 subtests passed**). Policy was deferred.
+- These are separate PR checkout results, not a single combined integration-tree run. The policy connector's dedicated suite remains unverified by GitHub Actions in the integration-targeted PRs. Do not infer policy acceptance from smoke/Astra workflow success or the isolated harness result.
+- PR #19 run 413 is green for the workflow-only change but does not itself execute the separate connector modules. PR #24 run 439 separately verifies land tests (58 passed, 67 subtests passed).
+- Remaining acceptance gate: execute exchange, policy, REITs and land suites together against one reviewed integration checkout, then complete live source/API, model entitlement, and end-to-end desktop verification.
