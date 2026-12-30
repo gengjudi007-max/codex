@@ -175,3 +175,29 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+
+## 2026-12-30 UTC — policy notice dedicated CI validation
+
+- Re-read the live GitHub state before work: Draft PR #8 remains open against main at integration head `11b5828082da4e4c519a3c423ca512fd0eafb19c`; its PR-triggered CI run 339 and newsroom-os-ci run 383 both passed. No main-branch change was made.
+- Reviewed PR #20's actual Actions run 420 (ID `52607400917`) and job log. The connector loop executed `tests/test_exchange_disclosure_connector.py` and reported **5 passed**. Policy and REITs were explicitly deferred because their source/test files were absent from that checkout; the run does not validate those modules.
+- Continued the policy module from PR #14 on a new isolated branch `eng/codex/policy-ci-verified`, fixed base SHA `11b5828082da4e4c519a3c423ca512fd0eafb19c`. Added the policy parser, its eight dedicated regression tests, and operator documentation to the same PR checkout.
+- Extended `.github/workflows/newsroom_os_ci.yml` with the fail-closed connector test loop already verified in PR #20. The policy suite must run in the same checkout; an implementation without its required test file fails the workflow, while absent modules are explicitly marked deferred.
+- New PR and Actions results are pending at this checkpoint. Do not mark policy validation complete until the exact log reports `tests/test_policy_notice_connector.py` passed. The isolated prior 8/8 test result and PR #14 smoke/Astra workflow are not substitutes.
+- Scope remains offline parsing of already archived official documents. No live policy endpoint, model API, Antigravity execution, durable archive integration, publication authorization, merge, production deployment or private data transfer is claimed.
+- Next: verify the new PR's dedicated policy test step and failure logs; then apply the same in-checkout validation to REITs. Continue actual seven-city source integration and full product acceptance only where endpoint and credential authorization permit.
+
+- Follow-up: Draft PR #33 created at head `eb54a526a834644d983f58f59a3fea553975b64d` (branch `eng/codex/policy-ci-verified`); its diff contains the policy parser, eight regression tests, operator guide, fail-closed connector test loop and this delivery record. The PR's own Actions run had not yet appeared when checked. Final acceptance remains pending the exact policy test output; no local CLI execution is claimed.
+
+
+## 2026-12-30 UTC — policy source quotation completeness
+
+- Current integration baseline remains Draft PR #8 head `11b5828082da4e4c519a3c423ca512fd0eafb19c`; PR #8 CI run 339 and newsroom-os-ci run 383 both succeeded.
+- Verified policy integration-validation PR #33 head `9a487dd9909985e7ce2ceb7a83b6f18eacf8c123`: Actions run 516 completed successfully. Its actual job log executed `tests/test_policy_notice_connector.py` and reported **8 passed**; the same run also completed smoke/Astra regression, including 55 land tests, 9 encoding tests, 16 research security tests and 10 handoff tests.
+- Added a source-evidence integrity improvement on isolated branch `eng/codex/policy-source-quote-completeness`, based on PR #33 head. Repeated equivalent aliases and conflicting labelled values now retain every exact original quotation in encounter order. Single-quotation output remains scalar for compatibility; multi-quotation output is a list. Conflicting values remain review-only and are not normalized into facts.
+- Added two regression tests covering equivalent aliases and conflicting issuer lines, and updated operator documentation.
+- New commit and CI result are pending. No live policy endpoint, user API entitlement, publication authorization, merge, production deployment or private data transfer is claimed.
+- Next: verify the new exact test run; then continue integration review of the exchange and REITs modules, real official-source endpoint validation and the full desktop/API acceptance gates.
+
+
+- CI repair note: initial push run 522 failed only the two new policy quotation tests because the test fixture encoded a literal backslash-n instead of a line feed. The parser correctly preserved the supplied text. Corrected the fixture source to use newline escapes; a new CI run is required before acceptance. Original run 522 had the prior smoke and base regression steps pass; policy suite result was 8 passed, 2 failed. Do not count the two new tests as passed until the rerun succeeds.
