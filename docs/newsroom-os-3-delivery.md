@@ -175,3 +175,14 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+
+## 2026-12-29 UTC — policy connector integration CI
+
+- Integration-owner branch: `eng/integration/policy-notice-ci`; fixed base SHA: `11b5828082da4e4c519a3c423ca512fd0eafb19c` (PR #8 integration baseline).
+- Carried the existing isolated policy notice parser, eight regression tests and operator documentation into a single integration validation checkout. The parser consumes archived, gateway-approved text only; it does not fetch documents, infer missing dates, persist history, or authorize publication.
+- Added an explicit `python -m pytest tests/test_policy_notice_connector.py -q` step to `.github/workflows/newsroom_os_ci.yml`, so the policy-specific suite is executed in this PR's checkout rather than inferred from smoke/Astra tests.
+- Source module origin: `eng/codex/policy-monitor-parser`; original source/test/doc blob SHAs: `fa76802a94df9d5465dd14ecba98e2e132e67338`, `0a307c95901e16d92c7fd6e3c781e0bcc9e8749d`, `446f7431c0b1970d125c23ac3d6b181f773a6683`.
+- Validation status at commit time: GitHub Actions pending. No local test execution or live policy endpoint verification is claimed. Do not count the suite as passed until the explicit pytest step is green.
+- Safety: no secrets, private interview material, local database, live retrieval, publication, merge, or deployment. Main remains unchanged.
+- Next: inspect the dedicated pytest step and complete run logs; review policy adapter behavior and security; then reconcile exchange, policy, REITs and land suites in one integration checkout.
