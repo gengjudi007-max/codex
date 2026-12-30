@@ -175,3 +175,30 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+
+## 2026-12-30 UTC — review audit field canonicalization
+
+- Fixed base: `11b5828082da4e4c519a3c423ca512fd0eafb19c`; independent branch: `eng/codex/review-audit-normalization`.
+- Normalized reviewer and rationale whitespace before storing immutable local review decisions. This prevents visually identical audit decisions from being stored with inconsistent leading/trailing whitespace and keeps idempotent replay stable.
+- Added a regression covering normalized return values, persisted values after reopening SQLite, and an idempotent replay using canonical values.
+- Publication remains unauthorized by every local review disposition.
+- CI status: pending for the independent PR; no local checkout execution is claimed.
+- Next: inspect dedicated durable-queue tests and PR CI; then continue the next module. No merge, deployment or publication.
+
+
+## 2026-12-30 UTC — land review identity rejection regression
+
+- Extended `tests/test_durable_newsroom_queue.py` with a regression proving whitespace-only reviewer identities are rejected and leave the persisted review pending without a decision.
+- Test commit: `199b179f5b631d5c163e21aca8a6affc05117534` on `eng/codex/review-audit-normalization`, based on the fixed integration SHA `11b5828082da4e4c519a3c423ca512fd0eafb19c`.
+- Previous PR #36 head `93054b0b6c54e0a31f5a71f91a87e4d8a064dbd4` passed `newsroom-os-ci` run 543; the job executed the Astra regression step, including durable queue tests. The new regression is pending a fresh run on the updated head.
+- No live source/API verification, merge, deployment or publication is claimed.
+
+
+## 2026-12-30 UTC — land review regression CI repair
+
+- PR #36 head `80f1507562c58bc3ba0983cbd12a0e0b601347ba` failed Actions `newsroom-os-ci` run 547. The exact job log shows 16 durable-queue tests passed and one new regression failed because the test expected the optional `decision` key to be absent; the queue contract returns the key with JSON null for a pending decision.
+- Corrected the assertion to require `item["decision"] is None`, preserving the actual pending-state contract. No production behavior, authorization gate or test coverage was weakened.
+- Repair commit: `d4841797b25f2e6740f7760bdcd6b23abd387360` on `eng/codex/review-audit-normalization`. New Actions run was not yet visible at this checkpoint; acceptance remains pending.
+- PR #8 integration head remains `11b5828082da4e4c519a3c423ca512fd0eafb19c`; CI run 339 and newsroom-os-ci run 383 succeeded. PR #30 exchange parser run 498 and PR #34 policy parser run 516 succeeded; neither establishes live data-source connectivity.
+- Next: verify a fresh PR #36 run and exact durable-queue log, then continue integration review of the REITs connector and seven-city source validation. No merge, deployment or publication.
