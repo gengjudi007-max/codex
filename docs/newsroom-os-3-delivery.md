@@ -193,3 +193,13 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - Test commit SHA: 0eb1747fa5cf5bc08d11f46dfe0bfb4c395b90f9 (branch eng/integration/land-condition-header-coverage; PR #27).
 - CI: the preceding PR #27 head 371fbdbf4acfed36b7bf1fe142a248c74456edc4 passed newsroom-os-ci run 459. The new test commit requires a fresh run; pending at this checkpoint. No local test execution is claimed.
 - Next: verify the new PR #27 Actions run and inspect its job steps; do not accept based on the preceding head's green run. Keep seven-city live connectivity, model entitlement and production deployment explicitly unverified.
+
+
+## 2026-12-30 UTC — normalize mixed canonical/alias housing-sale headers
+
+- Reviewed the latest integration base and PR #27. The existing alias-ambiguity test covered two noncanonical aliases, but inspection found that the canonical header `商品住房销售条件` was mapped to a different intermediate key from `住宅销售方式`. As a result, a table containing both could evade duplicate-semantic-header detection.
+- Normalized `商品住房销售条件` to the same semantic target (`销售条件`) as the existing housing-sale aliases. This changes only header normalization; source quotations, raw-document fingerprints, review-required status and publication denial remain unchanged.
+- Added a regression fixture containing both `商品住房销售条件` and `住宅销售方式`; it asserts `ambiguous_header:sales_conditions`, `review_required`, and `publication_authorized == false`.
+- Code commit: `782d0e8c78b3dcedcbb8c3e7f37d5926e6d590ee`. Test commit: `39fdf38097eda19cf1057a3ddabd8c0c9d50787d`. Branch: `eng/integration/land-condition-header-coverage`; fixed base remains `11b5828082da4e4c519a3c423ca512fd0eafb19c`.
+- Previous PR #27 head `ea9502d0d5e142a19bd618dbd5f73b9d1ef05820` passed newsroom-os-ci run #463 (run ID `52671126226`); the duplicate-alias commit `0eb1747fa5cf5bc08d11f46dfe0bfb4c395b90f9` passed run #461 (run ID `52671117730`). These runs do not validate the new commits above. New CI is pending.
+- Remaining: verify Actions for the new head and inspect job steps/logs; retain all seven-city live connectivity, full active/30-day discovery, real API entitlement, desktop packaging and end-to-end production acceptance as unverified until separately tested. No main-branch merge, publication or production deployment.
