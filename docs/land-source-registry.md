@@ -27,3 +27,14 @@ configuration view: it performs no network requests, grants no retrieval
 authorization, and does not imply that a source is live or complete. At present,
 only Guangzhou and Xi'an have bounded discovery adapters; the other five cities
 remain reference-only pending endpoint and security verification.
+
+
+## Aggregate verification consistency
+
+The loader rejects inconsistent verification claims: the top-level
+`live_connectivity_verified` flag must be a boolean and must equal the
+conjunction of every source's boolean `live_verified` flag. This prevents an
+operator-facing registry from claiming that all official endpoints were
+verified when even one source remains unverified. It also rejects a stale
+aggregate `false` when every individual source is marked live-verified.
+This validation is configuration-only and performs no network access.

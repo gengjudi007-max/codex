@@ -28,6 +28,9 @@ def load_land_source_registry(path: str | Path | None = None) -> dict:
 
     if not isinstance(data, dict) or data.get("schema_version") != 1:
         raise ValueError("Unsupported land source registry schema")
+    registry_live = data.get("live_connectivity_verified")
+    if not isinstance(registry_live, bool):
+        raise ValueError("Registry live-connectivity flag must be a boolean")
     cities = data.get("cities")
     if not isinstance(cities, list) or len(cities) != len(REQUIRED_CITIES):
         raise ValueError("Registry must contain exactly seven city records")
@@ -37,6 +40,7 @@ def load_land_source_registry(path: str | Path | None = None) -> dict:
         raise ValueError("Registry city coverage is incomplete or duplicated")
 
     seen_urls = set()
+    source_live_flags = []
     for city in cities:
         sources = city.get("sources")
         if not isinstance(sources, list) or not sources:
@@ -70,6 +74,7 @@ def load_land_source_registry(path: str | Path | None = None) -> dict:
             live_verified = source.get("live_verified")
             if not isinstance(automated, bool) or not isinstance(live_verified, bool):
                 raise ValueError("Source verification flags must be booleans")
+            source_live_flags.append(live_verified)
             if adapter is None:
                 if automated:
                     raise ValueError("Automated discovery requires a supported adapter")
@@ -77,6 +82,11 @@ def load_land_source_registry(path: str | Path | None = None) -> dict:
                   or ADAPTER_CITIES[adapter] != city["city"]
                   or source["kind"] != "listing_index" or not automated):
                 raise ValueError("Adapter is not approved for this city/source")
+
+    # The aggregate flag is a claim about the entire registry, not one endpoint.
+    # Reject both false positives and stale false negatives to keep operator status exact.
+    if registry_live != all(source_live_flags):
+        raise ValueError("Registry live-connectivity flag must match every source record")
 
     return data
 
