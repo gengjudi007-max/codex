@@ -175,3 +175,26 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+
+## 2026-12-30 UTC — policy notice dedicated CI validation
+
+- Re-read the live GitHub state before work: Draft PR #8 remains open against main at integration head `11b5828082da4e4c519a3c423ca512fd0eafb19c`; its PR-triggered CI run 339 and newsroom-os-ci run 383 both passed. No main-branch change was made.
+- Reviewed PR #20's actual Actions run 420 (ID `52607400917`) and job log. The connector loop executed `tests/test_exchange_disclosure_connector.py` and reported **5 passed**. Policy and REITs were explicitly deferred because their source/test files were absent from that checkout; the run does not validate those modules.
+- Continued the policy module from PR #14 on a new isolated branch `eng/codex/policy-ci-verified`, fixed base SHA `11b5828082da4e4c519a3c423ca512fd0eafb19c`. Added the policy parser, its eight dedicated regression tests, and operator documentation to the same PR checkout.
+- Extended `.github/workflows/newsroom_os_ci.yml` with the fail-closed connector test loop already verified in PR #20. The policy suite must run in the same checkout; an implementation without its required test file fails the workflow, while absent modules are explicitly marked deferred.
+- New PR and Actions results are pending at this checkpoint. Do not mark policy validation complete until the exact log reports `tests/test_policy_notice_connector.py` passed. The isolated prior 8/8 test result and PR #14 smoke/Astra workflow are not substitutes.
+- Scope remains offline parsing of already archived official documents. No live policy endpoint, model API, Antigravity execution, durable archive integration, publication authorization, merge, production deployment or private data transfer is claimed.
+- Next: verify the new PR's dedicated policy test step and failure logs; then apply the same in-checkout validation to REITs. Continue actual seven-city source integration and full product acceptance only where endpoint and credential authorization permit.
+
+- Follow-up: Draft PR #33 created at head `eb54a526a834644d983f58f59a3fea553975b64d` (branch `eng/codex/policy-ci-verified`); its diff contains the policy parser, eight regression tests, operator guide, fail-closed connector test loop and this delivery record. The PR's own Actions run had not yet appeared when checked. Final acceptance remains pending the exact policy test output; no local CLI execution is claimed.
+
+
+## 2026-12-30 UTC — policy, exchange and REITs connector CI evidence
+
+- Fixed integration baseline remains `11b5828082da4e4c519a3c423ca512fd0eafb19c`; PR #8 is still Draft/open and its PR-triggered CI runs 339 (`CI`) and 383 (`newsroom-os-ci`) are successful.
+- Policy connector validation PR #33 head `9a487dd9909985e7ce2ceb7a83b6f18eacf8c123`: Actions `newsroom-os-ci` run 516 succeeded. Inspected job log confirms the dedicated `pytest tests/test_policy_notice_connector.py -q` step executed and passed 8 tests. The exchange and REITs suites were explicitly deferred in that isolated checkout.
+- REITs/exchange validation PR #21 head `ddbb6b8115f22be7a3f3a732050e95fbda2fc531`: Actions runs 555 (push) and 556 (pull request) succeeded. Inspected run 556 log confirms `tests/test_exchange_disclosure_connector.py`: 5 passed, and `tests/test_reits_disclosure_connector.py`: 8 passed, 7 subtests passed. Policy was explicitly deferred because its source/test files were not present in that checkout.
+- This verifies the dedicated offline connector regression suites in their respective isolated CI checkouts; it does not verify live exchange/policy/REITs retrieval, gateway integration, persistent connector fingerprint storage, or current data completeness. All parsers remain review-only and do not authorize publication.
+- PR #36 review-audit regression repair head `d4841797b25f2e6740f7760bdcd6b23abd387360`: run 548 (push) and run 549 (pull request) succeeded; the job's Astra regression step completed.
+- Next: review policy/exchange/REITs connector diffs against gateway contracts, then integrate only after the integration-owner security review. Continue live seven-city source validation and full workflow/API/desktop acceptance. No merge to `main`, production deployment or publication.
