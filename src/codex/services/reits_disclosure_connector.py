@@ -31,10 +31,14 @@ _VALUE_RE = re.compile(_NUMBER + r"\s*" + _UNIT)
 def validate_official_reits_url(source_url: str) -> str:
     if not isinstance(source_url, str) or len(source_url) > 2048:
         raise ValueError("invalid source URL")
-    parsed = urlsplit(source_url)
-    host = (parsed.hostname or "").lower().rstrip(".")
+    try:
+        parsed = urlsplit(source_url)
+        host = (parsed.hostname or "").lower().rstrip(".")
+        port = parsed.port
+    except ValueError as exc:
+        raise ValueError("invalid source URL authority or port") from exc
     if (parsed.scheme != "https" or not host or parsed.username or parsed.password
-            or parsed.port not in (None, 443)
+            or port not in (None, 443)
             or not any(host == item or host.endswith("." + item) for item in OFFICIAL_HOSTS)):
         raise ValueError("source URL is not an approved official REIT disclosure host")
     return host
