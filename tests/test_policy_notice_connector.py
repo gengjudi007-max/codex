@@ -69,5 +69,25 @@ class PolicyNoticeConnectorTests(unittest.TestCase):
         prior = [{"project_id": "p", "url": URL, "raw_sha256": "bad"}]
         with self.assertRaises(ValueError): parse_policy_notice(document(), project_id="p", prior_versions=prior)
 
+
+    def test_preserves_all_equivalent_alias_quotations(self):
+        text = BODY.replace("发布机关：住房城乡建设部", "发布机关：住房城乡建设部\\n发文机关：住房城乡建设部")
+        result = parse_policy_notice(document(text), project_id="p")
+        self.assertEqual(result["fields"]["issuer"], "住房城乡建设部")
+        self.assertEqual(result["quotes"]["issuer"], [
+            "发布机关：住房城乡建设部",
+            "发文机关：住房城乡建设部",
+        ])
+
+    def test_preserves_all_conflicting_quotations_for_manual_review(self):
+        text = BODY + "发文机关：国务院\\n"
+        result = parse_policy_notice(document(text), project_id="p")
+        self.assertNotIn("issuer", result["fields"])
+        self.assertIn("conflicting_issuer", result["review_items"])
+        self.assertEqual(result["quotes"]["issuer"], [
+            "发布机关：住房城乡建设部",
+            "发文机关：国务院",
+        ])
+
 if __name__ == "__main__":
     unittest.main()
