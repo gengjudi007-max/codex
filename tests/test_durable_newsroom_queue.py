@@ -197,6 +197,13 @@ class LandReviewDecisionTests(unittest.TestCase):
             reason="Confirmed source review", authorized=True)
         self.assertFalse(replay["inserted"])
 
+    def test_whitespace_only_reviewer_is_rejected_without_decision(self):
+        with self.assertRaises(ValueError):
+            self.resolve(reviewer=" \t\n ")
+        item = self.queue.land_review_items("land")[0]
+        self.assertEqual(item["status"], "pending")
+        self.assertNotIn("decision", item)
+
     def test_authorization_input_and_project_isolation(self):
         with self.assertRaises(PermissionError):
             self.resolve(authorized=False)
