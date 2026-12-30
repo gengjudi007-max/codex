@@ -185,3 +185,14 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - Validation command: `python -m pytest tests/test_desktop_app.py -q`. Remote CI is required; no local checkout execution is claimed in this connector session.
 - This does not establish a native installer, signed macOS app, running local service, API/model credentials, or production deployment.
 - Next: verify this PR's dedicated test in Actions, then continue desktop packaging and backup/restore acceptance. Keep the integration branch and main unchanged until review.
+
+
+## 2026-12-30 UTC — desktop readiness PR checkpoint
+
+- Independent Draft PR #38: https://github.com/gengjudi007-max/codex/pull/38
+- Fixed integration base: `11b5828082da4e4c519a3c423ca512fd0eafb19c`; branch: `eng/codex/desktop-runtime-readiness-20261230`.
+- Source change: `ffd853fca15239de65d8f8be71310751d34204e7`; test change: `62fb6ec44008e25245788b14baffcbbb89524004`.
+- Added a 10-second bounded local socket readiness check before opening the dashboard and a clear timeout error. Added four offline tests for delayed readiness, timeout, app-data directories and browser-open ordering. Python 3.9 compatibility was retained.
+- Latest PR head at this checkpoint: `62fb6ec44008e25245788b14baffcbbb89524004`. GitHub Actions had not yet returned a run for this head; tests and CI are pending. No local test execution is claimed.
+- Existing PR #8 head remains `11b5828082da4e4c519a3c423ca512fd0eafb19c`; PR #8 is Draft. Its CI run 339 passed on Python 3.9 and 3.12; newsroom-os-ci run 383 passed. Push run 539 is separately recorded as passed.
+- No merge, main/integration mutation, deployment, release or publication. Next: inspect PR #38 Actions including the dedicated pytest test, then review desktop packaging, backup/restore and real API entitlement gates.
