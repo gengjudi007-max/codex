@@ -185,3 +185,11 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - Source change commit: `e3b8345af49b752a698717fe973b756e2e6dec11`; test change commit: `7dc82c0d6eda11327704c9ffcdf3fd713aa08f29`; parser documentation commit: `22e32412b3a2e426ca765df10318903b527d2b07`.
 - Isolated source PR #12 had a successful `newsroom-os-ci` run #350. This integration branch's own CI is pending and must be checked independently before acceptance.
 - No live source retrieval, source connectivity, API invocation, merge, publication or production deployment is claimed. Next: inspect this PR's Actions and review the integrated land parser against the full land suite.
+
+
+## 2026-12-30 UTC — duplicate housing-sale alias ambiguity regression
+
+- Added a regression for two different headers mapping to the same housing-sale semantic field (住房销售条件 and 住宅销售方式). The parser must emit the canonical ambiguous_header:sales_conditions issue, retain review_required, and keep publication unauthorized rather than selecting one column silently.
+- Test commit SHA: 0eb1747fa5cf5bc08d11f46dfe0bfb4c395b90f9 (branch eng/integration/land-condition-header-coverage; PR #27).
+- CI: the preceding PR #27 head 371fbdbf4acfed36b7bf1fe142a248c74456edc4 passed newsroom-os-ci run 459. The new test commit requires a fresh run; pending at this checkpoint. No local test execution is claimed.
+- Next: verify the new PR #27 Actions run and inspect its job steps; do not accept based on the preceding head's green run. Keep seven-city live connectivity, model entitlement and production deployment explicitly unverified.
