@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+from contextlib import ExitStack
 from pathlib import Path
 from unittest import mock
 
@@ -34,13 +35,24 @@ class DesktopRuntimeReadinessTests(unittest.TestCase):
     def test_dashboard_opens_only_after_api_is_ready(self):
         events = []
         thread = mock.Mock()
-        with (
-            mock.patch.object(desktop_app, "ensure_local_dirs", return_value={"root": "/tmp/newsroom"}),
-            mock.patch.object(desktop_app.threading, "Thread", return_value=thread),
-            mock.patch.object(desktop_app, "wait_for_server", side_effect=lambda *_args: events.append("ready")),
-            mock.patch.object(desktop_app.webbrowser, "open", side_effect=lambda _url: events.append("browser")),
-            mock.patch.dict(desktop_app.os.environ, {"NEWSROOM_OS_PORT": "8123"}),
-        ):
+        with ExitStack() as stack:
+            stack.enter_context(
+                mock.patch.object(desktop_app, "ensure_local_dirs", return_value={"root": "/tmp/newsroom"})
+            )
+            stack.enter_context(mock.patch.object(desktop_app.threading, "Thread", return_value=thread))
+            stack.enter_context(
+                mock.patch.object(
+                    desktop_app, "wait_for_server", side_effect=lambda *_args: events.append("ready")
+                )
+            )
+            stack.enter_context(
+                mock.patch.object(
+                    desktop_app.webbrowser, "open", side_effect=lambda _url: events.append("browser")
+                )
+            )
+            stack.enter_context(
+                mock.patch.dict(desktop_app.os.environ, {"NEWSROOM_OS_PORT": "8123"})
+            )
             desktop_app.launch_desktop()
         self.assertEqual(events, ["ready", "browser"])
         thread.start.assert_called_once_with()
