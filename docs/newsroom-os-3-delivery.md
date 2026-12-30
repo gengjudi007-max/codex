@@ -185,3 +185,6 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - Test status: tests committed; remote CI has not yet completed for this branch. Do not mark this increment accepted until the dedicated registry test and full CI pass. No local checkout execution was available in this connector session.
 - Live endpoint connectivity, all-city discovery, external Antigravity execution, model entitlement/API invocation and production deployment remain unverified. The source registry still authorizes no network access; retrieval must remain behind the existing gateway and explicit authorization.
 - Next: verify the new branch's Actions results and failure logs, then review the exact PR diff. Continue a substantial remaining module or integration task without changing `main`; no merge or publication.
+
+
+- CI coverage correction: the existing `newsroom-os-ci` Astra regression glob covered `test_land_notice*.py` but omitted `test_land_source_registry.py`. Added an explicit registry test step so the three new consistency regressions execute in the dedicated workflow. This is a shared workflow change included for integration-owner review; full workflow result remains pending.
