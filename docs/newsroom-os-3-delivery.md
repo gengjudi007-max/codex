@@ -193,3 +193,12 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - Test commit: `199b179f5b631d5c163e21aca8a6affc05117534` on `eng/codex/review-audit-normalization`, based on the fixed integration SHA `11b5828082da4e4c519a3c423ca512fd0eafb19c`.
 - Previous PR #36 head `93054b0b6c54e0a31f5a71f91a87e4d8a064dbd4` passed `newsroom-os-ci` run 543; the job executed the Astra regression step, including durable queue tests. The new regression is pending a fresh run on the updated head.
 - No live source/API verification, merge, deployment or publication is claimed.
+
+
+## 2026-12-30 UTC — land review regression CI repair
+
+- PR #36 head `80f1507562c58bc3ba0983cbd12a0e0b601347ba` failed Actions `newsroom-os-ci` run 547. The exact job log shows 16 durable-queue tests passed and one new regression failed because the test expected the optional `decision` key to be absent; the queue contract returns the key with JSON null for a pending decision.
+- Corrected the assertion to require `item["decision"] is None`, preserving the actual pending-state contract. No production behavior, authorization gate or test coverage was weakened.
+- Repair commit: `d4841797b25f2e6740f7760bdcd6b23abd387360` on `eng/codex/review-audit-normalization`. New Actions run was not yet visible at this checkpoint; acceptance remains pending.
+- PR #8 integration head remains `11b5828082da4e4c519a3c423ca512fd0eafb19c`; CI run 339 and newsroom-os-ci run 383 succeeded. PR #30 exchange parser run 498 and PR #34 policy parser run 516 succeeded; neither establishes live data-source connectivity.
+- Next: verify a fresh PR #36 run and exact durable-queue log, then continue integration review of the REITs connector and seven-city source validation. No merge, deployment or publication.
