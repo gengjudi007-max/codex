@@ -33,3 +33,6 @@ jobs:
           python -m unittest discover -s tests -p "test_land_notice*.py" -v
           python -m unittest discover -s tests -p "test_research*.py" -v
           python -m unittest discover -s tests -p "test_engineering_handoff.py" -v
+
+      - name: Run seven-city land source registry tests
+        run: python -m pytest tests/test_land_source_registry.py -q
