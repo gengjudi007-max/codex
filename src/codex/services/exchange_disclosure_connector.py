@@ -60,21 +60,24 @@ def _extract_fields(text: str) -> tuple[dict, dict, list[str]]:
 
     fields, quotes, review = {}, {}, []
     for key, entries in candidates.items():
+        source_quotes = [quote for _, quote in entries]
         if len({value for value, _ in entries}) != 1:
             review.append("conflicting_" + key)
-            quotes[key] = [quote for _, quote in entries]
+            quotes[key] = source_quotes
             continue
-        value, quote = entries[0]
+        value = entries[0][0]
         if key == "announcement_date":
             normalized = _normalize_date(value)
             if normalized is None:
                 review.append("invalid_announcement_date")
-                quotes[key] = quote
+                quotes[key] = source_quotes[0] if len(source_quotes) == 1 else source_quotes
                 continue
             fields[key] = normalized
         else:
             fields[key] = value
-        quotes[key] = quote
+        # Preserve every source line when equivalent labels repeat; do not silently
+        # discard provenance merely because the normalized values happen to match.
+        quotes[key] = source_quotes[0] if len(source_quotes) == 1 else source_quotes
     return fields, quotes, review
 
 

@@ -53,6 +53,17 @@ class ExchangeDisclosureConnectorTests(unittest.TestCase):
         ]
         self.assertEqual(parse_exchange_disclosure(document(), project_id="p", prior_versions=prior)["version_status"], "first_seen")
 
+    def test_preserves_all_equivalent_source_lines(self):
+        text = BODY + "发行人：平安银行股份有限公司\n"
+        result = parse_exchange_disclosure(document(text), project_id="p")
+        self.assertEqual(
+            result["quotes"]["issuer"],
+            ["公司名称：平安银行股份有限公司", "发行人：平安银行股份有限公司"],
+        )
+        self.assertEqual(result["fields"]["issuer"], "平安银行股份有限公司")
+        self.assertTrue(result["review_required"])
+        self.assertFalse(result["publication_authorized"])
+
     def test_conflicting_metadata_is_not_first_value_wins(self):
         result = parse_exchange_disclosure(document(BODY + "公司名称：另一家公司\n"), project_id="p")
         self.assertNotIn("issuer", result["fields"])
