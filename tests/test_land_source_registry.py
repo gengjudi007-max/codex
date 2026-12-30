@@ -74,6 +74,33 @@ class LandSourceRegistryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             list_land_sources("南京")
 
+    def test_rejects_aggregate_live_flag_when_any_source_is_unverified(self):
+        registry = load_land_source_registry()
+        registry["live_connectivity_verified"] = True
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "registry.json"
+            path.write_text(json.dumps(registry), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_land_source_registry(path)
+
+    def test_rejects_source_live_flag_when_aggregate_is_false(self):
+        registry = load_land_source_registry()
+        registry["cities"][0]["sources"][0]["live_verified"] = True
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "registry.json"
+            path.write_text(json.dumps(registry), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_land_source_registry(path)
+
+    def test_rejects_non_boolean_aggregate_live_flag(self):
+        registry = load_land_source_registry()
+        registry["live_connectivity_verified"] = "false"
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "registry.json"
+            path.write_text(json.dumps(registry), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_land_source_registry(path)
+
 
 if __name__ == "__main__":
     unittest.main()
