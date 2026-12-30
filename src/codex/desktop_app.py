@@ -7,7 +7,7 @@ import threading
 import time
 import webbrowser
 from pathlib import Path
-from typing import Dict
+from typing import Dict, Optional
 
 from codex.api_gateway import main as run_api_gateway
 
@@ -44,7 +44,7 @@ def ensure_local_dirs() -> Dict[str, str]:
 def wait_for_server(host: str, port: int, timeout: float = 10.0) -> None:
     """Wait for the local API socket before opening the desktop dashboard."""
     deadline = time.monotonic() + timeout
-    last_error: OSError | None = None
+    last_error: Optional[OSError] = None
     while True:
         try:
             connection = socket.create_connection(
