@@ -175,3 +175,27 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+
+## 2026-12-30 UTC — desktop runtime readiness
+
+- Fixed integration baseline: `11b5828082da4e4c519a3c423ca512fd0eafb19c`; independent branch: `eng/codex/desktop-runtime-readiness-20261230`.
+- Added a bounded local socket-readiness wait to the desktop launcher. The browser is opened only after the API gateway accepts a local connection; timeout now fails with an explicit startup error rather than opening a dashboard against a server that has not started.
+- Added four offline regression tests covering delayed readiness, startup timeout, application data-directory creation and browser-open ordering.
+- Validation command: `python -m pytest tests/test_desktop_app.py -q`. Remote CI is required; no local checkout execution is claimed in this connector session.
+- This does not establish a native installer, signed macOS app, running local service, API/model credentials, or production deployment.
+- Next: verify this PR's dedicated test in Actions, then continue desktop packaging and backup/restore acceptance. Keep the integration branch and main unchanged until review.
+
+
+## 2026-12-30 UTC — desktop readiness PR checkpoint
+
+- Independent Draft PR #38: https://github.com/gengjudi007-max/codex/pull/38
+- Fixed integration base: `11b5828082da4e4c519a3c423ca512fd0eafb19c`; branch: `eng/codex/desktop-runtime-readiness-20261230`.
+- Source change: `ffd853fca15239de65d8f8be71310751d34204e7`; test change: `62fb6ec44008e25245788b14baffcbbb89524004`.
+- Added a 10-second bounded local socket readiness check before opening the dashboard and a clear timeout error. Added four offline tests for delayed readiness, timeout, app-data directories and browser-open ordering. Python 3.9 compatibility was retained.
+- Latest PR head at this checkpoint: `62fb6ec44008e25245788b14baffcbbb89524004`. GitHub Actions had not yet returned a run for this head; tests and CI are pending. No local test execution is claimed.
+- Existing PR #8 head remains `11b5828082da4e4c519a3c423ca512fd0eafb19c`; PR #8 is Draft. Its CI run 339 passed on Python 3.9 and 3.12; newsroom-os-ci run 383 passed. Push run 539 is separately recorded as passed.
+- No merge, main/integration mutation, deployment, release or publication. Next: inspect PR #38 Actions including the dedicated pytest test, then review desktop packaging, backup/restore and real API entitlement gates.
+
+
+- CI coverage correction: the integration-branch `newsroom-os-ci` workflow did not previously include the new desktop test file. Added an explicit `Run Desktop Runtime Tests` step invoking `python -m pytest tests/test_desktop_app.py -q` in this PR. Workflow commit: `f7d73254bbdec0124b1c118f1a54ca302f0e5d70`. The PR's latest Actions run must complete this exact step successfully before the desktop increment is accepted.
