@@ -185,3 +185,11 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - Publication remains unauthorized by every local review disposition.
 - CI status: pending for the independent PR; no local checkout execution is claimed.
 - Next: inspect dedicated durable-queue tests and PR CI; then continue the next module. No merge, deployment or publication.
+
+
+## 2026-12-30 UTC — land review identity rejection regression
+
+- Extended `tests/test_durable_newsroom_queue.py` with a regression proving whitespace-only reviewer identities are rejected and leave the persisted review pending without a decision.
+- Test commit: `199b179f5b631d5c163e21aca8a6affc05117534` on `eng/codex/review-audit-normalization`, based on the fixed integration SHA `11b5828082da4e4c519a3c423ca512fd0eafb19c`.
+- Previous PR #36 head `93054b0b6c54e0a31f5a71f91a87e4d8a064dbd4` passed `newsroom-os-ci` run 543; the job executed the Astra regression step, including durable queue tests. The new regression is pending a fresh run on the updated head.
+- No live source/API verification, merge, deployment or publication is claimed.
