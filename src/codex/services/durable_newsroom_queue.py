@@ -360,6 +360,10 @@ class DurableNewsroomQueue:
             raise ValueError("Invalid reviewer")
         if not isinstance(reason, str) or not reason.strip() or len(reason) > 4000:
             raise ValueError("A bounded review reason is required")
+        # Canonicalize audit identity and rationale before persistence so
+        # whitespace-only differences cannot create confusing audit records.
+        reviewer = reviewer.strip()
+        reason = reason.strip()
         with self._connect() as conn:
             conn.execute("BEGIN IMMEDIATE")
             reviews = conn.execute(
