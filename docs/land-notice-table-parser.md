@@ -12,3 +12,8 @@
 Run the offline regression suite:
 
 ```bash\npython -m pytest tests/test_land_notice_table_parser.py tests/test_land_notice_html.py tests/test_land_notice_parser.py -q\n```
+
+
+### Duplicate housing-sale condition aliases
+
+`商品住房销售条件` and `销售条件` map to the same semantic field. If both columns appear in one table, the parser records `ambiguous_header:sales_conditions` and preserves both original row values for human review. It does not select either value or authorize publication.
