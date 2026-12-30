@@ -196,3 +196,6 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - Latest PR head at this checkpoint: `62fb6ec44008e25245788b14baffcbbb89524004`. GitHub Actions had not yet returned a run for this head; tests and CI are pending. No local test execution is claimed.
 - Existing PR #8 head remains `11b5828082da4e4c519a3c423ca512fd0eafb19c`; PR #8 is Draft. Its CI run 339 passed on Python 3.9 and 3.12; newsroom-os-ci run 383 passed. Push run 539 is separately recorded as passed.
 - No merge, main/integration mutation, deployment, release or publication. Next: inspect PR #38 Actions including the dedicated pytest test, then review desktop packaging, backup/restore and real API entitlement gates.
+
+
+- CI coverage correction: the integration-branch `newsroom-os-ci` workflow did not previously include the new desktop test file. Added an explicit `Run Desktop Runtime Tests` step invoking `python -m pytest tests/test_desktop_app.py -q` in this PR. Workflow commit: `f7d73254bbdec0124b1c118f1a54ca302f0e5d70`. The PR's latest Actions run must complete this exact step successfully before the desktop increment is accepted.
