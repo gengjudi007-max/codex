@@ -217,3 +217,14 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 
 - CI coverage update: `.github/workflows/newsroom_os_ci.yml` now runs `python -m pytest tests/test_exchange_disclosure_connector.py -q` in the existing Astra regression job, so the new dedicated parser tests are explicitly exercised rather than relying on the generic smoke suite. Workflow commit: `ce7c92153a47edd35a4d1a938c2b26d1412fad92`. The first Actions run started before this workflow edit and therefore does not validate this added command; a new run on the updated head is required.
+
+
+## 2026-12-30 UTC — preserve duplicate equivalent exchange disclosure evidence
+
+- Reviewed exchange parser PR #28 at head `18d722f063dd19d26d6b574d6b07cf8762a5a4d6`. Its Actions run 478 completed successfully; job logs explicitly show `8 passed` for `tests/test_exchange_disclosure_connector.py`. The integration branch baseline PR #8 head remains `11b5828082da4e4c519a3c423ca512fd0eafb19c`, with CI run 339 and newsroom-os-ci run 383 both successful.
+- Found an evidence-retention gap: repeated semantic labels with identical values were collapsed to the first source line, even though conflicting duplicates retained every line. The parser now retains every exact source line for equivalent repeated labels, using a list only when multiple lines exist. Field normalization, fingerprint comparison, review-required status and publication denial are unchanged.
+- Added a regression asserting both the `公司名称` and `发行人` source lines remain available when they normalize to the same issuer value.
+- Branch: `eng/codex/exchange-duplicate-evidence`; fixed base: `18d722f063dd19d26d6b574d6b07cf8762a5a4d6`.
+- Commits: parser evidence fix `f769c56f71a9893a953388629777fed0fc1f8f77`, regex correction `4e61f280a104ce7107532e0e348fba301d88e7ae`, regression test `ecdd2be042990555b262c449f3dc085eb9ce0a35`, parser documentation `c80eda751595667fb3edf763c5fbe2f267b99381`.
+- New CI for this branch is pending. The prior PR #28 run does not validate this change. No local test execution is claimed. This remains an offline parser for already archived documents, not live exchange retrieval or durable integration.
+- Next: open an isolated Draft PR against the integration branch and verify its dedicated exchange parser test step and full relevant CI logs. No merge, publication, live source connectivity or production deployment.
