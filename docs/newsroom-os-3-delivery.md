@@ -228,3 +228,11 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - Commits: parser evidence fix `f769c56f71a9893a953388629777fed0fc1f8f77`, regex correction `4e61f280a104ce7107532e0e348fba301d88e7ae`, regression test `ecdd2be042990555b262c449f3dc085eb9ce0a35`, parser documentation `c80eda751595667fb3edf763c5fbe2f267b99381`.
 - New CI for this branch is pending. The prior PR #28 run does not validate this change. No local test execution is claimed. This remains an offline parser for already archived documents, not live exchange retrieval or durable integration.
 - Next: open an isolated Draft PR against the integration branch and verify its dedicated exchange parser test step and full relevant CI logs. No merge, publication, live source connectivity or production deployment.
+
+
+## 2026-12-30 UTC — repair duplicate issuer regression fixture
+
+- Inspected PR #30 Actions run 491 (job `163105904005`). The dedicated exchange parser suite executed 9 tests: 8 passed and 1 failed. Failure was isolated to the regression fixture: it appended the two literal characters `\\n` rather than a line-feed, so the parser correctly retained them as part of the exact source quote. This was a fixture defect, not a parser normalization failure.
+- Corrected the fixture to append an actual newline. No parser behavior or evidence-preservation rules were relaxed.
+- Required verification: rerun `python -m pytest tests/test_exchange_disclosure_connector.py -q` through PR #30 Actions and inspect the job log. No test is counted as passed until the new head's run completes.
+- PR #30 remains isolated from the integration branch pending its own CI and integration-owner review. No merge, live source retrieval, credential use or publication.
