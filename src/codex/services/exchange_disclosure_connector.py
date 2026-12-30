@@ -50,7 +50,7 @@ def _extract_fields(text: str) -> tuple[dict, dict, list[str]]:
     candidates: dict[str, list[tuple[str, str]]] = {}
     for raw_line in text.splitlines():
         line = raw_line.strip()
-        match = re.match(r"^([^：:]{1,24})[：:]\\s*(\\S(?:.*\\S)?)\\s*$", line)
+        match = re.match(r"^([^：:]{1,24})[：:]\s*(\S(?:.*\S)?)\s*$", line)
         if not match:
             continue
         label, value = match.groups()
