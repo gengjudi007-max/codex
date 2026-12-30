@@ -175,3 +175,31 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+
+## 2026-12-29 UTC — exchange disclosure suite in integration CI
+
+- Re-read the delivery checklist and current GitHub PR metadata. PR #8 remains Draft/open at integration HEAD `11b5828082da4e4c519a3c423ca512fd0eafb19c`; no change to main. The checklist's older CI references are historical and the current PR metadata is authoritative.
+- PR #19 CI coverage hardening is now verified: Actions run 415 (ID `52596017879`) completed successfully. Its single job passed checkout, install, smoke and Astra regression steps. Because PR #19's isolated checkout contains neither connector implementation nor test files, its explicit defer path was used; this is not connector-suite evidence.
+- Inspected PR #15's actual exchange normalizer and its five committed regression tests. Earlier run 390 (ID `52552546249`) passed only the prior smoke/Astra workflow and did not run the dedicated connector suite.
+- Created integration-owner validation PR #20 from fixed module snapshot `7c102f6300707f32bc52315f1d04194cad069473` (PR #15 head), then added the fail-closed connector test loop in workflow commit `171e4e37b54df588aac54eb47431b96ef9d808ca`. This puts the exchange source, its test file and the updated workflow in one PR checkout so the five dedicated tests are actually executed.
+- PR #20 head: `171e4e37b54df588aac54eb47431b96ef9d808ca`. Its own Actions run was not yet returned at this checkpoint. Do not mark the exchange suite accepted until the PR #20 job log confirms `pytest tests/test_exchange_disclosure_connector.py` passed.
+- No live exchange retrieval, policy or REITs test execution, seven-city live endpoint validation, model API entitlement/call, desktop packaging, production deployment, merge or publication is claimed. Next: inspect PR #20 Actions and its exact test step; repeat the same in-checkout validation for policy and REITs module PRs, then integrate only after successful module-specific evidence.
+
+
+## 2026-12-29 UTC — REITs disclosure suite in integration CI
+
+- PR #8 remains Draft/open at integration HEAD `11b5828082da4e4c519a3c423ca512fd0eafb19c`; the current PR metadata and Actions results are authoritative. PR #8 PR-triggered `CI` run 339 and `newsroom-os-ci` run 383 both completed successfully; no failed jobs were reported.
+- Exchange connector validation PR #20 carries the exchange normalizer, its five dedicated tests and the fail-closed connector test loop in one checkout. Its `newsroom-os-ci` run 418 (ID `52607375501`) completed successfully; job `test` and step `Run Astra regression tests` passed. The workflow loop includes `pytest tests/test_exchange_disclosure_connector.py -q`; this is the first integration-branch CI evidence for that dedicated exchange suite.
+- Created REITs validation PR #21 from fixed integration base `11b5828082da4e4c519a3c423ca512fd0eafb19c`, carrying the isolated PR #17 REITs parser, seven offline regression tests and documentation alongside the already-verified CI test loop from PR #20. PR #21 head at creation: `ccf47edc1df81f413198ae74771c7c22a4da8191`.
+- PR #21's Actions run was not yet returned at this checkpoint. Do not mark the REITs dedicated suite accepted until its own job log confirms the `pytest tests/test_reits_disclosure_connector.py -q` step passed.
+- No live REITs or exchange retrieval, durable fingerprint integration, financial report connector, seven-city live land connectivity, model API entitlement/call, desktop packaging, production deployment, merge or publication is claimed. Next: verify PR #21 Actions; repeat the same in-checkout CI validation for policy connector PR #14; then review module diffs and gateway integration boundaries. No merge to `main`.
+
+
+## 2026-12-30 UTC — REITs URL authority validation hardening
+
+- Re-read the current integration baseline: `upgrade/newsroom-os-3-astra` is identical to `11b5828082da4e4c519a3c423ca512fd0eafb19c`; PR #8 remains Draft/open. Its PR-triggered CI run 339 and newsroom-os-ci run 383 both succeeded.
+- PR #36's corrected pending-review assertion commit `d4841797b25f2e6740f7760bdcd6b23abd387360` passed `newsroom-os-ci` run 548; the job's Smoke Tests and Astra regression tests both completed successfully. The preceding regression head `80f1507562c58bc3ba0983cbd12a0e0b601347ba` failed run 546; the repair is now verified.
+- On the existing isolated REITs validation branch `eng/codex/reits-ci-verified`, hardened `validate_official_reits_url` to normalize malformed authority/port parsing failures into a stable `ValueError` without widening the official-host allowlist or enabling network access. Added regression coverage for non-numeric ports, out-of-range ports and malformed IPv6 authority.
+- Source commit: `f972e4dd0e43c7ba650763af1da9546d43f6eda3`. Test commit: `644ebcb02b575af99e7df7c638e775f1832b475d`. Dedicated REITs test suite currently has eight tests; the new Actions run must confirm the exact `pytest tests/test_reits_disclosure_connector.py -q` step before acceptance.
+- No live REITs endpoint retrieval, gateway integration, model API invocation, merge, deployment or publication is claimed. Next: inspect the new PR #21 Actions result and exact test step, then continue source-gateway integration and live endpoint verification only after security review.
