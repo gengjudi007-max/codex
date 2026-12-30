@@ -198,3 +198,6 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - Added two regression tests covering equivalent aliases and conflicting issuer lines, and updated operator documentation.
 - New commit and CI result are pending. No live policy endpoint, user API entitlement, publication authorization, merge, production deployment or private data transfer is claimed.
 - Next: verify the new exact test run; then continue integration review of the exchange and REITs modules, real official-source endpoint validation and the full desktop/API acceptance gates.
+
+
+- CI repair note: initial push run 522 failed only the two new policy quotation tests because the test fixture encoded a literal backslash-n instead of a line feed. The parser correctly preserved the supplied text. Corrected the fixture source to use newline escapes; a new CI run is required before acceptance. Original run 522 had the prior smoke and base regression steps pass; policy suite result was 8 passed, 2 failed. Do not count the two new tests as passed until the rerun succeeds.
