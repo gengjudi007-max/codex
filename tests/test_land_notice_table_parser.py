@@ -64,6 +64,26 @@ class LandNoticeTableParserTests(unittest.TestCase):
         self.assertIn("ambiguous_header:public_facilities", result["parcels"][0]["issues"])
         self.assertEqual(result["parcels"][0]["status"], "review_required")
 
+    def test_duplicate_sales_condition_aliases_are_ambiguous(self):
+        html = (
+            "<table><tr><th>宗地编号</th><th>商品住房销售条件</th><th>销售条件</th></tr>"
+            "<tr><td>A-2</td><td>现房销售</td><td>预售</td></tr></table>"
+        ).encode()
+        digest = hashlib.sha256(html).hexdigest()
+        result = parse_archived_land_notice_tables(
+            html, expected_sha256=digest,
+            source_url="https://ghzrzyw.beijing.gov.cn/notice.html",
+            city="北京", notice_date="2026-12-20", event_type="条件变更",
+        )
+        item = result["parcels"][0]
+        self.assertIn("ambiguous_header:sales_conditions", item["issues"])
+        self.assertIn("conflicting:sales_conditions", item["issues"])
+        self.assertNotIn("sales_conditions", item["notice"]["fields"])
+        self.assertEqual(item["row_evidence"]["商品住房销售条件"], "现房销售")
+        self.assertEqual(item["row_evidence"]["销售条件"], "预售")
+        self.assertEqual(item["status"], "review_required")
+        self.assertFalse(item["publication_authorized"])
+
     def test_fingerprint_and_source_validation_are_preserved(self):
         body = "<table><tr><th>宗地编号</th></tr><tr><td>A-1</td></tr></table>".encode("utf-8")
         digest = hashlib.sha256(body).hexdigest()

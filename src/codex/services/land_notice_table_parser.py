@@ -18,7 +18,7 @@ HEADER_LABELS = {
     "出让面积": "出让面积", "计容建筑面积": "计容建筑面积",
     "容积率": "容积率", "公建配套": "公建配套",
     "配建设施": "公建配套", "配套设施": "公建配套", "配套建设": "公建配套",
-    "商品住房销售条件": "商品住房销售条件", "销售条件": "销售条件",
+    "商品住房销售条件": "销售条件", "销售条件": "销售条件",
     "竞得人": "竞得人", "成交日期": "成交日期",
 }
 
@@ -61,7 +61,7 @@ def parse_archived_land_notice_tables(
             parsed = parse_land_notice("\n".join(lines), expected_sha256)
             issues = list(parsed["issues"])
             if ambiguous:
-                canonical_issue_names = {"公建配套": "public_facilities"}
+                canonical_issue_names = {"公建配套": "public_facilities", "销售条件": "sales_conditions"}
                 issues.extend(
                     "ambiguous_header:" + canonical_issue_names.get(key, key)
                     for key in ambiguous
