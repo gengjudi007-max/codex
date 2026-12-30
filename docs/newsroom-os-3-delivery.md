@@ -188,3 +188,13 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - Next: verify the new PR's dedicated policy test step and failure logs; then apply the same in-checkout validation to REITs. Continue actual seven-city source integration and full product acceptance only where endpoint and credential authorization permit.
 
 - Follow-up: Draft PR #33 created at head `eb54a526a834644d983f58f59a3fea553975b64d` (branch `eng/codex/policy-ci-verified`); its diff contains the policy parser, eight regression tests, operator guide, fail-closed connector test loop and this delivery record. The PR's own Actions run had not yet appeared when checked. Final acceptance remains pending the exact policy test output; no local CLI execution is claimed.
+
+
+## 2026-12-30 UTC — policy source quotation completeness
+
+- Current integration baseline remains Draft PR #8 head `11b5828082da4e4c519a3c423ca512fd0eafb19c`; PR #8 CI run 339 and newsroom-os-ci run 383 both succeeded.
+- Verified policy integration-validation PR #33 head `9a487dd9909985e7ce2ceb7a83b6f18eacf8c123`: Actions run 516 completed successfully. Its actual job log executed `tests/test_policy_notice_connector.py` and reported **8 passed**; the same run also completed smoke/Astra regression, including 55 land tests, 9 encoding tests, 16 research security tests and 10 handoff tests.
+- Added a source-evidence integrity improvement on isolated branch `eng/codex/policy-source-quote-completeness`, based on PR #33 head. Repeated equivalent aliases and conflicting labelled values now retain every exact original quotation in encounter order. Single-quotation output remains scalar for compatibility; multi-quotation output is a list. Conflicting values remain review-only and are not normalized into facts.
+- Added two regression tests covering equivalent aliases and conflicting issuer lines, and updated operator documentation.
+- New commit and CI result are pending. No live policy endpoint, user API entitlement, publication authorization, merge, production deployment or private data transfer is claimed.
+- Next: verify the new exact test run; then continue integration review of the exchange and REITs modules, real official-source endpoint validation and the full desktop/API acceptance gates.
