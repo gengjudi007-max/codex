@@ -184,6 +184,19 @@ class LandReviewDecisionTests(unittest.TestCase):
             else:
                 self.assertEqual(row, self.review)
 
+    def test_reviewer_and_reason_are_canonicalized_in_audit_record(self):
+        record = self.resolve(reviewer="  editor  ", reason="  Confirmed source review  ")
+        self.assertEqual(record["reviewer"], "editor")
+        self.assertEqual(record["reason"], "Confirmed source review")
+        reopened = DurableNewsroomQueue(self.db)
+        item = reopened.land_review_items("land")[0]
+        self.assertEqual(item["reviewer"], "editor")
+        self.assertEqual(item["reason"], "Confirmed source review")
+        replay = reopened.resolve_land_review(
+            "land", self.review_id, decision="follow_up", reviewer="editor",
+            reason="Confirmed source review", authorized=True)
+        self.assertFalse(replay["inserted"])
+
     def test_authorization_input_and_project_isolation(self):
         with self.assertRaises(PermissionError):
             self.resolve(authorized=False)
