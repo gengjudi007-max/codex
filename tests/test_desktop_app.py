@@ -17,9 +17,11 @@ class DesktopRuntimeReadinessTests(unittest.TestCase):
         connection.close.assert_called_once_with()
 
     def test_wait_for_server_fails_after_timeout(self):
+        # The implementation reads monotonic time for the deadline, socket timeout,
+        # and final deadline check. Keep the fake clock stable until that final check.
         with mock.patch.object(
             desktop_app.socket, "create_connection", side_effect=OSError("connection refused")
-        ), mock.patch.object(desktop_app.time, "monotonic", side_effect=[0.0, 2.0]):
+        ), mock.patch.object(desktop_app.time, "monotonic", side_effect=[0.0, 0.0, 2.0]):
             with self.assertRaisesRegex(RuntimeError, "did not become ready"):
                 desktop_app.wait_for_server("127.0.0.1", 8000, timeout=1)
 

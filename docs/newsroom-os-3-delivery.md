@@ -199,3 +199,13 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 
 - CI coverage correction: the integration-branch `newsroom-os-ci` workflow did not previously include the new desktop test file. Added an explicit `Run Desktop Runtime Tests` step invoking `python -m pytest tests/test_desktop_app.py -q` in this PR. Workflow commit: `f7d73254bbdec0124b1c118f1a54ca302f0e5d70`. The PR's latest Actions run must complete this exact step successfully before the desktop increment is accepted.
+
+
+## 2026-12-30 UTC — desktop readiness timeout regression repair
+
+- Fixed base: `62960a5d0a93137c6ba8ce4083f936fd727a1f99` (PR #38 branch head at repair start); isolated repair branch: `eng/codex/desktop-readiness-timeout-regression-fix-20261230`.
+- Inspected GitHub Actions `newsroom-os-ci` run 572 (ID `52852446358`). Smoke tests passed; the newly added `Run Desktop Runtime Tests` step failed with 3 passed / 1 failed. The failure was in the timeout test's mocked monotonic clock: production code reads the clock for the deadline, socket timeout and final deadline check, while the fixture supplied only two values and raised `StopIteration`.
+- Corrected the deterministic fake-clock sequence to `[0.0, 0.0, 2.0]`; no production runtime logic or timeout behavior was relaxed. Test file commit: `a00ac4141c8ac30ff3cdd84c86e74949df9bda7f`.
+- Required verification: `python -m pytest tests/test_desktop_app.py -q` and the full PR Actions workflow on this repair branch. At checkpoint, the repair commit has not yet produced an Actions result; do not mark the repair passed until the dedicated test step succeeds.
+- Prior PR #38 Actions run 568 / push run 567 on test head `62fb6ec44008e25245788b14baffcbbb89524004` passed before the dedicated desktop test was added to the workflow. Run 572 is the first run that actually executed the desktop suite and exposed this test-fixture defect.
+- Remaining desktop gates: package a reproducible macOS artifact, validate install/start/upgrade and backup/restore on a real Mac, and verify API/model entitlement separately. No native installer, real API call, deployment, merge or publication is claimed.
