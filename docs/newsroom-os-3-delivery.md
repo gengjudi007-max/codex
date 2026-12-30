@@ -188,3 +188,13 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - Next: verify the new PR's dedicated policy test step and failure logs; then apply the same in-checkout validation to REITs. Continue actual seven-city source integration and full product acceptance only where endpoint and credential authorization permit.
 
 - Follow-up: Draft PR #33 created at head `eb54a526a834644d983f58f59a3fea553975b64d` (branch `eng/codex/policy-ci-verified`); its diff contains the policy parser, eight regression tests, operator guide, fail-closed connector test loop and this delivery record. The PR's own Actions run had not yet appeared when checked. Final acceptance remains pending the exact policy test output; no local CLI execution is claimed.
+
+
+## 2026-12-30 UTC — policy, exchange and REITs connector CI evidence
+
+- Fixed integration baseline remains `11b5828082da4e4c519a3c423ca512fd0eafb19c`; PR #8 is still Draft/open and its PR-triggered CI runs 339 (`CI`) and 383 (`newsroom-os-ci`) are successful.
+- Policy connector validation PR #33 head `9a487dd9909985e7ce2ceb7a83b6f18eacf8c123`: Actions `newsroom-os-ci` run 516 succeeded. Inspected job log confirms the dedicated `pytest tests/test_policy_notice_connector.py -q` step executed and passed 8 tests. The exchange and REITs suites were explicitly deferred in that isolated checkout.
+- REITs/exchange validation PR #21 head `ddbb6b8115f22be7a3f3a732050e95fbda2fc531`: Actions runs 555 (push) and 556 (pull request) succeeded. Inspected run 556 log confirms `tests/test_exchange_disclosure_connector.py`: 5 passed, and `tests/test_reits_disclosure_connector.py`: 8 passed, 7 subtests passed. Policy was explicitly deferred because its source/test files were not present in that checkout.
+- This verifies the dedicated offline connector regression suites in their respective isolated CI checkouts; it does not verify live exchange/policy/REITs retrieval, gateway integration, persistent connector fingerprint storage, or current data completeness. All parsers remain review-only and do not authorize publication.
+- PR #36 review-audit regression repair head `d4841797b25f2e6740f7760bdcd6b23abd387360`: run 548 (push) and run 549 (pull request) succeeded; the job's Astra regression step completed.
+- Next: review policy/exchange/REITs connector diffs against gateway contracts, then integrate only after the integration-owner security review. Continue live seven-city source validation and full workflow/API/desktop acceptance. No merge to `main`, production deployment or publication.
