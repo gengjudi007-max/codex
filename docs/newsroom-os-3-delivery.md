@@ -216,3 +216,14 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - The earlier pending statement in the preceding checkpoint is superseded by these run results. PR #24 remains Draft and unmerged pending integration-owner review and dependency reconciliation with PR #19.
 - No local test execution, live seven-city retrieval, model API entitlement or invocation, production deployment, publication, or main-branch change is claimed.
 - Next: reconcile the fixed-base PR dependency chain; require policy, exchange and REITs suites to execute in a combined integration checkout; verify live official endpoints through the approved gateway; complete real model/API and desktop end-to-end acceptance.
+
+
+
+## 2026-12-29 UTC — connector CI log verification
+
+- Inspected the actual job logs rather than relying only on the green workflow conclusion.
+- PR #20 / newsroom-os-ci run 418 (ID `52607375501`): the connector loop executed `tests/test_exchange_disclosure_connector.py`; result **5 passed**. Policy and REITs were deferred in that checkout.
+- PR #21 / newsroom-os-ci run 427 (ID `52616827475`): the connector loop executed `tests/test_exchange_disclosure_connector.py` (**5 passed**) and `tests/test_reits_disclosure_connector.py` (**7 passed, 4 subtests passed**). Policy was deferred.
+- These are separate PR checkout results, not a single combined integration-tree run. The policy connector's dedicated suite remains unverified by GitHub Actions in the integration-targeted PRs. Do not infer policy acceptance from smoke/Astra workflow success or the isolated harness result.
+- PR #19 run 413 is green for the workflow-only change but does not itself execute the separate connector modules. PR #24 run 439 separately verifies land tests (58 passed, 67 subtests passed).
+- Remaining acceptance gate: execute exchange, policy, REITs and land suites together against one reviewed integration checkout, then complete live source/API, model entitlement, and end-to-end desktop verification.
