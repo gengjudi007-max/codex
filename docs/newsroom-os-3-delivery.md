@@ -175,3 +175,13 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+
+## 2026-12-30 UTC — full CI on integration-targeted pull requests
+
+- Fixed CI coverage gap: the repository-wide `CI` workflow previously ran only for pull requests targeting `main`. Module PRs targeting `upgrade/newsroom-os-3-astra` therefore received only the narrower newsroom smoke/Astra workflow, which did not necessarily execute their dedicated module test files.
+- Updated `.github/workflows/ci.yml` so the full Python 3.9/3.12 `python -m pytest tests -q` matrix also runs for pull requests targeting `upgrade/newsroom-os-3-astra`. Push behavior on `main` is unchanged.
+- Fixed base SHA: `11b5828082da4e4c519a3c423ca512fd0eafb19c`. Workflow commit: `a390f47462fa6403bb689f0b79aed8579e31cc70`. Delivery-record commit: pending.
+- Validation: workflow syntax and behavior are pending GitHub Actions on the new PR; no local checkout or local pytest execution in this connector-only environment. Do not mark the full suite as passed until both Python matrix jobs finish successfully.
+- Expected benefit: future land, exchange, policy and REITs module PRs targeting the integration branch receive the repository-wide test suite, not only smoke/Astra checks. This does not validate live data endpoints, model credentials or production deployment.
+- Next: verify both matrix jobs on this PR, then confirm a fresh PR update targeting the integration branch receives the full suite. No merge to `main`, no production deployment or publication.
