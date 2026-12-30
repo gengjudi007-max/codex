@@ -175,3 +175,13 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+
+## 2026-12-29 UTC — integrated land-condition header coverage
+
+- Integration branch: `eng/integration/land-condition-header-coverage`; fixed base SHA: `11b5828082da4e4c519a3c423ca512fd0eafb19c` (PR #8 integration HEAD).
+- Carried the reviewed explicit-header alias change from isolated Draft PR #12 into the integration-owned branch. Added public-facility aliases `公建配套要求`, `公建配套建设要求`, `配套公建`, `公共服务设施` and housing-sale aliases `住房销售条件`, `商品住房销售方式`, `住宅销售方式`.
+- Duplicate semantic columns remain review-required and now map the sales-condition ambiguity to the canonical `sales_conditions` key. Added a Shanghai-shaped fixture that verifies parcel identity, public-facility wording, existing-home-sale wording, retained row evidence and publication denial.
+- Source change commit: `e3b8345af49b752a698717fe973b756e2e6dec11`; test change commit: `7dc82c0d6eda11327704c9ffcdf3fd713aa08f29`; parser documentation commit: `22e32412b3a2e426ca765df10318903b527d2b07`.
+- Isolated source PR #12 had a successful `newsroom-os-ci` run #350. This integration branch's own CI is pending and must be checked independently before acceptance.
+- No live source retrieval, source connectivity, API invocation, merge, publication or production deployment is claimed. Next: inspect this PR's Actions and review the integrated land parser against the full land suite.
