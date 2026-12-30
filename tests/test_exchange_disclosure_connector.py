@@ -54,7 +54,7 @@ class ExchangeDisclosureConnectorTests(unittest.TestCase):
         self.assertEqual(parse_exchange_disclosure(document(), project_id="p", prior_versions=prior)["version_status"], "first_seen")
 
     def test_preserves_all_equivalent_source_lines(self):
-        text = BODY + "发行人：平安银行股份有限公司\\n"
+        text = BODY + "发行人：平安银行股份有限公司\n"
         result = parse_exchange_disclosure(document(text), project_id="p")
         self.assertEqual(
             result["quotes"]["issuer"],
