@@ -205,3 +205,14 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - This dependent PR must be reviewed after PR #19; do not merge either without confirming the complete land suite and all connector suites in the same resulting merge tree. Its own CI is pending.
 - The separate PR #23 new-workflow proposal is superseded for execution purposes; its standalone workflow cannot be treated as a scheduled test until the workflow exists on the default branch. Keep it open only as a transparent record until the dependent PR's CI result is known.
 - No local test execution, live source retrieval, API entitlement check, merge, publication or deployment is claimed.
+
+
+
+## 2026-12-29 UTC — verified land regression CI result (follow-up)
+
+- Rechecked the dependent land-suite PR's actual GitHub Actions runs after the previous checkpoint. Push run 437 (ID `52637384822`) and pull-request run 439 (ID `52637406139`) both completed successfully.
+- Inspected pull-request run 439 job logs (job ID `162890464256`): the connector loop explicitly deferred exchange, policy and REITs suites because their implementation and tests are not present in this PR checkout; it then ran `python -m pytest tests/test_land*.py -q` and reported **58 passed, 67 subtests passed**.
+- The same job also ran the pre-existing smoke, Astra, research archive/security and engineering-handoff suites successfully. This is evidence for the land regression suite in the PR #24 checkout only; it does not validate the deferred connector suites or live data sources.
+- The earlier pending statement in the preceding checkpoint is superseded by these run results. PR #24 remains Draft and unmerged pending integration-owner review and dependency reconciliation with PR #19.
+- No local test execution, live seven-city retrieval, model API entitlement or invocation, production deployment, publication, or main-branch change is claimed.
+- Next: reconcile the fixed-base PR dependency chain; require policy, exchange and REITs suites to execute in a combined integration checkout; verify live official endpoints through the approved gateway; complete real model/API and desktop end-to-end acceptance.
