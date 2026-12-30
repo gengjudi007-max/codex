@@ -27,3 +27,11 @@ Run offline tests:
 python -m pytest tests/test_policy_notice_connector.py -q
 ```
 Live official endpoint access is not claimed.
+
+## Source quotation completeness
+
+When multiple explicit labels map to one semantic field, the parser retains every
+original labelled line in encounter order. A single source line remains a scalar
+for backward compatibility; repeated equivalent or conflicting lines are returned
+as a list. Conflicting values remain excluded from normalized fields and require
+manual review. This prevents alias normalization from discarding evidence.
