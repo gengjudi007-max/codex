@@ -48,27 +48,30 @@ def _extract_fields(text: str) -> tuple[dict, dict, list[str]]:
             candidates.setdefault(key, []).append((value.strip(), line))
     fields, quotes, review = {}, {}, []
     for key, entries in candidates.items():
+        # Preserve every exact source line, including equivalent aliases and
+        # conflicting values. A scalar is retained for the single-line case
+        # for backwards compatibility with existing consumers.
+        source_quotes = [quote for _, quote in entries]
+        quote_value = source_quotes[0] if len(source_quotes) == 1 else source_quotes
+        quotes[key] = quote_value
         if len({value for value, _ in entries}) != 1:
             review.append("conflicting_" + key)
             continue
-        value, quote = entries[0]
+        value = entries[0][0]
         if key in {"publication_date", "effective_date"}:
             normalized = _normalize_date(value)
             if normalized is None:
                 review.append("invalid_" + key)
-                quotes[key] = quote
                 continue
             fields[key] = normalized
         elif key == "document_action":
             action = _ACTIONS.get(value)
             if action is None:
                 review.append("unrecognized_document_action")
-                quotes[key] = quote
                 continue
             fields[key] = action
         else:
             fields[key] = value
-        quotes[key] = quote
     return fields, quotes, review
 
 
