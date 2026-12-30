@@ -98,5 +98,23 @@ class LandNoticeTableParserTests(unittest.TestCase):
         self.assertFalse(parcel["publication_authorized"])
 
 
+    def test_duplicate_sales_condition_aliases_are_ambiguous(self):
+        html = (
+            "<table><tr><th>宗地编号</th><th>住房销售条件</th>"
+            "<th>住宅销售方式</th></tr>"
+            "<tr><td>沪-2026-02</td><td>现房销售</td><td>预售</td></tr></table>"
+        ).encode("utf-8")
+        digest = hashlib.sha256(html).hexdigest()
+        result = parse_archived_land_notice_tables(
+            html, expected_sha256=digest,
+            source_url="https://biz.ghzyj.sh.gov.cn/notice.html",
+            city="上海", notice_date="2026-12-29", event_type="条件变更",
+        )
+        parcel = result["parcels"][0]
+        self.assertIn("ambiguous_header:sales_conditions", parcel["issues"])
+        self.assertEqual(parcel["status"], "review_required")
+        self.assertFalse(parcel["publication_authorized"])
+
+
 if __name__ == "__main__":
     unittest.main()
