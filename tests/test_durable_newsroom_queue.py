@@ -202,7 +202,7 @@ class LandReviewDecisionTests(unittest.TestCase):
             self.resolve(reviewer=" \t\n ")
         item = self.queue.land_review_items("land")[0]
         self.assertEqual(item["status"], "pending")
-        self.assertNotIn("decision", item)
+        self.assertIsNone(item["decision"])
 
     def test_authorization_input_and_project_isolation(self):
         with self.assertRaises(PermissionError):
