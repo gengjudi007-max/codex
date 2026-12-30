@@ -175,3 +175,31 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+
+## 2026-12-29 UTC — integrated land-condition header coverage
+
+- Integration branch: `eng/integration/land-condition-header-coverage`; fixed base SHA: `11b5828082da4e4c519a3c423ca512fd0eafb19c` (PR #8 integration HEAD).
+- Carried the reviewed explicit-header alias change from isolated Draft PR #12 into the integration-owned branch. Added public-facility aliases `公建配套要求`, `公建配套建设要求`, `配套公建`, `公共服务设施` and housing-sale aliases `住房销售条件`, `商品住房销售方式`, `住宅销售方式`.
+- Duplicate semantic columns remain review-required and now map the sales-condition ambiguity to the canonical `sales_conditions` key. Added a Shanghai-shaped fixture that verifies parcel identity, public-facility wording, existing-home-sale wording, retained row evidence and publication denial.
+- Source change commit: `e3b8345af49b752a698717fe973b756e2e6dec11`; test change commit: `7dc82c0d6eda11327704c9ffcdf3fd713aa08f29`; parser documentation commit: `22e32412b3a2e426ca765df10318903b527d2b07`.
+- Isolated source PR #12 had a successful `newsroom-os-ci` run #350. This integration branch's own CI is pending and must be checked independently before acceptance.
+- No live source retrieval, source connectivity, API invocation, merge, publication or production deployment is claimed. Next: inspect this PR's Actions and review the integrated land parser against the full land suite.
+
+
+## 2026-12-30 UTC — duplicate housing-sale alias ambiguity regression
+
+- Added a regression for two different headers mapping to the same housing-sale semantic field (住房销售条件 and 住宅销售方式). The parser must emit the canonical ambiguous_header:sales_conditions issue, retain review_required, and keep publication unauthorized rather than selecting one column silently.
+- Test commit SHA: 0eb1747fa5cf5bc08d11f46dfe0bfb4c395b90f9 (branch eng/integration/land-condition-header-coverage; PR #27).
+- CI: the preceding PR #27 head 371fbdbf4acfed36b7bf1fe142a248c74456edc4 passed newsroom-os-ci run 459. The new test commit requires a fresh run; pending at this checkpoint. No local test execution is claimed.
+- Next: verify the new PR #27 Actions run and inspect its job steps; do not accept based on the preceding head's green run. Keep seven-city live connectivity, model entitlement and production deployment explicitly unverified.
+
+
+## 2026-12-30 UTC — normalize mixed canonical/alias housing-sale headers
+
+- Reviewed the latest integration base and PR #27. The existing alias-ambiguity test covered two noncanonical aliases, but inspection found that the canonical header `商品住房销售条件` was mapped to a different intermediate key from `住宅销售方式`. As a result, a table containing both could evade duplicate-semantic-header detection.
+- Normalized `商品住房销售条件` to the same semantic target (`销售条件`) as the existing housing-sale aliases. This changes only header normalization; source quotations, raw-document fingerprints, review-required status and publication denial remain unchanged.
+- Added a regression fixture containing both `商品住房销售条件` and `住宅销售方式`; it asserts `ambiguous_header:sales_conditions`, `review_required`, and `publication_authorized == false`.
+- Code commit: `782d0e8c78b3dcedcbb8c3e7f37d5926e6d590ee`. Test commit: `39fdf38097eda19cf1057a3ddabd8c0c9d50787d`. Branch: `eng/integration/land-condition-header-coverage`; fixed base remains `11b5828082da4e4c519a3c423ca512fd0eafb19c`.
+- Previous PR #27 head `ea9502d0d5e142a19bd618dbd5f73b9d1ef05820` passed newsroom-os-ci run #463 (run ID `52671126226`); the duplicate-alias commit `0eb1747fa5cf5bc08d11f46dfe0bfb4c395b90f9` passed run #461 (run ID `52671117730`). These runs do not validate the new commits above. New CI is pending.
+- Remaining: verify Actions for the new head and inspect job steps/logs; retain all seven-city live connectivity, full active/30-day discovery, real API entitlement, desktop packaging and end-to-end production acceptance as unverified until separately tested. No main-branch merge, publication or production deployment.
