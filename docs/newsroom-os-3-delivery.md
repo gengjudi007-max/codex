@@ -188,3 +188,11 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 
 - CI coverage correction: the existing `newsroom-os-ci` Astra regression glob covered `test_land_notice*.py` but omitted `test_land_source_registry.py`. Added an explicit registry test step so the three new consistency regressions execute in the dedicated workflow. This is a shared workflow change included for integration-owner review; full workflow result remains pending.
+
+
+## 2026-12-30 UTC — seven-city aggregate verification test correction
+
+- PR #35 Actions run 535 failed in the dedicated registry test step. The failure log showed the fixture set only one source's `live_verified` value to true while other source values remained false; the aggregate conjunction therefore correctly remained false. The test incorrectly expected a mismatch.
+- Corrected the regression fixture to mark every source verified while keeping the aggregate flag false. This now tests the actual invariant (aggregate flag equals the conjunction of all source flags), without weakening production validation.
+- Test fixture commit: `f20b90260dcd5fe436bc3d745e866c7144dc680b`. CI for the corrected head is pending; do not mark the PR accepted until the registry test and required full CI pass.
+- PR #35 remains Draft and unmerged. No main/integration branch modification, live endpoint request, model call, deployment or publication.
