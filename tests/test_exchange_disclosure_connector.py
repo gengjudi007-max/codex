@@ -70,4 +70,15 @@ class ExchangeDisclosureConnectorTests(unittest.TestCase):
         prior=[{"project_id":"p","url":URL,"raw_sha256":"bad"}]
         with self.assertRaises(ValueError): parse_exchange_disclosure(document(),project_id="p",prior_versions=prior)
 
+
+    def test_verified_original_bytes_do_not_verify_substituted_extracted_text(self):
+        item = document()
+        item["text"] = BODY.replace("示例股份有限公司", "冒名公司")
+        result = parse_exchange_disclosure(item, project_id="listed-companies")
+        self.assertTrue(result["fingerprint_verified"])
+        self.assertFalse(result["text_matches_raw_bytes"])
+        self.assertIn("extracted_text_not_byte_identical_to_original", result["review_items"])
+        self.assertTrue(result["review_required"])
+        self.assertFalse(result["publication_authorized"])
+
 if __name__ == "__main__": unittest.main()
