@@ -166,3 +166,28 @@ class MonitorTests(unittest.TestCase):
                                  authorized=True, connector=self.connector)
         with self.assertRaises(PermissionError):
             run_land_monitor(self.queue, "land", [{"city": "北京", "url": URL}])
+
+    
+    def test_changed_original_with_same_structured_notice_is_retained_once(self):
+        first = self.run_monitor(baseline=True)
+        self.assertEqual(len(first["candidates"]), 1)
+
+        # A page-chrome-only revision is distinct evidence, not a new land event.
+        self.connector.text = TEXT + "\\n来源页面页脚：更新后的版权信息"
+        second = self.run_monitor()
+        self.assertEqual(second["candidates"], [])
+        self.assertEqual(len(second["unchanged"]), 1)
+
+        from codex.services.land_notice_registry import LandNoticeRegistry
+        registry = LandNoticeRegistry(self.queue, "land")
+        history = registry.history("北京", "TEST-01")
+        self.assertEqual(len(history), 2)
+        self.assertNotEqual(history[0]["evidence_digest"], history[1]["evidence_digest"])
+        self.assertEqual(history[0]["notice_date"], history[1]["notice_date"])
+        self.assertEqual(history[0]["event_type"], history[1]["event_type"])
+        self.assertEqual(history[0]["fields"], history[1]["fields"])
+        self.assertEqual(registry.compare("北京", "TEST-01")["comparisons"], [])
+
+        # Replaying the same original is idempotent.
+        self.run_monitor()
+        self.assertEqual(len(registry.history("北京", "TEST-01")), 2)
