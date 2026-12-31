@@ -5,7 +5,11 @@ operator-authorized official-document gateway. It does not fetch URLs, discover
 announcements, authenticate issuers, or approve publication.
 
 Each input requires an approved HTTPS source URL, extracted text, and the
-SHA-256 fingerprint of the original archived bytes. The shared official
+SHA-256 fingerprint of the original archived bytes. When the original `raw_body`
+is supplied, the parser recomputes SHA-256 and rejects mismatches. If the caller
+omits raw bytes, the output explicitly sets `fingerprint_verified=false` and
+adds `raw_fingerprint_not_reverified` to the review items; a supplied digest is
+not silently treated as verified. The shared official
 document connector restricts URLs to approved government, exchange and
 disclosure domains. The parser extracts only explicitly labelled issuer, title,
 announcement date, announcement number and category fields. Dates are
