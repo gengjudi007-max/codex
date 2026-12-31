@@ -179,7 +179,7 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 ## 2026-12-31 — Land evidence-only revision regression
 
 - Fixed base: `11b5828082da4e4c519a3c423ca512fd0eafb19c` (Draft PR #8 integration head).
-- Test commit: `900d81e84c5151712d81e1218db0d3cb4a5c8847` on `eng/codex/land-evidence-version-history-20261231`.
+- Test commit: `b1c67a28c27c4ec67f9029b3bd536fca067d6e0a` on `eng/codex/land-evidence-version-history-20261231`.
 - Added a regression proving that a page-chrome-only source revision is retained as a second evidence-linked land version while producing no duplicate structured event; replaying the same original remains idempotent.
 - The test asserts distinct original evidence digests, equal structured notice fields, no false change comparison, and exactly two retained versions.
 - Required validation: `python -m pytest tests/test_land_notice_monitor.py -q`; integration CI must execute this test on the PR head. No local test execution is claimed.
