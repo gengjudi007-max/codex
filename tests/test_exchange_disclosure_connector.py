@@ -71,6 +71,19 @@ class ExchangeDisclosureNormalizerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             normalize_exchange_disclosures([{}] * 1001, exchange="sse")
 
+    def test_rejects_invalid_or_cross_exchange_fingerprint_history(self):
+        valid_digest = hashlib.sha256(b"prior bytes").hexdigest()
+        invalid_indexes = (
+            [],
+            {"sse:600000:2026-001": "not-a-sha256"},
+            {"szse:000001:2026-001": valid_digest},
+            {"bad key": valid_digest},
+        )
+        for history in invalid_indexes:
+            with self.subTest(history=history):
+                with self.assertRaises(ValueError):
+                    normalize_exchange_disclosures([], exchange="sse", previous_fingerprints=history)
+
 
 if __name__ == "__main__":
     unittest.main()
