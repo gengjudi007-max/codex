@@ -47,3 +47,6 @@ connectivity. Each source must be individually tested before full coverage is cl
 - Validation boundary: connector-based run; no local checkout or local pytest execution claimed. Seven-city live endpoint connectivity remains unverified.
 - Existing live source status: all seven cities have reference records; Guangzhou and Xi'an have bounded discovery adapters; Chengdu remains an unverified candidate. No seven-city live connectivity claim.
 - Next: obtain explicit dedicated land-registry test coverage in supported CI, then complete bounded official-source live checks and public-facility/sales-condition parsing with retained quotations. No merge, deployment or publication.
+
+
+- 2026-12-30 UTC CI coverage increment: `.github/workflows/newsroom_os_ci.yml` now explicitly runs `tests/test_land_source_registry.py` in the Astra regression job. The prior workflow omitted this dedicated suite, so PR #40's successful run #582 did not prove the two new registry regressions were executed. Workflow commit: `f0aa0938cb8369960abb2cba8f7ef455c9a9ad4c`. This change must be verified by a new Actions run before claiming the land-registry tests are CI-covered. No local test execution is claimed.
