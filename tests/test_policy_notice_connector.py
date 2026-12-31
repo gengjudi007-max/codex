@@ -24,7 +24,7 @@ class PolicyNoticeParserTests(unittest.TestCase):
         self.assertFalse(result["publication_authorized"])
 
     def test_repeated_equivalent_labels_preserve_every_exact_quote(self):
-        text = TEXT + "\\n文件名称：关于规范住房租赁市场的通知\\n发文机关：住房和城乡建设部"
+        text = TEXT + "\n文件名称：关于规范住房租赁市场的通知\n发文机关：住房和城乡建设部"
         result = parse_policy_notice(text, URL, DIGEST)
         self.assertEqual(result["status"], "candidate")
         self.assertEqual(result["quotes"]["title"], [
@@ -37,13 +37,13 @@ class PolicyNoticeParserTests(unittest.TestCase):
         ])
 
     def test_missing_effective_date_is_not_inferred(self):
-        result = parse_policy_notice("\\n".join(TEXT.splitlines()[:3]), URL, DIGEST)
+        result = parse_policy_notice("\n".join(TEXT.splitlines()[:3]), URL, DIGEST)
         self.assertIsNone(result["notice"]["effective_date"])
         self.assertEqual(result["status"], "candidate")
         self.assertEqual(result["notice"]["policy_status"], "unconfirmed")
 
     def test_conflicting_and_invalid_dates_require_review(self):
-        text = TEXT + "\\n发布日期：2026年2月30日"
+        text = TEXT + "\n发布日期：2026年2月30日"
         result = parse_policy_notice(text, URL, DIGEST)
         self.assertEqual(result["status"], "review_required")
         self.assertIn("conflicting:publication_date", result["issues"])
