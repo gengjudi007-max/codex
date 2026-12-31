@@ -175,3 +175,29 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+
+## 2026-12-31 UTC — ensure seven-city source registry tests run in Newsroom CI
+
+- Re-read the current integration branch and Draft PR #8. PR #8 remains open and Draft, with integration head `11b5828082da4e4c519a3c423ca512fd0eafb19c`; its latest recorded PR-triggered `CI` run #339 and `newsroom-os-ci` run #383 both completed successfully. The latest push-triggered `newsroom-os-ci` run #658 also completed successfully.
+- Inspected Draft PR #50 (fixed base `11b5828082da4e4c519a3c423ca512fd0eafb19c`; head `13122b971a203f96aec0533a22cfc08b15314994`). Its `newsroom-os-ci` run #662 succeeded, but the workflow's explicit unittest discovery patterns did not include `tests/test_land_source_registry.py`. The registry test module is therefore not proven to have run in that successful job.
+- Added `python -m unittest discover -s tests -p "test_land_source_registry.py" -v` to the Newsroom CI Astra regression step on isolated branch `eng/codex/land-source-registry-ci-20261231`, based on the fixed PR #8 integration SHA above. This makes the seven-city source registry's six offline regressions part of the required PR/push workflow rather than relying on broad pattern matching.
+- Workflow commit: `e62d3c046e97325906c074160642cfa708f94d11`. CI for this new branch/commit has not yet been observed; do not mark the change accepted until the workflow executes and passes.
+- No live source retrieval is claimed. Current registry remains configuration-only: Guangzhou and Xi'an have bounded discovery adapters; Beijing, Shanghai, Shenzhen and Hangzhou remain reference-only; Chengdu remains an unverified candidate. PR #50's Beijing source remains reference-only with `automated_discovery=false` and `live_verified=false`.
+- Next: verify the new CI run and inspect its job log for the registry test count; then review/merge only through the integration-owner process. Continue remaining city adapters and real source fixtures without relaxing gateway/SSRF controls. No main merge, production deployment, credential change or publication.
+
+
+## 2026-12-31 UTC — verify seven-city registry CI coverage
+
+- Draft PR #51 head `914ae7d799d35c0d4118ecb1d14f9876022a79ba` ran `newsroom-os-ci` #666 (run ID `52972654857`) to completion with conclusion `success`.
+- Retrieved the completed job log (job ID `164012163703`). The land parser/monitor/registry group ran 52 tests and passed; the explicit `test_land_source_registry.py` discovery then ran all 6 registry tests and passed. The log also shows the research encoding/planner/archive/security group passed 16 tests and engineering handoff passed 10 tests.
+- This closes the specific coverage gap identified above: the six seven-city registry regressions are now proven to execute in the Newsroom CI job. It does not establish live connectivity for any city, live notice parsing, or production readiness.
+- PR #51 remains Draft and unmerged; the integration branch and main were not changed. Next: continue source-specific adapters/real archived fixtures and verify actual live data connections under explicit project authorization. Do not mark the seven-city live-connection acceptance gate complete.
+
+
+## 2026-12-31 UTC — latest-head verification for seven-city registry CI
+
+- Draft PR #51 latest observed head: `7c04ac1fd94a171100732176d466f7fa9beb7389`; fixed base remains PR #8 integration SHA `11b5828082da4e4c519a3c423ca512fd0eafb19c`.
+- Newsroom CI run #668 (run ID `52980944063`) completed successfully for that head. Job `test` (job ID `164039675616`) passed. Its log explicitly lists all six `test_land_source_registry.py` cases as `ok`; the land parser/monitor group ran 52 tests and passed.
+- The PR description was updated to record the latest head and successful run. PR #51 remains Draft and unmerged.
+- This verifies CI execution of the registry tests only. It does not verify live connectivity or notice parsing for the seven cities. Continue with separately authorized live-source validation and source-specific fixtures; keep unverified endpoints disabled. No merge, deployment, credential change or publication.
