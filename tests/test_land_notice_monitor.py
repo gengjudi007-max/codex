@@ -167,13 +167,13 @@ class MonitorTests(unittest.TestCase):
         with self.assertRaises(PermissionError):
             run_land_monitor(self.queue, "land", [{"city": "北京", "url": URL}])
 
-    
+
     def test_changed_original_with_same_structured_notice_is_retained_once(self):
         first = self.run_monitor(baseline=True)
         self.assertEqual(len(first["candidates"]), 1)
 
         # A page-chrome-only revision is distinct evidence, not a new land event.
-        self.connector.text = TEXT + "\\n来源页面页脚：更新后的版权信息"
+        self.connector.text = TEXT + "\n来源页面页脚：更新后的版权信息"
         second = self.run_monitor()
         self.assertEqual(second["candidates"], [])
         self.assertEqual(len(second["unchanged"]), 1)
