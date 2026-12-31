@@ -18,7 +18,7 @@ ALLOWED_HOSTS = {
 }
 MAX_RECORDS = 1000
 MAX_DOCUMENT_BYTES = 20 * 1024 * 1024
-DATE_RE = re.compile(r"^\\d{4}-\\d{2}-\\d{2}$")
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 FINGERPRINT_KEY_RE = re.compile(r"^(cninfo|sse|szse|bse):[A-Za-z0-9._-]{1,32}:[A-Za-z0-9._-]{1,100}$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 
