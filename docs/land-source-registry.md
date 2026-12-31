@@ -27,3 +27,18 @@ configuration view: it performs no network requests, grants no retrieval
 authorization, and does not imply that a source is live or complete. At present,
 only Guangzhou and Xi'an have bounded discovery adapters; the other five cities
 remain reference-only pending endpoint and security verification.
+
+
+## Beijing public resource trading portal reference (2026-12-31)
+
+The Beijing Public Resource Trading Service Platform homepage
+(https://ggzyfw.beijing.gov.cn/) was rechecked on 2026-12-31. Its current
+public listing surfaced land-use-rights tender records, including the
+2026-12-31 Daxing industrial parcel and the 2026-12-30 Tongzhou residential
+parcel. The homepage is therefore recorded as an additional official
+listing-index reference for operator discovery.
+
+This entry is deliberately **reference-only**: no Beijing adapter is enabled,
+no live connectivity flag is set, and no automated fetch is authorized by this
+configuration change. Operators must open and verify each notice through the
+approved gateway before archiving or parsing it.

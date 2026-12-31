@@ -23,6 +23,17 @@ class LandSourceRegistryTests(unittest.TestCase):
             for city in registry["cities"] for source in city["sources"]
         ))
 
+    def test_beijing_current_public_resource_index_is_reference_only(self):
+        registry = load_land_source_registry()
+        beijing = next(item for item in registry["cities"] if item["city"] == "北京")
+        source = next(item for item in beijing["sources"]
+                      if item["url"] == "https://ggzyfw.beijing.gov.cn/")
+        self.assertEqual(source["kind"], "listing_index")
+        self.assertEqual(source["host"], "ggzyfw.beijing.gov.cn")
+        self.assertIsNone(source["adapter"])
+        self.assertFalse(source["automated_discovery"])
+        self.assertFalse(source["live_verified"])
+
     def test_unverified_chengdu_candidate_is_not_automated(self):
         registry = load_land_source_registry()
         chengdu = next(item for item in registry["cities"] if item["city"] == "成都")
