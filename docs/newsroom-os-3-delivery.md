@@ -175,3 +175,12 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+## 2026-12-31 UTC — integration-branch full-suite CI coverage
+
+- Added `.github/workflows/integration-full-tests.yml` on independent branch `eng/codex/integration-branch-full-tests-20261231`, fixed base `11b5828082da4e4c519a3c423ca512fd0eafb19c`.
+- The workflow runs the complete `python -m pytest tests -q` suite on Python 3.9 and 3.12 for pull requests and pushes targeting `upgrade/newsroom-os-3-astra`. It uses read-only repository permissions and concurrency cancellation for superseded runs.
+- Workflow commit: `5e6128cc191e4496058bd3ffeae9a615280e3d75`.
+- Status at checkpoint: PR and CI results pending. This change addresses the documented gap where the repository-wide CI workflow only targets `main`, leaving independent module PRs against the integration branch without the dedicated parser/full-suite test coverage.
+- Existing PR #14 policy parser has eight offline fixture tests, but its prior `newsroom-os-ci` run did not execute that dedicated test file. This new workflow is intended to close that validation gap once the PR targets the integration branch and the workflow is accepted into the base branch.
+- No merge to `main` or integration branch, no production deployment, no credentials, no live API claims. Next: open a Draft PR against the integration branch, inspect the new workflow's actual run, and fix any genuine test or workflow failures without weakening the suite.
