@@ -185,3 +185,13 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - Extended newsroom CI to execute the dedicated exchange-disclosure test file.
 - Code/test/docs commits: `e28d89bb12088b5b2d54f925c22886fa85c9637b`, `4e7d2c2a71fb80ab7985a6129f934c407a76462c`, `f560c5b0643ecd2996ef4396684789eb008fafd4`. Workflow commit: `0a58ca48826011d228977aa8b223817fdd96ddb1`. This checkpoint is being committed now. No local test execution is available through the connector-only workspace. Do not mark the module accepted until the dedicated test step and full PR checks pass.
 - Live exchange endpoint access, persistent archive integration, issuer identity verification, model entitlement and production deployment remain unverified. Next: inspect CI logs and correct any failures; then integrate through the existing gateway and archive after review.
+
+
+## 2026-12-31 UTC — exchange disclosure original-byte integrity guard
+
+- Fixed base: PR #46 head `59cb82e4f492149d7142d8171020d1271c783f32`; isolated follow-up branch: `eng/codex/exchange-disclosures-fingerprint-binding`, stacked on the review-only parser PR.
+- The parser now recomputes SHA-256 when archived original bytes are supplied, rejects non-byte payloads and digest mismatches, and explicitly marks records unverified when only a caller-supplied digest is present.
+- Added three regression tests for matching bytes, mismatched bytes, and omitted/non-byte raw data. Updated connector documentation to distinguish a supplied fingerprint from independently verified original bytes.
+- Code commit: `4aec47a60735070a7cd984a008c6a06671584602`; test commit: `91aedb476f663576177d5333e5db6701ec12b478`; connector documentation commit: `e509194c30de35fb212c2f0cb29d5c089b54a4b1`.
+- Validation: GitHub Actions pending for this follow-up. Existing PR #46 run 634 passed its then-current dedicated regression step; that result does not cover these new tests. No live exchange endpoint, account entitlement, or production integration is claimed.
+- Next: verify this branch's dedicated test and CI; consolidate overlapping PR #44/#46 exchange work only after review; then integrate with the durable official-document archive. No main/integration mutation, merge, deployment or publication.
