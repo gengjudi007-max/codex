@@ -56,12 +56,17 @@ def parse_exchange_disclosure(document: dict, *, project_id: str, prior_versions
         raise ValueError("A valid original-document SHA-256 is required")
     raw_body = document.get("raw_body")
     fingerprint_verified = False
+    text_matches_raw_bytes = None
     if raw_body is not None:
         if not isinstance(raw_body, bytes):
             raise ValueError("Archived raw_body must be bytes")
         if hashlib.sha256(raw_body).hexdigest() != fingerprint:
             raise ValueError("Original-document fingerprint mismatch")
         fingerprint_verified = True
+        # A valid digest proves the archived bytes, not that separately supplied
+        # extracted text came from those bytes. Only byte-identical text is
+        # independently bound here; PDF/HTML extraction remains review-only.
+        text_matches_raw_bytes = raw_body == text.encode("utf-8")
     prior = []
     for item in prior_versions:
         if not isinstance(item, dict): raise ValueError("Prior version records must be objects")
@@ -73,11 +78,14 @@ def parse_exchange_disclosure(document: dict, *, project_id: str, prior_versions
     fields, quotes, review = _labelled_fields(text)
     if not fingerprint_verified:
         review.append("raw_fingerprint_not_reverified")
+    if text_matches_raw_bytes is False:
+        review.append("extracted_text_not_byte_identical_to_original")
     for required in ("issuer", "title", "announcement_date"):
         if required not in fields: review.append("missing_or_unverified_" + required)
     status = "duplicate" if fingerprint in prior else ("changed" if prior else "first_seen")
     return {"project_id":project_id,"source_url":url,"raw_sha256":fingerprint,
             "version_status":status,"prior_fingerprints":sorted(set(prior)),
             "fingerprint_verified":fingerprint_verified,
+            "text_matches_raw_bytes":text_matches_raw_bytes,
             "fields":fields,"quotes":quotes,"review_required":True,
             "review_items":sorted(set(review)),"publication_authorized":False}
