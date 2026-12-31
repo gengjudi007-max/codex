@@ -175,3 +175,23 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+
+## 2026-12-30 UTC — exchange disclosure adapter and dedicated CI coverage
+
+- Created isolated Codex task branch `eng/codex/exchange-disclosures-v3` from fixed integration baseline `11b5828082da4e4c519a3c423ca512fd0eafb19c`, the current integration branch head (also recorded as the base SHA when Draft PR #45 was opened). PR #8 head baseline checks: GitHub Actions CI run 339 and newsroom-os-ci run 383 both completed successfully.
+- Added a read-only parser for already archived Chinese listed-company disclosures. It validates official HTTPS domains through the shared document connector, requires the original-byte SHA-256, extracts only explicit issuer/title/date/number/category labels, preserves source-line quotations, detects conflicting metadata, and compares versions only within project+URL scope. It performs no network access and never authorizes publication.
+- Added eight offline regression tests covering extraction, exact quotations, duplicate/change detection, project and URL isolation, conflicting fields, invalid dates, malformed inputs, size bounds and unapproved URLs. Added operator documentation.
+- Extended newsroom CI to execute the dedicated exchange-disclosure test file.
+- Code/test/docs commits: `e28d89bb12088b5b2d54f925c22886fa85c9637b`, `4e7d2c2a71fb80ab7985a6129f934c407a76462c`, `f560c5b0643ecd2996ef4396684789eb008fafd4`. Workflow commit: `0a58ca48826011d228977aa8b223817fdd96ddb1`. This checkpoint is being committed now. No local test execution is available through the connector-only workspace. Do not mark the module accepted until the dedicated test step and full PR checks pass.
+- Live exchange endpoint access, persistent archive integration, issuer identity verification, model entitlement and production deployment remain unverified. Next: inspect CI logs and correct any failures; then integrate through the existing gateway and archive after review.
+
+
+## 2026-12-31 UTC — exchange disclosure original-byte integrity guard
+
+- Fixed base: PR #46 head `59cb82e4f492149d7142d8171020d1271c783f32`; isolated follow-up branch: `eng/codex/exchange-disclosures-fingerprint-binding`, stacked on the review-only parser PR.
+- The parser now recomputes SHA-256 when archived original bytes are supplied, rejects non-byte payloads and digest mismatches, and explicitly marks records unverified when only a caller-supplied digest is present.
+- Added three regression tests for matching bytes, mismatched bytes, and omitted/non-byte raw data. Updated connector documentation to distinguish a supplied fingerprint from independently verified original bytes.
+- Code commit: `4aec47a60735070a7cd984a008c6a06671584602`; test commit: `91aedb476f663576177d5333e5db6701ec12b478`; connector documentation commit: `e509194c30de35fb212c2f0cb29d5c089b54a4b1`.
+- Validation: GitHub Actions pending for this follow-up. Existing PR #46 run 634 passed its then-current dedicated regression step; that result does not cover these new tests. No live exchange endpoint, account entitlement, or production integration is claimed.
+- Next: verify this branch's dedicated test and CI; consolidate overlapping PR #44/#46 exchange work only after review; then integrate with the durable official-document archive. No main/integration mutation, merge, deployment or publication.
