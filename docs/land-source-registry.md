@@ -27,3 +27,15 @@ configuration view: it performs no network requests, grants no retrieval
 authorization, and does not imply that a source is live or complete. At present,
 only Guangzhou and Xi'an have bounded discovery adapters; the other five cities
 remain reference-only pending endpoint and security verification.
+
+
+## Beijing official land-transfer listing index (checked 2026-12-31)
+
+The Beijing Public Resource Trading Service Platform currently exposes the
+land-transfer announcement index at
+https://ggzyfw.beijing.gov.cn/zpgcrgg/index.html. The index displayed entries
+dated 2026-12-31 and included residential-use notices dated 2026-12-30 and
+2026-12-29. This URL is registered as a reference-only listing index. It has
+no discovery adapter, does not authorize retrieval, and is not marked live
+verified by the application. Recheck pagination, detail URL patterns, and
+gateway/SSRF controls before enabling automated discovery.
