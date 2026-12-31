@@ -175,3 +175,12 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+
+## 2026-12-31 UTC — Beijing listing-index correction
+
+- Fresh public lookup on 2026-12-31 confirmed the official Beijing Public Resource Trading Service Platform land-transfer listing at https://ggzyfw.beijing.gov.cn/zpgcrgg/index.html. The index showed a 2026-12-31 entry and residential-use notices dated 2026-12-30 and 2026-12-29. The existing /xycrcrgg/index.html reference is not a substitute for this 招拍挂出让 index.
+- Added the current /zpgcrgg/index.html as a separate Beijing reference-only listing index. No adapter, automated discovery, live-verification claim or fetch authorization was added.
+- Added a regression test requiring the exact official host/path and fail-closed reference-only flags.
+- Implementation commit and PR head SHA: pending; CI: pending. No local test execution in this connector-only environment.
+- Next: verify the dedicated registry test in CI; obtain archived official fixtures and validate index pagination/detail paths before proposing a bounded Beijing adapter. Keep all other city references unchanged.

@@ -74,6 +74,19 @@ class LandSourceRegistryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             list_land_sources("南京")
 
+    def test_current_beijing_land_listing_index_is_reference_only(self):
+        registry = load_land_source_registry()
+        beijing = next(item for item in registry["cities"] if item["city"] == "北京")
+        source = next(
+            item for item in beijing["sources"]
+            if item["url"] == "https://ggzyfw.beijing.gov.cn/zpgcrgg/index.html"
+        )
+        self.assertEqual(source["kind"], "listing_index")
+        self.assertEqual(source["host"], "ggzyfw.beijing.gov.cn")
+        self.assertIsNone(source["adapter"])
+        self.assertFalse(source["automated_discovery"])
+        self.assertFalse(source["live_verified"])
+
 
 if __name__ == "__main__":
     unittest.main()
