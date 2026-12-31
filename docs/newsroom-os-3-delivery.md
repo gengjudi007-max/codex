@@ -185,3 +185,11 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - Workflow commit: `e62d3c046e97325906c074160642cfa708f94d11`. CI for this new branch/commit has not yet been observed; do not mark the change accepted until the workflow executes and passes.
 - No live source retrieval is claimed. Current registry remains configuration-only: Guangzhou and Xi'an have bounded discovery adapters; Beijing, Shanghai, Shenzhen and Hangzhou remain reference-only; Chengdu remains an unverified candidate. PR #50's Beijing source remains reference-only with `automated_discovery=false` and `live_verified=false`.
 - Next: verify the new CI run and inspect its job log for the registry test count; then review/merge only through the integration-owner process. Continue remaining city adapters and real source fixtures without relaxing gateway/SSRF controls. No main merge, production deployment, credential change or publication.
+
+
+## 2026-12-31 UTC — verify seven-city registry CI coverage
+
+- Draft PR #51 head `914ae7d799d35c0d4118ecb1d14f9876022a79ba` ran `newsroom-os-ci` #666 (run ID `52972654857`) to completion with conclusion `success`.
+- Retrieved the completed job log (job ID `164012163703`). The land parser/monitor/registry group ran 52 tests and passed; the explicit `test_land_source_registry.py` discovery then ran all 6 registry tests and passed. The log also shows the research encoding/planner/archive/security group passed 16 tests and engineering handoff passed 10 tests.
+- This closes the specific coverage gap identified above: the six seven-city registry regressions are now proven to execute in the Newsroom CI job. It does not establish live connectivity for any city, live notice parsing, or production readiness.
+- PR #51 remains Draft and unmerged; the integration branch and main were not changed. Next: continue source-specific adapters/real archived fixtures and verify actual live data connections under explicit project authorization. Do not mark the seven-city live-connection acceptance gate complete.
