@@ -2,6 +2,7 @@
 Retrieval must use the approved official document gateway; no network here.
 """
 from __future__ import annotations
+import hashlib
 import re
 from datetime import date
 from typing import Iterable
@@ -53,6 +54,14 @@ def parse_exchange_disclosure(document: dict, *, project_id: str, prior_versions
     fingerprint = document.get("raw_sha256")
     if not isinstance(fingerprint, str) or not _SHA256.fullmatch(fingerprint):
         raise ValueError("A valid original-document SHA-256 is required")
+    raw_body = document.get("raw_body")
+    fingerprint_verified = False
+    if raw_body is not None:
+        if not isinstance(raw_body, bytes):
+            raise ValueError("Archived raw_body must be bytes")
+        if hashlib.sha256(raw_body).hexdigest() != fingerprint:
+            raise ValueError("Original-document fingerprint mismatch")
+        fingerprint_verified = True
     prior = []
     for item in prior_versions:
         if not isinstance(item, dict): raise ValueError("Prior version records must be objects")
@@ -62,10 +71,13 @@ def parse_exchange_disclosure(document: dict, *, project_id: str, prior_versions
             raise ValueError("Invalid prior document fingerprint")
         prior.append(old)
     fields, quotes, review = _labelled_fields(text)
+    if not fingerprint_verified:
+        review.append("raw_fingerprint_not_reverified")
     for required in ("issuer", "title", "announcement_date"):
         if required not in fields: review.append("missing_or_unverified_" + required)
     status = "duplicate" if fingerprint in prior else ("changed" if prior else "first_seen")
     return {"project_id":project_id,"source_url":url,"raw_sha256":fingerprint,
             "version_status":status,"prior_fingerprints":sorted(set(prior)),
+            "fingerprint_verified":fingerprint_verified,
             "fields":fields,"quotes":quotes,"review_required":True,
             "review_items":sorted(set(review)),"publication_authorized":False}
