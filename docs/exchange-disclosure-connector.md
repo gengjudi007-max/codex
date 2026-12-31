@@ -1,0 +1,28 @@
+# Exchange disclosure adapter (review-only)
+
+This adapter parses documents already retrieved and archived by the
+operator-authorized official-document gateway. It does not fetch URLs, discover
+announcements, authenticate issuers, or approve publication.
+
+Each input requires an approved HTTPS source URL, extracted text, and the
+SHA-256 fingerprint of the original archived bytes. The shared official
+document connector restricts URLs to approved government, exchange and
+disclosure domains. The parser extracts only explicitly labelled issuer, title,
+announcement date, announcement number and category fields. Dates are
+normalized only when calendar-valid. Conflicts, invalid dates and missing
+required fields remain review items. Extracted values retain exact source-line
+quotations.
+
+Prior fingerprints are compared only when both project ID and source URL match.
+The result is first_seen, duplicate, or changed. Durable source bytes and
+historical rows remain the responsibility of the existing project-scoped
+archive. Every result requires human review and explicitly denies publication
+authorization.
+
+## Offline tests
+
+Run: python -m pytest tests/test_exchange_disclosure_connector.py -q
+
+Fixture tests do not claim live exchange connectivity. Retrieval must use the
+existing gateway, bounded size/time budgets and redirect rejection. This module
+performs no network access.
