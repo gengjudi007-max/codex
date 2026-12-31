@@ -175,3 +175,12 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+
+## 2026-12-31 UTC — Beijing public land listing reference
+
+- Rechecked the Beijing Public Resource Trading Service Platform on 2026-12-31. Its current index surfaced land-use-rights records dated 2026-12-31 (Daxing industrial parcel) and 2026-12-30 (Tongzhou residential parcel). Added the canonical homepage as a second Beijing listing-index reference.
+- Kept the entry reference-only: no Beijing adapter, automated discovery, live verification or fetch authorization was enabled.
+- Added a regression asserting the new source is classified as a listing index but remains adapter-free, non-automated and not live-verified.
+- Implementation commit: `47212e08088e332dd780a3f8cb14c0f14ae2bf0a`. Required focused test: `python -m pytest tests/test_land_source_registry.py -q`; remote CI pending at checkpoint. No local execution in this connector-only environment.
+- Next: verify this PR's focused test and CI; prioritize trusted official HTML/PDF fixtures and connect archived-table parsing to the authorized gateway/review queue. Do not enable additional live adapters until endpoint, SSRF and authorization checks pass.
