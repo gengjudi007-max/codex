@@ -195,3 +195,14 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - Code commit: `4aec47a60735070a7cd984a008c6a06671584602`; test commit: `91aedb476f663576177d5333e5db6701ec12b478`; connector documentation commit: `e509194c30de35fb212c2f0cb29d5c089b54a4b1`.
 - Validation: GitHub Actions pending for this follow-up. Existing PR #46 run 634 passed its then-current dedicated regression step; that result does not cover these new tests. No live exchange endpoint, account entitlement, or production integration is claimed.
 - Next: verify this branch's dedicated test and CI; consolidate overlapping PR #44/#46 exchange work only after review; then integrate with the durable official-document archive. No main/integration mutation, merge, deployment or publication.
+
+
+## 2026-12-31 UTC — exchange extracted-text integrity follow-up
+
+- Fixed parent: current head of `eng/codex/exchange-disclosures-fingerprint-binding` (the PR #47 follow-up branch); new isolated branch: `eng/codex/exchange-extracted-text-integrity`.
+- Code change: distinguish verification of archived original bytes from verification that the separately supplied extracted text is byte-identical to those bytes. When they differ, the parser adds `extracted_text_not_byte_identical_to_original` to the review queue and exposes `text_matches_raw_bytes=false`. Missing raw bytes remain explicitly unverified.
+- Added a regression where a valid original-byte digest is paired with substituted extracted text; the record remains review-only and is flagged for manual evidence review.
+- Updated operator documentation to state that a matching original-byte digest does not authenticate a separately supplied text extraction. HTML/PDF extraction provenance still requires a trusted archive-layer receipt.
+- GitHub contents commits: source `54460f2e8a6799b4d9ef502a0d309ffb47270684`, test `355630778d35557d4d7240ebbf14f5d6e7af7ad1`, documentation `3abf073b25bf01d7a4557991358d93b268e0ff3d`. Delivery-record update follows this entry.
+- Validation: dedicated Actions run pending; no local test execution is claimed. Do not accept until the new regression and existing exchange tests pass in CI.
+- Next: verify this branch's exact test step and full Actions result; if green, review stacked PRs #46/#47/#48 together before integration. Live exchange retrieval, durable archive integration, live model/API access and production deployment remain unverified. No main/integration mutation, merge, deployment or publication.

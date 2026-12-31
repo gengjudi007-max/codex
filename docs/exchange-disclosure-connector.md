@@ -30,3 +30,10 @@ Run: python -m pytest tests/test_exchange_disclosure_connector.py -q
 Fixture tests do not claim live exchange connectivity. Retrieval must use the
 existing gateway, bounded size/time budgets and redirect rejection. This module
 performs no network access.
+
+
+## Original-byte and extracted-text integrity boundary
+
+When the archived original bytes are supplied, the parser recomputes SHA-256 and verifies the supplied original-document fingerprint. This proves the identity of those bytes only. It does not prove that a separately supplied extracted-text field was produced from them.
+
+The parser therefore reports `text_matches_raw_bytes`. A value of `true` means the supplied text is byte-identical to the original UTF-8 bytes. A value of `false` adds `extracted_text_not_byte_identical_to_original` to the review items. This is expected for many HTML/PDF extraction pipelines and remains a mandatory manual evidence check until the archive layer can provide a trusted extraction receipt. A missing original byte payload remains explicitly unverified. No parser result authorizes publication.
