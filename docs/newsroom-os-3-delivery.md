@@ -175,3 +175,12 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+
+## 2026-12-31 — Beijing official land listing index refresh
+
+- Added the Beijing Public Resources Trading Service Platform's current `招拍挂出让 / 出让公告` index, `https://ggzyfw.beijing.gov.cn/zpgcrgg/index.html`, to the seven-city source directory as a reference-only listing source. The official page was inspected on 2026-12-31 and showed land-use-rights auction notices, including residential parcels published 2026-12-29 and 2026-12-09; this supplements the older Beijing reference URL.
+- The new source is deliberately not wired to automated discovery: no Beijing adapter has been verified, `automated_discovery=false`, `live_verified=false`, and the registry-wide live status remains false. Public-page inspection is not a live connector test.
+- Added a regression asserting the exact URL, source kind and fail-closed automation/verification flags.
+- Official evidence: https://ggzyfw.beijing.gov.cn/zpgcrgg/index.html (inspected 2026-12-31).
+- Validation: pending CI on this isolated branch. No production retrieval, API credential use, merge, deployment or publication.
