@@ -28,6 +28,9 @@ def load_land_source_registry(path: str | Path | None = None) -> dict:
 
     if not isinstance(data, dict) or data.get("schema_version") != 1:
         raise ValueError("Unsupported land source registry schema")
+    live_connectivity_verified = data.get("live_connectivity_verified")
+    if not isinstance(live_connectivity_verified, bool):
+        raise ValueError("Registry live connectivity status must be a boolean")
     cities = data.get("cities")
     if not isinstance(cities, list) or len(cities) != len(REQUIRED_CITIES):
         raise ValueError("Registry must contain exactly seven city records")
@@ -37,6 +40,7 @@ def load_land_source_registry(path: str | Path | None = None) -> dict:
         raise ValueError("Registry city coverage is incomplete or duplicated")
 
     seen_urls = set()
+    all_sources_live_verified = True
     for city in cities:
         sources = city.get("sources")
         if not isinstance(sources, list) or not sources:
@@ -70,14 +74,17 @@ def load_land_source_registry(path: str | Path | None = None) -> dict:
             live_verified = source.get("live_verified")
             if not isinstance(automated, bool) or not isinstance(live_verified, bool):
                 raise ValueError("Source verification flags must be booleans")
+            all_sources_live_verified = all_sources_live_verified and live_verified
             if adapter is None:
                 if automated:
                     raise ValueError("Automated discovery requires a supported adapter")
             elif (not isinstance(adapter, str) or adapter not in ADAPTER_CITIES
                   or ADAPTER_CITIES[adapter] != city["city"]
                   or source["kind"] != "listing_index" or not automated):
-                raise ValueError("Adapter is not approved for this city/source")
+                raise ValueError("Adapter is not approved for this city")
 
+    if live_connectivity_verified and not all_sources_live_verified:
+        raise ValueError("Registry cannot claim complete live connectivity while a source is unverified")
     return data
 
 
