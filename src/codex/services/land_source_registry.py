@@ -28,6 +28,8 @@ def load_land_source_registry(path: str | Path | None = None) -> dict:
 
     if not isinstance(data, dict) or data.get("schema_version") != 1:
         raise ValueError("Unsupported land source registry schema")
+    if not isinstance(data.get("live_connectivity_verified"), bool):
+        raise ValueError("Global live connectivity flag must be a boolean")
     cities = data.get("cities")
     if not isinstance(cities, list) or len(cities) != len(REQUIRED_CITIES):
         raise ValueError("Registry must contain exactly seven city records")
@@ -77,6 +79,12 @@ def load_land_source_registry(path: str | Path | None = None) -> dict:
                   or ADAPTER_CITIES[adapter] != city["city"]
                   or source["kind"] != "listing_index" or not automated):
                 raise ValueError("Adapter is not approved for this city/source")
+
+    if data["live_connectivity_verified"] and not all(
+        source["live_verified"]
+        for city in cities for source in city["sources"]
+    ):
+        raise ValueError("Global live connectivity cannot exceed source verification")
 
     return data
 
