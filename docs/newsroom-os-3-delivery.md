@@ -193,3 +193,11 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - Retrieved the completed job log (job ID `164012163703`). The land parser/monitor/registry group ran 52 tests and passed; the explicit `test_land_source_registry.py` discovery then ran all 6 registry tests and passed. The log also shows the research encoding/planner/archive/security group passed 16 tests and engineering handoff passed 10 tests.
 - This closes the specific coverage gap identified above: the six seven-city registry regressions are now proven to execute in the Newsroom CI job. It does not establish live connectivity for any city, live notice parsing, or production readiness.
 - PR #51 remains Draft and unmerged; the integration branch and main were not changed. Next: continue source-specific adapters/real archived fixtures and verify actual live data connections under explicit project authorization. Do not mark the seven-city live-connection acceptance gate complete.
+
+
+## 2026-12-31 UTC — latest-head verification for seven-city registry CI
+
+- Draft PR #51 latest observed head: `7c04ac1fd94a171100732176d466f7fa9beb7389`; fixed base remains PR #8 integration SHA `11b5828082da4e4c519a3c423ca512fd0eafb19c`.
+- Newsroom CI run #668 (run ID `52980944063`) completed successfully for that head. Job `test` (job ID `164039675616`) passed. Its log explicitly lists all six `test_land_source_registry.py` cases as `ok`; the land parser/monitor group ran 52 tests and passed.
+- The PR description was updated to record the latest head and successful run. PR #51 remains Draft and unmerged.
+- This verifies CI execution of the registry tests only. It does not verify live connectivity or notice parsing for the seven cities. Continue with separately authorized live-source validation and source-specific fixtures; keep unverified endpoints disabled. No merge, deployment, credential change or publication.
