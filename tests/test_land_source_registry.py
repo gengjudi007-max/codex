@@ -23,6 +23,17 @@ class LandSourceRegistryTests(unittest.TestCase):
             for city in registry["cities"] for source in city["sources"]
         ))
 
+    def test_shanghai_official_transaction_index_is_catalogued_without_enabling_crawler(self):
+        registry = load_land_source_registry()
+        shanghai = next(item for item in registry["cities"] if item["city"] == "上海")
+        index_url = "https://biz.ghzyj.sh.gov.cn/shtdsc/jy/view/web/transaction/publicity/list_publicity_ggzy.html"
+        index = next(source for source in shanghai["sources"] if source["url"] == index_url)
+        self.assertEqual(index["kind"], "listing_index")
+        self.assertIsNone(index["adapter"])
+        self.assertFalse(index["automated_discovery"])
+        self.assertFalse(index["live_verified"])
+        self.assertFalse(registry["live_connectivity_verified"])
+
     def test_unverified_chengdu_candidate_is_not_automated(self):
         registry = load_land_source_registry()
         chengdu = next(item for item in registry["cities"] if item["city"] == "成都")
@@ -61,7 +72,6 @@ class LandSourceRegistryTests(unittest.TestCase):
             path.write_text(json.dumps(registry), encoding="utf-8")
             with self.assertRaises(ValueError):
                 load_land_source_registry(path)
-
 
     def test_operator_listing_is_city_filterable_and_never_fetches(self):
         all_sources = list_land_sources()
