@@ -190,3 +190,12 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 
 - 2026-12-31 UTC follow-up: reviewed Actions run #689 (ID `53025169978`): job succeeded and logs show the existing smoke/Astra suites passed, but the workflow did not execute `test_policy_notice_connector.py`. Added an explicit policy-parser test step to `.github/workflows/newsroom_os_ci.yml` in commit `354b9e4669b391796bc4c84066b15eff16c048b7`. No Actions run was returned yet for this workflow change when checked; dedicated six-test CI remains pending. The successful run #689 must not be represented as policy-parser test verification.
+
+
+## 2026-12-31 UTC — policy quotation completeness regression
+
+- PR #56: https://github.com/gengjudi007-max/codex/pull/56; independent branch `eng/codex/policy-duplicate-quote-preservation`, based on policy parser PR #55 head `951ae187be1226aabc25a1da8e8ba75ef12826b4`.
+- Code commit: `3d22ed14958265a526341130694042513a17df0c`; regression-test commit: `84200743416ad5df8842aa0d6fa3f3057ffdd86c`; documentation commit: `4bc0084358145acc298bfbd7d5f05ca19aae97e6`.
+- Change: retain every exact quotation for repeated equivalent policy metadata labels; keep single-quotation output scalar, repeated quotations ordered as a list, and conflicting values review-required.
+- Prior baseline evidence: PR #55 head `951ae187be1226aabc25a1da8e8ba75ef12826b4`, Actions run #696 succeeded; its dedicated policy parser step passed. This PR adds a regression and its own CI is pending; no local execution is claimed.
+- Live policy retrieval, persistent policy history and legal-effect determination remain unverified. No publication authorization, merge, deployment or main-branch mutation.
