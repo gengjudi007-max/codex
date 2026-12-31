@@ -184,3 +184,12 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - Added a regression asserting the new source is classified as a listing index but remains adapter-free, non-automated and not live-verified.
 - Implementation commit: `47212e08088e332dd780a3f8cb14c0f14ae2bf0a`. Required focused test: `python -m pytest tests/test_land_source_registry.py -q`; remote CI pending at checkpoint. No local execution in this connector-only environment.
 - Next: verify this PR's focused test and CI; prioritize trusted official HTML/PDF fixtures and connect archived-table parsing to the authorized gateway/review queue. Do not enable additional live adapters until endpoint, SSRF and authorization checks pass.
+
+
+## 2026-12-31 UTC — PR #53 CI verification
+
+- Re-read Draft PR #8 and integration branch: both point to `11b5828082da4e4c519a3c423ca512fd0eafb19c`; PR #8 remains open and draft. Its latest observed PR-triggered runs are CI #339 and newsroom-os-ci #383, both successful.
+- Beijing listing-index reference PR #53 head `8b4fb29bb6c4dc32fe9ddfe741fdc83615750319` completed newsroom-os-ci run #679 (ID `53008019663`) successfully. The job completed install, smoke tests and Astra regression tests. No failure logs were produced.
+- Current public index verification: Beijing's official platform lists a 2026-12-31 Daxing M1 industrial parcel and 2026-12-30 Tongzhou R2 residential parcels; Guangzhou's official land-market index lists the 2026-12-31 Zengcheng notice (穗规划资源增挂出告字〔2026〕77号). These are index observations; the Daxing industrial parcel is not residential supply.
+- PR #53 remains an isolated reference-only change: it does not enable a Beijing adapter, automated discovery, fetch authorization or live connector status. Its test is green in the configured workflow, but no live Python connector verification is claimed.
+- Next: obtain real, safely archived official HTML/PDF fixtures and wire grouped-table evidence into the existing human review queue; then build the next verified city adapter only after endpoint and SSRF review. Maintain the seven-city live-connectivity gate as incomplete.
