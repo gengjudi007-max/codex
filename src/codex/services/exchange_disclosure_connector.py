@@ -18,7 +18,9 @@ ALLOWED_HOSTS = {
 }
 MAX_RECORDS = 1000
 MAX_DOCUMENT_BYTES = 20 * 1024 * 1024
-DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+DATE_RE = re.compile(r"^\\d{4}-\\d{2}-\\d{2}$")
+FINGERPRINT_KEY_RE = re.compile(r"^(cninfo|sse|szse|bse):[A-Za-z0-9._-]{1,32}:[A-Za-z0-9._-]{1,100}$")
+SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
 def _valid_source_url(exchange: str, url: str) -> bool:
@@ -40,6 +42,19 @@ def _valid_source_url(exchange: str, url: str) -> bool:
         return False
 
 
+def _validate_previous_fingerprints(exchange: str, fingerprints: object) -> dict[str, str]:
+    if fingerprints is None:
+        return {}
+    if not isinstance(fingerprints, dict):
+        raise ValueError("Invalid previous fingerprint index")
+    for key, digest in fingerprints.items():
+        if (not isinstance(key, str) or not FINGERPRINT_KEY_RE.fullmatch(key)
+                or not key.startswith(exchange + ":")
+                or not isinstance(digest, str) or not SHA256_RE.fullmatch(digest)):
+            raise ValueError("Previous fingerprint index must contain valid same-exchange keys and SHA-256 digests")
+    return fingerprints
+
+
 def normalize_exchange_disclosures(
     records: list[dict],
     *,
@@ -56,9 +71,7 @@ def normalize_exchange_disclosures(
         raise ValueError("Unsupported exchange")
     if not isinstance(records, list) or len(records) > MAX_RECORDS:
         raise ValueError("Disclosure batch exceeds record budget")
-    previous = previous_fingerprints or {}
-    if not isinstance(previous, dict):
-        raise ValueError("Invalid previous fingerprint index")
+    previous = _validate_previous_fingerprints(exchange, previous_fingerprints)
 
     items, reviews, seen = [], [], set()
     for index, record in enumerate(records):
