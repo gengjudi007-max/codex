@@ -183,5 +183,6 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - Added regression coverage for official-host validation, malformed payloads, date normalization, record budgets, duplicate handling, and changed/unchanged original-document fingerprints.
 - Added `docs/exchange-disclosure-connector.md` documenting gateway, archive-integrity, and live-verification boundaries.
 - Code commit: `4f303bd7b449f2c4647a1ebb62870f646584fa80`; test commit: `b39c0cb81d6df13f995e7dd8b5f8f025e090c71c`; documentation commit: `b2240f525692a2e3a1ef2e888c7f1fd97f519c42`.
-- Test status: GitHub Actions not yet observed for this branch at checkpoint creation. Offline fixtures only; no live exchange endpoint or model API call is claimed.
+- Follow-up commits: version handling `50140d950e9c65397ccfc4be8e6d064b53e2833d`; regression test `d2b830cea454918a83e5f82dbc5acd8a83d7ee8b`.
+- Test status: awaiting GitHub Actions for this branch. Offline fixtures only; no live exchange endpoint or model API call is claimed.
 - Next: run dedicated connector tests and full CI; then review gateway integration and original-byte digest binding before any live adapter is enabled.
