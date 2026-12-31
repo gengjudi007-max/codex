@@ -11,7 +11,7 @@ BODY = """公司名称：示例股份有限公司
 """
 
 def document(text=BODY, url=URL):
-    return {"url":url,"text":text,"raw_sha256":hashlib.sha256(text.encode("utf-8")).hexdigest()}
+    return {"url":url,"text":text,"raw_sha256":hashlib.sha256(text.encode("utf-8")).hexdigest(),"raw_body":text.encode("utf-8")}
 
 class ExchangeDisclosureConnectorTests(unittest.TestCase):
     def test_extracts_fields_and_exact_quotes(self):
@@ -21,6 +21,7 @@ class ExchangeDisclosureConnectorTests(unittest.TestCase):
         self.assertEqual(result["fields"]["announcement_date"],"2026-12-29")
         self.assertEqual(result["quotes"]["announcement_date"],"公告日期：2026年12月29日")
         self.assertTrue(result["review_required"]); self.assertFalse(result["publication_authorized"])
+        self.assertTrue(result["fingerprint_verified"])
     def test_first_duplicate_and_changed_fingerprints(self):
         first=document(); prior=[{"project_id":"p","url":URL,"raw_sha256":first["raw_sha256"]}]
         changed=document(BODY.replace("2026-088","2026-089"))
@@ -46,6 +47,25 @@ class ExchangeDisclosureConnectorTests(unittest.TestCase):
         with self.assertRaises(ValueError): parse_exchange_disclosure(document(" "),project_id="p")
         with self.assertRaises(ValueError): parse_exchange_disclosure(document("x"*100001),project_id="p")
         with self.assertRaises(ValueError): parse_exchange_disclosure(document(),project_id=" ")
+    def test_rejects_raw_bytes_that_do_not_match_fingerprint(self):
+        invalid = document()
+        invalid["raw_body"] = b"different archived bytes"
+        with self.assertRaisesRegex(ValueError, "fingerprint mismatch"):
+            parse_exchange_disclosure(invalid, project_id="p")
+
+    def test_missing_raw_bytes_are_explicitly_unverified(self):
+        item = document()
+        item.pop("raw_body")
+        result = parse_exchange_disclosure(item, project_id="p")
+        self.assertFalse(result["fingerprint_verified"])
+        self.assertIn("raw_fingerprint_not_reverified", result["review_items"])
+
+    def test_rejects_non_bytes_raw_body(self):
+        invalid = document()
+        invalid["raw_body"] = "not bytes"
+        with self.assertRaisesRegex(ValueError, "must be bytes"):
+            parse_exchange_disclosure(invalid, project_id="p")
+
     def test_rejects_bad_prior_fingerprint(self):
         prior=[{"project_id":"p","url":URL,"raw_sha256":"bad"}]
         with self.assertRaises(ValueError): parse_exchange_disclosure(document(),project_id="p",prior_versions=prior)
