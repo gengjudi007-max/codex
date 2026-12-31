@@ -175,3 +175,27 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+
+## 2026-12-31 UTC — isolated official policy notice parser
+
+- Added `src/codex/services/policy_notice_connector.py`, six offline regression tests, and `docs/policy-notice-connector.md` in Draft PR #55.
+- Fixed base: `11b5828082da4e4c519a3c423ca512fd0eafb19c` (PR #8 integration baseline).
+- Module commit before this checkpoint: `71ec9df62571d5ab5b17caf858a05455f3bbf7a6`. PR: https://github.com/gengjudi007-max/codex/pull/55.
+- Actions: push `newsroom-os-ci` run #689 (ID `53025169978`) queued; test job was in progress at checkpoint, install step running. Dedicated parser tests and full CI are **not yet verified**.
+- Parser consumes already archived text only; it validates source domains using the existing official-document allowlist, preserves exact labelled quotations and SHA-256 evidence identity, does not infer effective dates, and never authorizes publication. Live policy retrieval, persistent version integration and legal-effect determination are not implemented.
+- Existing local land-review decision workflow and CLI are present in the integration baseline; no duplicate implementation was started. PR #8 base CI runs #339 and #383 passed. PR #53 Beijing source reference is a separate independent PR; its run #679 completed successfully, while no live endpoint connectivity is claimed.
+- Next: verify run #689 including the policy test file; add the parser to an integration-targeted test workflow only after CI coverage review; then integrate persistent policy version history and gateway-backed archived-source workflow. Continue seven-city live endpoint verification and full end-to-end acceptance.
+- Safety: isolated Draft PR only; no main/integration branch mutation, merge, credentials, private source files, live network retrieval, deployment or publication.
+
+
+- 2026-12-31 UTC follow-up: reviewed Actions run #689 (ID `53025169978`): job succeeded and logs show the existing smoke/Astra suites passed, but the workflow did not execute `test_policy_notice_connector.py`. Added an explicit policy-parser test step to `.github/workflows/newsroom_os_ci.yml` in commit `354b9e4669b391796bc4c84066b15eff16c048b7`. No Actions run was returned yet for this workflow change when checked; dedicated six-test CI remains pending. The successful run #689 must not be represented as policy-parser test verification.
+
+
+## 2026-12-31 UTC — policy quotation completeness regression
+
+- PR #56: https://github.com/gengjudi007-max/codex/pull/56; independent branch `eng/codex/policy-duplicate-quote-preservation`, based on policy parser PR #55 head `951ae187be1226aabc25a1da8e8ba75ef12826b4`.
+- Code commit: `3d22ed14958265a526341130694042513a17df0c`; regression-test commit: `84200743416ad5df8842aa0d6fa3f3057ffdd86c`; documentation commit: `4bc0084358145acc298bfbd7d5f05ca19aae97e6`.
+- Change: retain every exact quotation for repeated equivalent policy metadata labels; keep single-quotation output scalar, repeated quotations ordered as a list, and conflicting values review-required.
+- Prior baseline evidence: PR #55 head `951ae187be1226aabc25a1da8e8ba75ef12826b4`, Actions run #696 succeeded; its dedicated policy parser step passed. This PR adds a regression and its own CI is pending; no local execution is claimed.
+- Live policy retrieval, persistent policy history and legal-effect determination remain unverified. No publication authorization, merge, deployment or main-branch mutation.
