@@ -193,3 +193,14 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - Current public index verification: Beijing's official platform lists a 2026-12-31 Daxing M1 industrial parcel and 2026-12-30 Tongzhou R2 residential parcels; Guangzhou's official land-market index lists the 2026-12-31 Zengcheng notice (穗规划资源增挂出告字〔2026〕77号). These are index observations; the Daxing industrial parcel is not residential supply.
 - PR #53 remains an isolated reference-only change: it does not enable a Beijing adapter, automated discovery, fetch authorization or live connector status. Its test is green in the configured workflow, but no live Python connector verification is claimed.
 - Next: obtain real, safely archived official HTML/PDF fixtures and wire grouped-table evidence into the existing human review queue; then build the next verified city adapter only after endpoint and SSRF review. Maintain the seven-city live-connectivity gate as incomplete.
+
+
+## 2026-12-31 UTC — distinguish Beijing auction and agreement-transfer indexes
+
+- Rechecked the official Beijing Public Resource Trading Service Platform. Its dedicated `/zpgcrgg/index.html` page is the auction/listing notice index; `/xycrcrgg/index.html` is the agreement-transfer notice index. The general portal also lists current land records, including a 2026-12-31 Daxing logistics/warehouse parcel and a 2026-12-30 Tongzhou residential parcel.
+- Corrected the source registry: added the dedicated auction index as a reference-only `listing_index`; reclassified the agreement-transfer page as `notice_reference` so its records are not counted as competitive auction supply. No Beijing adapter, automated discovery, live verification or fetch authorization was enabled.
+- Added a regression test asserting both classifications and the fail-closed adapter/automation/live flags. Updated operator documentation with the distinction and current examples.
+- Source: https://ggzyfw.beijing.gov.cn/zpgcrgg/index.html ; https://ggzyfw.beijing.gov.cn/xycrcrgg/index.html ; https://ggzyfw.beijing.gov.cn/.
+- Commits: registry `654fb8cd58b074f3d9a9b7e51f1408b935f6377b`; test `4f776462cce6ea957deda428fc51e7a90e899122`; source documentation `a5762bea36a5f204a6f23c82a45529a662e8873e`.
+- Validation: the dedicated land source registry test is included in the PR for CI; no local execution or live application-gateway retrieval is claimed. The repository-wide integration CI workflow is separately available in Draft PR #57 and passed its Python 3.9/3.12 full-test jobs, but this change must pass its own PR Actions before acceptance.
+- Next: verify this PR's dedicated tests and CI. Keep Beijing discovery disabled until authorized gateway retrieval, endpoint/SSRF review and pagination coverage are independently validated. No main/integration merge, production deployment or publication.
