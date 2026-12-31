@@ -43,7 +43,7 @@ def _iso_date(value: str) -> str:
 
 
 def parse_policy_notice(text: str, source_url: str, evidence_digest: str) -> dict:
-    """Extract explicit metadata and exact labelled quotations from archived text."""
+    """Extract explicit metadata and all exact labelled quotations."""
     validate_url(source_url)
     if not isinstance(text, str) or not text.strip() or len(text) > 100_000:
         raise ValueError("Invalid policy notice text")
@@ -51,10 +51,10 @@ def parse_policy_notice(text: str, source_url: str, evidence_digest: str) -> dic
         raise ValueError("Invalid evidence digest")
 
     pattern = re.compile(
-        r"^\s*(" + "|".join(map(re.escape, LABELS)) + r")\s*[:：]\s*(.*?)\s*$"
+        r"^\\s*(" + "|".join(map(re.escape, LABELS)) + r")\\s*[:：]\\s*(.*?)\\s*$"
     )
     fields: dict[str, str] = {}
-    quotes: dict[str, str] = {}
+    quote_lines: dict[str, list[str]] = {}
     conflicts: set[str] = set()
     issues: list[str] = []
     for line in text.splitlines():
@@ -70,11 +70,11 @@ def parse_policy_notice(text: str, source_url: str, evidence_digest: str) -> dic
             conflicts.add(key)
         else:
             fields[key] = value
-            quotes[key] = line
+            quote_lines.setdefault(key, []).append(line)
 
     for key in conflicts:
         fields.pop(key, None)
-        quotes.pop(key, None)
+        quote_lines.pop(key, None)
         issues.append("conflicting:" + key)
 
     for key in ("publication_date", "effective_date"):
@@ -83,7 +83,7 @@ def parse_policy_notice(text: str, source_url: str, evidence_digest: str) -> dic
                 fields[key] = _iso_date(fields[key])
             except ValueError:
                 fields.pop(key)
-                quotes.pop(key, None)
+                quote_lines.pop(key, None)
                 issues.append("invalid:" + key)
 
     status = fields.get("policy_status")
@@ -91,7 +91,7 @@ def parse_policy_notice(text: str, source_url: str, evidence_digest: str) -> dic
         normalized = STATUS_TERMS.get(status)
         if normalized is None:
             fields.pop("policy_status")
-            quotes.pop("policy_status", None)
+            quote_lines.pop("policy_status", None)
             issues.append("invalid:policy_status")
         else:
             fields["policy_status"] = normalized
@@ -101,6 +101,10 @@ def parse_policy_notice(text: str, source_url: str, evidence_digest: str) -> dic
         fields["policy_status"] = "unconfirmed"
 
     issues.extend("missing:" + key for key in REQUIRED if key not in fields)
+    quotes = {
+        key: lines[0] if len(lines) == 1 else list(lines)
+        for key, lines in quote_lines.items()
+    }
     return {
         "notice": {
             "title": fields.get("title"),
