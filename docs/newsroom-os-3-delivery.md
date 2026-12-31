@@ -175,3 +175,13 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+
+## 2026-12-30 UTC — Shanghai official land transaction index catalogued
+
+- Public-source review identified the Shanghai Land Market transaction-announcement index at https://biz.ghzyj.sh.gov.cn/shtdsc/jy/view/web/transaction/publicity/list_publicity_ggzy.html. The page labels its location as “土地交易 > 交易公告” and exposes “出让公告”, “转让公告”, “预申请公告” and related categories.
+- Added this URL as a Shanghai `listing_index` reference in `config/land_official_sources.json`; retained the existing Shanghai official notice reference.
+- Safety boundary: the new source has no adapter, `automated_discovery=false`, `live_verified=false`; the global live-connectivity flag remains false. Public page inspection is not application-side live connector verification.
+- Added a regression asserting the Shanghai index is catalogued as a non-automated, unverified listing reference.
+- Fixed base SHA: `11b5828082da4e4c519a3c423ca512fd0eafb19c`. Branch: `eng/codex/shanghai-land-index-20261230`.
+- Commits: pending. Tests/CI: pending. Next: run the dedicated registry test and CI; then verify the actual official endpoint through the authorized gateway before considering any adapter.
