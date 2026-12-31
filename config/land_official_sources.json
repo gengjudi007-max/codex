@@ -17,6 +17,22 @@
         {
           "url": "https://ggzyfw.beijing.gov.cn/xycrcrgg/index.html",
           "host": "ggzyfw.beijing.gov.cn",
+          "kind": "notice_reference",
+          "adapter": null,
+          "automated_discovery": false,
+          "live_verified": false
+        },
+        {
+          "url": "https://ggzyfw.beijing.gov.cn/",
+          "host": "ggzyfw.beijing.gov.cn",
+          "kind": "listing_index",
+          "adapter": null,
+          "automated_discovery": false,
+          "live_verified": false
+        },
+        {
+          "url": "https://ggzyfw.beijing.gov.cn/zpgcrgg/index.html",
+          "host": "ggzyfw.beijing.gov.cn",
           "kind": "listing_index",
           "adapter": null,
           "automated_discovery": false,
