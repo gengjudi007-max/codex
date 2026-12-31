@@ -47,6 +47,14 @@ class ExchangeDisclosureTests(unittest.TestCase):
         self.assertEqual(result["announcements"][0]["version_status"], "changed")
         self.assertEqual(result["changed"][0]["document_sha256"], DIGEST_B)
 
+    def test_changed_duplicate_in_same_batch_is_not_discarded(self):
+        result = self.adapter.normalize(
+            {"data": [record(), record(document_sha256=DIGEST_B)]}, source_url=INDEX)
+        self.assertEqual(len(result["announcements"]), 2)
+        self.assertEqual(result["announcements"][1]["version_status"], "changed")
+        self.assertEqual(len(result["changed"]), 1)
+        self.assertEqual(result["duplicate_count"], 0)
+
     def test_unchanged_document_is_identified(self):
         prior = self.adapter.normalize({"data": [record()]}, source_url=INDEX)["announcements"]
         result = self.adapter.normalize({"data": [record()]}, source_url=INDEX, prior=prior)
