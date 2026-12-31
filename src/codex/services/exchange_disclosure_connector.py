@@ -55,7 +55,7 @@ class ExchangeDisclosureConnector:
                 raise ValueError("Invalid prior document fingerprint")
             previous[key] = digest
 
-        normalized, seen, duplicates, changed = [], set(), [], []
+        normalized, seen, duplicates, changed = [], {}, [], []
         for raw in records:
             if not isinstance(raw, dict):
                 raise ValueError("Malformed disclosure record")
@@ -78,9 +78,15 @@ class ExchangeDisclosureConnector:
             }
             key = self._identity(item)
             if key in seen:
-                duplicates.append(item)
+                if seen[key] == digest:
+                    duplicates.append(item)
+                    continue
+                item["version_status"] = "changed"
+                changed.append(item)
+                normalized.append(item)
+                seen[key] = digest
                 continue
-            seen.add(key)
+            seen[key] = digest
             old_digest = previous.get(key)
             if old_digest is None:
                 item["version_status"] = "new"
