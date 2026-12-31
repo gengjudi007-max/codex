@@ -175,3 +175,14 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+
+## 2026-12-30 UTC — strict seven-city live-verification metadata
+
+- Fixed base SHA: `11b5828082da4e4c519a3c423ca512fd0eafb19c` (verified integration branch head and Draft PR #8 head at task start).
+- Engineering increment: the land source registry now rejects a non-boolean top-level `live_connectivity_verified` value and rejects a global live-verification claim unless every configured source is individually marked live-verified. This prevents malformed metadata or a partial city/source check from being represented as complete seven-city connectivity.
+- Regression coverage: added two tests for string-valued global flags and contradictory global/per-source verification. Existing source registry and monitor tests remain unchanged.
+- Code commit: `c47ca076639e8b99d0c2b0ccf64d155c2718a45e`; test commit: `9225ddec8bb8f4bd801b8d02d64e8e7d2230d721`.
+- Validation boundary: no local checkout or local pytest execution is claimed in this connector-only run. Dedicated PR CI must run `python -m pytest tests/test_land_source_registry.py -q` and the repository's configured checks before acceptance.
+- Existing live source status remains unchanged: all seven cities have reference records; Guangzhou and Xi'an are the only configured bounded discovery adapters; Chengdu remains an unverified candidate; no live seven-city connectivity is claimed.
+- Next: inspect dedicated PR CI and failure logs; then move to a substantive next integration module. Continue live endpoint verification only through authorized, bounded gateway access. No merge, deployment or publication.
