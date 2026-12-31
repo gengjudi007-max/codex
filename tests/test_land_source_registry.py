@@ -63,6 +63,25 @@ class LandSourceRegistryTests(unittest.TestCase):
                 load_land_source_registry(path)
 
 
+    def test_rejects_non_boolean_global_live_verification_flag(self):
+        registry = load_land_source_registry()
+        registry["live_connectivity_verified"] = "false"
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "registry.json"
+            path.write_text(json.dumps(registry), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "must be a boolean"):
+                load_land_source_registry(path)
+
+    def test_rejects_global_live_claim_when_any_source_is_unverified(self):
+        registry = load_land_source_registry()
+        registry["live_connectivity_verified"] = True
+        registry["cities"][0]["sources"][0]["live_verified"] = True
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "registry.json"
+            path.write_text(json.dumps(registry), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "while a source is unverified"):
+                load_land_source_registry(path)
+
     def test_operator_listing_is_city_filterable_and_never_fetches(self):
         all_sources = list_land_sources()
         self.assertEqual({item["city"] for item in all_sources["cities"]}, set(REQUIRED_CITIES))
