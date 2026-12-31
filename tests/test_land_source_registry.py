@@ -34,6 +34,19 @@ class LandSourceRegistryTests(unittest.TestCase):
         self.assertFalse(source["automated_discovery"])
         self.assertFalse(source["live_verified"])
 
+    def test_beijing_auction_and_agreement_transfer_indexes_are_distinguished(self):
+        registry = load_land_source_registry()
+        beijing = next(item for item in registry["cities"] if item["city"] == "北京")
+        sources = {source["url"]: source for source in beijing["sources"]}
+        auction = sources["https://ggzyfw.beijing.gov.cn/zpgcrgg/index.html"]
+        agreement = sources["https://ggzyfw.beijing.gov.cn/xycrcrgg/index.html"]
+        self.assertEqual(auction["kind"], "listing_index")
+        self.assertEqual(agreement["kind"], "notice_reference")
+        for source in (auction, agreement):
+            self.assertIsNone(source["adapter"])
+            self.assertFalse(source["automated_discovery"])
+            self.assertFalse(source["live_verified"])
+
     def test_unverified_chengdu_candidate_is_not_automated(self):
         registry = load_land_source_registry()
         chengdu = next(item for item in registry["cities"] if item["city"] == "成都")
