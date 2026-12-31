@@ -175,3 +175,15 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+## 2026-12-31 — Land evidence-only revision regression
+
+- Fixed base: `11b5828082da4e4c519a3c423ca512fd0eafb19c` (Draft PR #8 integration head).
+- Test commit: `b1c67a28c27c4ec67f9029b3bd536fca067d6e0a` on `eng/codex/land-evidence-version-history-20261231`.
+- Added a regression proving that a page-chrome-only source revision is retained as a second evidence-linked land version while producing no duplicate structured event; replaying the same original remains idempotent.
+- The test asserts distinct original evidence digests, equal structured notice fields, no false change comparison, and exactly two retained versions.
+- Required validation: `python -m pytest tests/test_land_notice_monitor.py -q`; integration CI must execute this test on the PR head. No local test execution is claimed.
+- Live source connectivity, full seven-city coverage, model API access, merge and production deployment remain unverified/not performed.
+
+
+- 2026-12-31 CI verification: push-triggered `newsroom-os-ci` run #654 (ID `52956045855`) completed successfully for PR #49 head `74a8854caa6db3f0f51cca7c506a5472ce8f1c3c`. Retrieved job logs confirm the land monitor suite executed `test_changed_original_with_same_structured_notice_is_retained_once`; the land-monitor/parser/registry/table suites reported 53 tests passed, and the wider workflow also passed durable queue (15), research security/archive/planner (16), and engineering handoff (10) tests. No failed job or failure log was reported. This is CI evidence for the isolated regression, not live source connectivity or full product acceptance. PR #49 remains Draft and unmerged.
