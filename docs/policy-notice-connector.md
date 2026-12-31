@@ -7,8 +7,9 @@ and archived through the approved official-document workflow.
 
 - Accepts only HTTPS URLs under the official-domain allowlist enforced by
   `official_document_connector.validate_url`.
-- Preserves the source URL, evidence SHA-256, and exact source lines for fields
-  it extracts.
+- Preserves the source URL, evidence SHA-256, and every exact labelled source
+  line. A single quotation remains a string; repeated equivalent labels are
+  returned as an ordered list so evidence is not silently discarded.
 - Extracts only explicit labelled metadata: title, issuing body, publication
   date, effective date, document number, and policy status.
 - Supports explicit correction, revision, withdrawal, and active-status labels.
