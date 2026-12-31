@@ -184,3 +184,10 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - Added regression cases for the truthy string `"false"` and for a global true flag with unverified source records.
 - Added `test_land_source_registry.py` to the `newsroom-os-ci` Astra regression step so this dedicated suite is actually executed on PRs.
 - Validation at commit time: GitHub Actions pending; no local test execution claimed. Next: verify dedicated test step and full workflow on this PR, then independently review live-source access through the approved gateway. No source was marked live and no crawler was enabled.
+
+## 2026-12-31 UTC — seven-city registry guard CI verified
+
+- Draft PR #43 head `76f8a08eb1eb6ffb4dbfbc44ff83ae6ccfc26907` was checked against its own pull-request Actions run `52908132568` (`newsroom-os-ci`): completed successfully. Job `test` and the `Run Astra regression tests` step both completed successfully; this step now includes `test_land_source_registry.py`.
+- The integration Draft PR #8 head remains `11b5828082da4e4c519a3c423ca512fd0eafb19c`. Its PR-triggered `CI` run `52541409591` and `newsroom-os-ci` run `52541409675` both completed successfully. No failed jobs were returned for these runs.
+- PR #43 remains an independent Draft PR targeting `upgrade/newsroom-os-3-astra`; it has not been merged. This verification does not mark any land source as live and does not establish real endpoint connectivity.
+- Next: continue official source endpoint review through the authorized gateway; complete the remaining exchange/policy/REITs connector modules, real model/API entitlement and invocation checks, and end-to-end/desktop release acceptance. No main-branch change, deployment or publication.
