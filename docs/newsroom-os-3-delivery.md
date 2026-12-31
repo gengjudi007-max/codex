@@ -184,3 +184,6 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - The test asserts distinct original evidence digests, equal structured notice fields, no false change comparison, and exactly two retained versions.
 - Required validation: `python -m pytest tests/test_land_notice_monitor.py -q`; integration CI must execute this test on the PR head. No local test execution is claimed.
 - Live source connectivity, full seven-city coverage, model API access, merge and production deployment remain unverified/not performed.
+
+
+- 2026-12-31 CI verification: push-triggered `newsroom-os-ci` run #654 (ID `52956045855`) completed successfully for PR #49 head `74a8854caa6db3f0f51cca7c506a5472ce8f1c3c`. Retrieved job logs confirm the land monitor suite executed `test_changed_original_with_same_structured_notice_is_retained_once`; the land-monitor/parser/registry/table suites reported 53 tests passed, and the wider workflow also passed durable queue (15), research security/archive/planner (16), and engineering handoff (10) tests. No failed job or failure log was reported. This is CI evidence for the isolated regression, not live source connectivity or full product acceptance. PR #49 remains Draft and unmerged.
