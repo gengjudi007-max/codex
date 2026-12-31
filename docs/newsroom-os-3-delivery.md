@@ -175,3 +175,19 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+
+## 2026-12-30 UTC — land source registry global verification guard
+
+- Fixed base SHA: 11b5828082da4e4c519a3c423ca512fd0eafb19c; isolated branch: eng/codex/land-registry-live-flag-20261230.
+- Added fail-closed validation for the top-level `live_connectivity_verified` field: it must be a JSON boolean; setting it true is rejected unless every configured source has `live_verified=true`.
+- Added regression cases for the truthy string `"false"` and for a global true flag with unverified source records.
+- Added `test_land_source_registry.py` to the `newsroom-os-ci` Astra regression step so this dedicated suite is actually executed on PRs.
+- Validation at commit time: GitHub Actions pending; no local test execution claimed. Next: verify dedicated test step and full workflow on this PR, then independently review live-source access through the approved gateway. No source was marked live and no crawler was enabled.
+
+## 2026-12-31 UTC — seven-city registry guard CI verified
+
+- Draft PR #43 head `76f8a08eb1eb6ffb4dbfbc44ff83ae6ccfc26907` was checked against its own pull-request Actions run `52908132568` (`newsroom-os-ci`): completed successfully. Job `test` and the `Run Astra regression tests` step both completed successfully; this step now includes `test_land_source_registry.py`.
+- The integration Draft PR #8 head remains `11b5828082da4e4c519a3c423ca512fd0eafb19c`. Its PR-triggered `CI` run `52541409591` and `newsroom-os-ci` run `52541409675` both completed successfully. No failed jobs were returned for these runs.
+- PR #43 remains an independent Draft PR targeting `upgrade/newsroom-os-3-astra`; it has not been merged. This verification does not mark any land source as live and does not establish real endpoint connectivity.
+- Next: continue official source endpoint review through the authorized gateway; complete the remaining exchange/policy/REITs connector modules, real model/API entitlement and invocation checks, and end-to-end/desktop release acceptance. No main-branch change, deployment or publication.

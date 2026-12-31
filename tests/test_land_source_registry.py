@@ -23,6 +23,24 @@ class LandSourceRegistryTests(unittest.TestCase):
             for city in registry["cities"] for source in city["sources"]
         ))
 
+    def test_rejects_non_boolean_global_live_connectivity_flag(self):
+        registry = load_land_source_registry()
+        registry["live_connectivity_verified"] = "false"
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "registry.json"
+            path.write_text(json.dumps(registry), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_land_source_registry(path)
+
+    def test_rejects_global_live_status_when_any_source_is_unverified(self):
+        registry = load_land_source_registry()
+        registry["live_connectivity_verified"] = True
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "registry.json"
+            path.write_text(json.dumps(registry), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_land_source_registry(path)
+
     def test_unverified_chengdu_candidate_is_not_automated(self):
         registry = load_land_source_registry()
         chengdu = next(item for item in registry["cities"] if item["city"] == "成都")
