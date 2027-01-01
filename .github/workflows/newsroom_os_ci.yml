@@ -25,6 +25,7 @@ jobs:
       - name: Run Smoke Tests
         run: |
           python -m unittest tests/test_newsroom_os_smoke.py
+          python -m pytest tests/test_reits_disclosure_connector.py -q
 
       - name: Run Astra regression tests
         run: |
