@@ -47,6 +47,14 @@
           "adapter": "guangzhou",
           "automated_discovery": true,
           "live_verified": false
+        },
+        {
+          "url": "https://www.conghua.gov.cn/zfjg/gzsghhzrzyjchqfj/tdcrgg/content/post_11163129.html",
+          "host": "www.conghua.gov.cn",
+          "kind": "notice_reference",
+          "adapter": null,
+          "automated_discovery": false,
+          "live_verified": false
         }
       ]
     },
