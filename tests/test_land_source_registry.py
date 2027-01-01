@@ -62,6 +62,19 @@ class LandSourceRegistryTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 load_land_source_registry(path)
 
+    def test_shanghai_december_30_residential_supply_notice_is_reference_only(self):
+        registry = load_land_source_registry()
+        shanghai = next(item for item in registry["cities"] if item["city"] == "上海")
+        source = next(
+            source for source in shanghai["sources"]
+            if source["url"].endswith("/B2507EF7579B015E4C14CE77B0CBE74A.jhtml")
+        )
+        self.assertEqual(source["host"], "biz.ghzyj.sh.gov.cn")
+        self.assertEqual(source["kind"], "notice_reference")
+        self.assertIsNone(source["adapter"])
+        self.assertFalse(source["automated_discovery"])
+        self.assertFalse(source["live_verified"])
+
     def test_operator_listing_is_city_filterable_and_never_fetches(self):
         all_sources = list_land_sources()
         self.assertEqual({item["city"] for item in all_sources["cities"]}, set(REQUIRED_CITIES))
