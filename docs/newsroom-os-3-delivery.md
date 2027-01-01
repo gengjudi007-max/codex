@@ -187,3 +187,4 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - Safety: no main mutation, merge, deployment, credentials, private source material or external publication.
 
 - Parser regex correction: commit `00e6ec55d4836fd839dc12e1f079e4e3a4ea038d` on dependent PR #71 and `b376745d626564f6ef0119fa2052644f8f282fd0` on integration candidate PR #72. Corrected raw-regex escaping before accepting CI; the initial generated file had double-escaped regex tokens and must not be treated as tested.
+- Dedicated CI coverage: updated `.github/workflows/newsroom_os_ci.yml` in commit `fc175fc19cbda62a4d13faa58f2f4682dc0465cc` to run `python -m pytest tests/test_policy_notice_connector.py -q` explicitly. This shared workflow change is included for integration-owner review; the existing Newsroom CI run #819 passed only its pre-existing smoke/Astra steps and did not execute the new policy test. Await a new run on the updated head.
