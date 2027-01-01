@@ -57,6 +57,7 @@ def parse_policy_notice(text: str, source_url: str, evidence_digest: str) -> dic
     fields: dict[str, str] = {}
     quote_lines: dict[str, list[str]] = {}
     conflicts: set[str] = set()
+    invalid_fields: set[str] = set()
     issues: list[str] = []
     for line in text.splitlines():
         match = pattern.fullmatch(line)
@@ -71,6 +72,7 @@ def parse_policy_notice(text: str, source_url: str, evidence_digest: str) -> dic
             try:
                 value = _iso_date(value)
             except ValueError:
+                invalid_fields.add(key)
                 issues.append("invalid:" + key)
                 continue
         if key in fields and fields[key] != value:
@@ -83,6 +85,10 @@ def parse_policy_notice(text: str, source_url: str, evidence_digest: str) -> dic
         fields.pop(key, None)
         quote_lines.pop(key, None)
         issues.append("conflicting:" + key)
+
+    for key in invalid_fields:
+        fields.pop(key, None)
+        quote_lines.pop(key, None)
 
     status = fields.get("policy_status")
     if status:
