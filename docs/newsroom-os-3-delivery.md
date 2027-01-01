@@ -175,3 +175,17 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+
+## 2027-01-01 UTC — explicit land-notice field alias regression
+
+- Fixed integration baseline: `upgrade/newsroom-os-3-astra` at `11b5828082da4e4c519a3c423ca512fd0eafb19c`.
+- Independent PR: #64, branch `eng/codex/land-parser-facility-aliases-20270101`.
+- Added explicit aliases for public-facility fields (`配建设施`, `公共配套设施`, `公共服务设施`) and housing-sales conditions (`销售方式`, `住房销售方式`, `销售要求`). Original labels/quotations are preserved; conflicting aliases remain review-required.
+- Added regression tests for exact quote preservation and conflicting facility values.
+- Commits: parser `5e98c2b88d888f7a25f977e2b3fe1515edcd39aa`; tests `523d7996dc794a6b48e8073c3ed4aeb652ab9740`; checkpoint `e57cdec1d93011ac304475ddf26f2138301cfac7`.
+- CI: latest test commit Actions not yet listed at checkpoint time; no pass is claimed. Required command: `python -m pytest tests/test_land_notice_parser.py -q`.
+- Limits: explicit label normalization only; no real HTML/PDF extraction, live data connection, or publication authorization.
+- Next: confirm PR #64 dedicated tests and CI, then integrate parser with archived HTML review records only under the existing evidence and human-review gates.
+
+- Follow-up: corrected the conflict-test fixture to contain a real line break (rather than a literal backslash sequence); test commit `523d7996dc794a6b48e8073c3ed4aeb652ab9740`. CI still pending.

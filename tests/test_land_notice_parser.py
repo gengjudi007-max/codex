@@ -101,3 +101,20 @@ class LandParserTests(unittest.TestCase):
         ]:
             with self.assertRaises(ValueError):
                 parse_grouped_table_rows(headers, [])
+
+    def test_official_table_field_aliases_preserve_exact_quotes(self):
+        text = TEXT.replace("公建配套：代建及回购", "配建设施：社区服务中心无偿移交")
+        text = text.replace("销售条件：现房销售", "商品住房销售条件：现房销售")
+        result = parse_land_notice(text, "b" * 64)
+        self.assertEqual(result["status"], "candidate")
+        self.assertEqual(result["notice"]["fields"]["public_facilities"], "社区服务中心无偿移交")
+        self.assertEqual(result["quotes"]["public_facilities"], "配建设施：社区服务中心无偿移交")
+        self.assertEqual(result["notice"]["fields"]["sales_conditions"], "现房销售")
+        self.assertEqual(result["quotes"]["sales_conditions"], "商品住房销售条件：现房销售")
+
+    def test_conflicting_facility_aliases_require_review(self):
+        text = TEXT + "\n配建设施：社区服务中心无偿移交"
+        result = parse_land_notice(text, "c" * 64)
+        self.assertEqual(result["status"], "review_required")
+        self.assertIn("conflicting:public_facilities", result["issues"])
+        self.assertNotIn("public_facilities", result["notice"]["fields"])

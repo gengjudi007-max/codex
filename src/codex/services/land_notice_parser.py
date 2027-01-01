@@ -15,8 +15,10 @@ LABELS = {
     "起始价": "starting_price", "起始总价": "starting_price", "挂牌起始价（万元）": "starting_price",
     "成交价": "transaction_price", "成交总价": "transaction_price",
     "土地面积": "land_area", "宗地面积": "land_area", "出让面积": "land_area", "计容建筑面积": "floor_area",
-    "容积率": "far", "公建配套": "public_facilities",
-    "销售条件": "sales_conditions", "商品住房销售条件": "sales_conditions", "竞得人": "buyer",
+    "容积率": "far", "公建配套": "public_facilities", "配建设施": "public_facilities",
+    "公共配套设施": "public_facilities", "公共服务设施": "public_facilities",
+    "销售条件": "sales_conditions", "商品住房销售条件": "sales_conditions",
+    "销售方式": "sales_conditions", "住房销售方式": "sales_conditions", "销售要求": "sales_conditions", "竞得人": "buyer",
     "成交日期": "transaction_date",
 }
 EVENTS = {"挂牌", "条件变更", "成交", "流拍", "中止", "撤回", "终止", "恢复出让"}
