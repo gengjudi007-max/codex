@@ -15,6 +15,7 @@ and archived through the approved official-document workflow.
 - Supports explicit correction, revision, withdrawal, and active-status labels.
 - Missing effective dates remain null. Body-text keyword matches are not used
   to infer legal status or effective dates.
+- Equivalent ISO and Chinese date representations normalize to the same ISO value before conflict detection; every original labelled line remains in the quotation record.
 - Conflicting labels and invalid dates remain review-required.
 - Every result is marked `needs_check` and `publication_authorized: false`.
 
