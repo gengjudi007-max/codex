@@ -175,3 +175,14 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+
+## 2027-01-01 UTC — isolated REIT disclosure evidence parser
+
+- Fixed base: `11b5828082da4e4c519a3c423ca512fd0eafb19c`, the verified Draft PR #8 integration head. No integration or main branch mutation.
+- Added `src/codex/services/reits_disclosure_connector.py`: bounded parser for already archived UTF-8 JSON disclosure bytes. It validates the source URL through the existing official-document connector, verifies the SHA-256 from the actual bytes, preserves fund code, explicit reporting period, metric, string value, unit, source URL and exact quotation, and classifies versions by fund + period + source + metric.
+- Added eight offline regression tests covering evidence extraction, new/unchanged/revised classification, fund/period/source/metric isolation, quotation mismatch, duplicate metrics, numeric values and missing units, invalid period/URL/fingerprint, and malformed/oversized archives.
+- Added `docs/reits-disclosure-connector.md` documenting the offline-only contract and limitations.
+- Commits: parser initial `4468541eda56393ba57b7af5a11de3f971243b0e`; metric-scoped history correction `a3b28aab006456844075aea7986960d759661d20`; tests `2ff6eb6a1ccb791728b7b281ed672e675bcaaa88`; module documentation `85a64c8edc88e7f1b0d00f2da732d527b7119c9c`.
+- Validation boundary: no local checkout/test execution is claimed. Dedicated pytest and integration-targeted full CI are pending this PR's Actions. This parser performs no live retrieval and does not establish SSE/SZSE/HKEX connectivity or parse original PDF/XBRL/HTML itself. All records remain review-required and publication-unauthorized.
+- Next: inspect the dedicated and full CI results; review parser against real, publicly disclosed REIT evidence fixtures; only then consider integration. Real API/model access, durable archive integration and production deployment remain unverified.
