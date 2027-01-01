@@ -18,6 +18,7 @@ concurrency:
 jobs:
   full-test-suite:
     runs-on: ubuntu-22.04
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
