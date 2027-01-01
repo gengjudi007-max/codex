@@ -46,7 +46,7 @@ class PolicyNoticeParserTests(unittest.TestCase):
         text = TEXT + "\n发布日期：2026年2月30日"
         result = parse_policy_notice(text, URL, DIGEST)
         self.assertEqual(result["status"], "review_required")
-        self.assertIn("conflicting:publication_date", result["issues"])
+        self.assertIn("invalid:publication_date", result["issues"])
         self.assertIsNone(result["notice"]["publication_date"])
 
     def test_explicit_withdrawal_and_correction_are_retained(self):
