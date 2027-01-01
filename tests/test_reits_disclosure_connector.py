@@ -51,6 +51,17 @@ class ReitsDisclosureParserTests(unittest.TestCase):
         prior_other_metric = [dict(prior[0], metric="续租率")]
         self.assertEqual(parse_reits_disclosure(first, prior_versions=prior_other_metric)["records"][0]["version_status"], "new")
 
+    def test_reversion_is_compared_with_latest_metric_version(self):
+        first = archive()
+        second = archive([{"metric": "出租率", "value": "93.0", "unit": "%", "quote": "出租率：93.0%"}])
+        prior = [
+            {"fund_code": "508001", "report_period": "2026Q3", "source_url": URL,
+             "metric": "出租率", "raw_sha256": hashlib.sha256(first).hexdigest()},
+            {"fund_code": "508001", "report_period": "2026Q3", "source_url": URL,
+             "metric": "出租率", "raw_sha256": hashlib.sha256(second).hexdigest()},
+        ]
+        self.assertEqual(parse_reits_disclosure(first, prior_versions=prior)["records"][0]["version_status"], "revised")
+
     def test_isolates_fund_period_and_source_history(self):
         raw = archive()
         digest = hashlib.sha256(raw).hexdigest()
