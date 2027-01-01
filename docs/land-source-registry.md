@@ -10,7 +10,7 @@
 - `adapter` and `automated_discovery`: only Guangzhou and Xi'an map to the bounded discovery adapters already implemented in `land_discovery.py`.
 - `live_verified` and top-level `live_connectivity_verified` remain false until an authorized run actually retrieves and validates the official endpoint.
 
-The loader `codex.services.land_source_registry.load_land_source_registry()` validates the seven-city set, URL scheme/host consistency, duplicate URLs, source kinds and adapter-to-city mapping. It performs no network requests and does not authorize retrieval. Actual fetches must continue through the existing gateway and explicit authorization path.
+The loader `codex.services.land_source_registry.load_land_source_registry()` validates the seven-city set, URL scheme/host consistency, duplicate URLs, source kinds and adapter-to-city mapping. Query strings are permitted only on non-fetchable `notice_reference` records with no adapter and automated discovery disabled, so exact official detail-page references can be retained without broadening crawler permissions. Listing indexes and every automated source remain query-free. It performs no network requests and does not authorize retrieval. Actual fetches must continue through the existing gateway and explicit authorization path.
 
 ## Known coverage gaps
 
