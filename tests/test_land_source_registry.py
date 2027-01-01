@@ -77,20 +77,27 @@ class LandSourceRegistryTests(unittest.TestCase):
     def test_query_parameters_are_allowed_only_for_non_fetchable_notice_references(self):
         registry = load_land_source_registry()
         hangzhou = next(item for item in registry["cities"] if item["city"] == "杭州")
-        hangzhou["sources"].append({
-            "url": "https://www.zjzrzyjy.com/landView/public-message/news-detail?detailId=2133449512147091456&type=true",
-            "host": "www.zjzrzyjy.com",
-            "kind": "notice_reference",
-            "adapter": None,
-            "automated_discovery": False,
-            "live_verified": False,
-        })
+        reference = next(
+            source for source in hangzhou["sources"]
+            if source["kind"] == "notice_reference" and "detailId=" in source["url"]
+        )
+        self.assertIn("detailId=2133449512147091456", reference["url"])
+        self.assertIsNone(reference["adapter"])
+        self.assertFalse(reference["automated_discovery"])
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "registry.json"
             path.write_text(json.dumps(registry), encoding="utf-8")
             self.assertFalse(load_land_source_registry(path)["live_connectivity_verified"])
-            registry["cities"][2]["sources"][0]["url"] += "?page=2"
-            registry["cities"][2]["sources"][0]["automated_discovery"] = True
+
+            # Query strings must not become an automated discovery surface.
+            registry["cities"][2]["sources"].append({
+                "url": "https://www.zjzrzyjy.com/landView/index?scope=all",
+                "host": "www.zjzrzyjy.com",
+                "kind": "listing_index",
+                "adapter": None,
+                "automated_discovery": True,
+                "live_verified": False,
+            })
             path.write_text(json.dumps(registry), encoding="utf-8")
             with self.assertRaises(ValueError):
                 load_land_source_registry(path)
