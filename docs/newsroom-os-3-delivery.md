@@ -195,3 +195,6 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - Exchange PR #46 run #634 (ID `52923428692`) and REITs PR #17 run #398 (ID `52562958393`) completed their configured newsroom-os-ci jobs successfully, but those job step lists did not include their dedicated connector test files. Do not mark those dedicated suites CI-verified based on smoke/Astra regression success alone.
 - Next: keep PRs isolated pending integration-owner review; add dedicated exchange and REITs regression steps to the integration CI path before accepting those modules. Continue real official-source retrieval only through the approved gateway after endpoint and SSRF review. Live seven-city connectivity, real model entitlement/API invocation, desktop packaging and production acceptance remain unverified.
 - This checkpoint records CI evidence only; it does not merge branches, change `main`, enable new network retrieval, authorize publication or claim deployment.
+
+
+- CI resource guard follow-up: added `timeout-minutes: 20` to the integration full-suite job to bound runner consumption if a test hangs. Workflow commit: `53c15bf0fdca8597402787173bdd7e35dc6968bc`. The prior full-suite run passed before this timeout-only change; the updated workflow commit still requires its own Actions run. No test was weakened or skipped.
