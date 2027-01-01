@@ -14,6 +14,10 @@ from urllib.parse import urlsplit
 REQUIRED_CITIES = ("北京", "上海", "广州", "深圳", "杭州", "成都", "西安")
 ALLOWED_KINDS = {"listing_index", "notice_reference", "procurement_portal_candidate"}
 ADAPTER_CITIES = {"guangzhou": "广州", "xian": "西安"}
+# One exact official Hangzhou notice URL needs a query-string identifier. It is
+# reference-only: the registry has no adapter and never fetches this URL.
+HANGZHOU_REFERENCE_HOST = "www.zjzrzyjy.com"
+HANGZHOU_REFERENCE_QUERY = "detailId=2133449512147091456&type=true"
 
 
 def load_land_source_registry(path: str | Path | None = None) -> dict:
@@ -45,37 +49,50 @@ def load_land_source_registry(path: str | Path | None = None) -> dict:
             if not isinstance(source, dict):
                 raise ValueError("Invalid source record")
             url_text, host = source.get("url"), source.get("host")
+            kind = source.get("kind")
+            adapter = source.get("adapter")
+            automated = source.get("automated_discovery")
+            live_verified = source.get("live_verified")
             if not isinstance(url_text, str) or not isinstance(host, str):
                 raise ValueError("Source URL and host are required")
+            if kind not in ALLOWED_KINDS:
+                raise ValueError("Unsupported source kind")
+            if not isinstance(automated, bool) or not isinstance(live_verified, bool):
+                raise ValueError("Source verification flags must be booleans")
+
             parsed = urlsplit(url_text)
             try:
                 ipaddress.ip_address(parsed.hostname or "")
                 is_ip = True
             except ValueError:
                 is_ip = False
+            exact_hangzhou_reference = (
+                city["city"] == "杭州"
+                and kind == "notice_reference"
+                and host == HANGZHOU_REFERENCE_HOST
+                and parsed.query == HANGZHOU_REFERENCE_QUERY
+                and adapter is None
+                and automated is False
+                and live_verified is False
+            )
             if (parsed.scheme != "https" or parsed.hostname != host or is_ip
                     or parsed.username is not None or parsed.password is not None
-                    or parsed.port not in (None, 443) or parsed.query or parsed.fragment
-                    or not parsed.path.startswith("/") or "\\" in url_text
+                    or parsed.port not in (None, 443)
+                    or (bool(parsed.query) and not exact_hangzhou_reference)
+                    or parsed.fragment or not parsed.path.startswith("/")
+                    or "\\" in url_text
                     or any(ord(char) < 32 for char in url_text)):
                 raise ValueError("Source must be a canonical HTTPS URL on its declared host")
             if url_text in seen_urls:
                 raise ValueError("Duplicate source URL")
             seen_urls.add(url_text)
 
-            if source.get("kind") not in ALLOWED_KINDS:
-                raise ValueError("Unsupported source kind")
-            adapter = source.get("adapter")
-            automated = source.get("automated_discovery")
-            live_verified = source.get("live_verified")
-            if not isinstance(automated, bool) or not isinstance(live_verified, bool):
-                raise ValueError("Source verification flags must be booleans")
             if adapter is None:
                 if automated:
                     raise ValueError("Automated discovery requires a supported adapter")
             elif (not isinstance(adapter, str) or adapter not in ADAPTER_CITIES
                   or ADAPTER_CITIES[adapter] != city["city"]
-                  or source["kind"] != "listing_index" or not automated):
+                  or kind != "listing_index" or not automated):
                 raise ValueError("Adapter is not approved for this city/source")
 
     return data
