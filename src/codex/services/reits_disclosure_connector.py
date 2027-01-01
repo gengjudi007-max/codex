@@ -53,7 +53,7 @@ def parse_reits_disclosure(
     if not isinstance(items, list) or not 1 <= len(items) <= MAX_METRICS:
         raise ValueError("Invalid REIT metric count")
 
-    history = []
+    history_by_metric: dict[str, set[str]] = {}
     if not isinstance(prior_versions, Sequence) or isinstance(prior_versions, (str, bytes)):
         raise ValueError("Prior versions must be a sequence")
     for previous in prior_versions:
@@ -63,9 +63,12 @@ def parse_reits_disclosure(
                 previous.get("source_url")) != (fund_code, period, source_url):
             continue
         old_digest = previous.get("raw_sha256")
+        old_metric = previous.get("metric")
         if not isinstance(old_digest, str) or not _SHA256.fullmatch(old_digest):
             raise ValueError("Invalid prior document fingerprint")
-        history.append(old_digest)
+        if not isinstance(old_metric, str) or not old_metric.strip():
+            raise ValueError("Invalid prior metric identity")
+        history_by_metric.setdefault(old_metric.strip(), set()).add(old_digest)
 
     seen = set()
     records = []
@@ -85,6 +88,10 @@ def parse_reits_disclosure(
         if identity in seen:
             raise ValueError("Duplicate metric requires separate human reconciliation")
         seen.add(identity)
+        prior_digests = history_by_metric.get(identity, set())
+        version_status = "new" if not prior_digests else (
+            "unchanged" if digest in prior_digests else "revised"
+        )
         records.append({
             "fund_code": fund_code,
             "report_period": period,
@@ -95,9 +102,7 @@ def parse_reits_disclosure(
             "source_url": source_url,
             "raw_sha256": digest,
             "quote": quote,
-            "version_status": "new" if not history else (
-                "unchanged" if digest in history else "revised"
-            ),
+            "version_status": version_status,
             "review_required": True,
             "publication_authorized": False,
         })
