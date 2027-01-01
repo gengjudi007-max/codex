@@ -175,3 +175,14 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+
+## 2027-01-01 UTC — financial-report evidence parser (isolated)
+
+- Verified integration baseline: `11b5828082da4e4c519a3c423ca512fd0eafb19c`; Draft PR #8 remains the integration reference. Baseline PR #8 Actions: CI run #339 (ID `52541409591`) and newsroom-os-ci #383 (ID `52541409675`) both completed successfully.
+- Added `src/codex/services/financial_report_connector.py`, an offline, bounded parser for already archived financial-report JSON extracts; added `tests/test_financial_report_connector.py` and `docs/financial-report-connector.md`.
+- Parser preserves issuer, explicit reporting period, metric, original string value/unit, source URL, exact quotation and raw SHA-256. Version status is scoped by source URL + period + metric. Duplicate metrics and all extracted values remain review-required; publication is never authorized.
+- Security boundary: exact allowlisted HTTPS host, no URL credentials/fragments, 2 MiB maximum input, 500 metrics maximum, no network calls, no numeric coercion or computed financial metrics. Caller must authenticate archive provenance and use the approved ToolGateway.
+- Commits: source `8a4d28978c91827e79bbcf5492e8d122845bb7a8`; tests `fe2bbc9d2d679880b8fdc93592de1512f1a16136`; docs `e07e8ac784000120918edb7d5377f7f2755f363b`.
+- Validation: no trusted local checkout or local pytest execution is available through this connector-only run. Dedicated test command is `python -m pytest tests/test_financial_report_connector.py -q`; await this PR's own Actions. No live SSE/SZSE/CNINFO retrieval, PDF/XBRL extraction, persistence integration, financial calculations, model calls or publication are claimed.
+- Next: verify the dedicated test and full CI on this PR; only then review integration. Live official data access and source-archive integration remain separate acceptance gates. No main/integration mutation, merge or deployment.
