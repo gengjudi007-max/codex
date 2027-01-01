@@ -23,10 +23,9 @@ def parse_reits_disclosure(
 ) -> dict:
     """Parse a verified JSON archive and retain reported values with evidence.
 
-    Expected JSON fields: fund_code, report_period, source_url, items.
-    Each item requires metric, value, unit and an exact quote occurring in the
-    decoded archived JSON. Values and units must be strings; no calculations or
-    unit conversions are attempted.
+    Expected JSON fields: fund_code, report_period, source_url, source_text,
+    items. Each item requires metric, value, unit and an exact quote occurring
+    in the separate source_text field, never merely in its own metadata.
     """
     if not isinstance(archived_bytes, bytes) or not archived_bytes:
         raise ValueError("Archived document must be non-empty bytes")
@@ -44,12 +43,17 @@ def parse_reits_disclosure(
     fund_code = document.get("fund_code")
     period = document.get("report_period")
     source_url = document.get("source_url")
+    source_text = document.get("source_text")
     items = document.get("items")
     if not isinstance(fund_code, str) or not re.fullmatch(r"[A-Za-z0-9.]{4,20}", fund_code):
         raise ValueError("Invalid REIT fund code")
     if not isinstance(period, str) or not re.fullmatch(r"20\d{2}(?:Q[1-4]|H[12]|FY)", period):
         raise ValueError("Invalid explicit reporting period")
     validate_url(source_url)
+    if not isinstance(source_text, str) or not source_text.strip():
+        raise ValueError("A separate non-empty source_text evidence field is required")
+    if len(source_text.encode("utf-8")) > MAX_ARCHIVE_BYTES:
+        raise ValueError("Source text exceeds the size budget")
     if not isinstance(items, list) or not 1 <= len(items) <= MAX_METRICS:
         raise ValueError("Invalid REIT metric count")
 
@@ -82,8 +86,8 @@ def parse_reits_disclosure(
             raise ValueError("Metric, value, unit and quotation must be non-empty strings")
         if len(metric) > 160 or len(value) > 160 or len(unit) > 80 or len(quote) > 2000:
             raise ValueError("REIT metric field exceeds its size budget")
-        if quote not in text:
-            raise ValueError("Metric quotation is not present in the archived source")
+        if quote not in source_text:
+            raise ValueError("Metric quotation is not present in the separate source text")
         identity = metric.strip()
         if identity in seen:
             raise ValueError("Duplicate metric requires separate human reconciliation")
