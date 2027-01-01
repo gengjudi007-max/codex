@@ -175,3 +175,13 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+
+## 2027-01-01 UTC — policy parser integration candidate
+
+- Created isolated integration-targeted branch `eng/codex/policy-parser-integration-20270101` from fixed PR #8 baseline `11b5828082da4e4c519a3c423ca512fd0eafb19c`, so the dedicated policy parser suite is covered by the integration-branch full-test workflow rather than relying on a dependent PR whose base branch has no matching workflow trigger.
+- Added the official policy notice parser, seven offline regression tests, and operator contract documentation. The parser consumes archived text only, validates source URL against the existing official-domain allowlist, preserves source URL/evidence SHA-256/exact labelled quotations, normalizes equivalent ISO and Chinese date representations before conflict comparison, and keeps conflicting or invalid metadata review-required.
+- Source implementation originated in PR #55 and quotation-completeness work in PR #56; this branch consolidates the module against the integration baseline and adds the equivalent-date regression from follow-up PR #71. PR #71 remains a dependent review branch and is not required for this integration candidate.
+- Validation: awaiting this branch's own GitHub Actions. Required dedicated test: `python -m pytest tests/test_policy_notice_connector.py -q`; full Python 3.9/3.12 CI must pass. No local execution is claimed.
+- Limits: no live policy feed retrieval, durable cross-document policy version history, legal-effect determination, or publication authorization. Human legal/editorial review remains mandatory.
+- Safety: no main mutation, merge, deployment, credentials, private source material or external publication.
