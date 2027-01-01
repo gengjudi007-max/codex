@@ -174,3 +174,13 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 
 - CI follow-up (2027-01-01 UTC): the run for the current documentation head `d01b5ee60e972739ff575267bcfe152423ca3815` is `newsroom-os-ci` #874 (ID `53187727136`), status `in_progress`. Checkout and Python setup passed; dependency installation is running; smoke and Astra regression steps have not started. No failure log is available. Dedicated source-registry pytest remains unverified.
+
+
+## 2027-01-01 UTC — Shanghai residential supply notice (15)
+
+- Public-source check: Shanghai Land Market published “上海市2026年拟出让住宅用地清单信息公示和出让预告（十五）” on 2026-12-30. Official URL: https://biz.ghzyj.sh.gov.cn/shtdsc/wz/qtgg/B2507EF7579B015E4C14CE77B0CBE74A.jhtml
+- The notice lists Pudong Y00-0502 unit A15-2 and A16-1 ordinary commodity-housing parcels, combined area 5.73 hectares (A15-2 33,298.35 sqm; A16-1 23,994.79 sqm), FAR 1.6 and 1.3 respectively; transaction activity is planned for early February 2027. Final transfer conditions and schedule must be taken from the subsequent formal transfer notice.
+- Added the URL to `config/land_official_sources.json` as `notice_reference` only. It has no adapter, does not enable automated discovery and remains `live_verified=false`. Added a dedicated regression asserting these restrictions.
+- Branch: `eng/codex/shanghai-land-source-reference`; fixed base remains `11b5828082da4e4c519a3c423ca512fd0eafb19c`. Code, test and documentation commits are recorded in GitHub history; this entry is the delivery record.
+- CI baseline: PR #75 push run #875 completed successfully on the previous head. The new commits require a fresh CI run; do not treat prior CI as covering this increment.
+- Next: resolve PR #75 integration divergence against the current integration branch using the fixed-base handoff process; rerun dedicated registry tests and full CI. No live application fetch, automatic discovery, main mutation, merge, deployment or publication.
