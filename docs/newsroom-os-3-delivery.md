@@ -175,3 +175,14 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+
+## 2027-01-01 UTC — Beijing residential notice reference
+
+- Added the official Beijing Public Resource Trading Service Platform notice for Changping Dongxiaokou He Village/Zhongtan Village Group B parcel CP02-0405-0005 (transaction ID S110000C008018723), published 2026-12-29. The official notice identifies R2 residential land, site area 57,063.54 m², maximum above-ground building scale 126,110.43 m², starting price RMB 4.225 billion, and bidding window 2027-01-18 to 2027-01-31.
+- Added it only as a non-automated notice_reference; no crawler, fetch permission, or live-connector verification was enabled.
+- Added tests/test_land_notice_source_registry.py to assert city, host, notice classification, and fail-closed automation/live-verification flags. The existing newsroom-os-ci workflow discovers test_land_notice*.py files.
+- Fixed base SHA: 11b5828082da4e4c519a3c423ca512fd0eafb19c; isolated branch: eng/codex/beijing-residential-notice-20270101.
+- Public source: https://ggzyfw.beijing.gov.cn/zpgcrgg/20261229/5856391.html
+- Next: await PR CI; do not infer seven-city live coverage from a reference-only record. Continue with an independently testable connector module and official archived fixtures.
+- Live seven-city data access, model entitlement/API execution, and production deployment remain unverified.
