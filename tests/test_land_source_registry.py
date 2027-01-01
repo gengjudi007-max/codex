@@ -23,6 +23,38 @@ class LandSourceRegistryTests(unittest.TestCase):
             for city in registry["cities"] for source in city["sources"]
         ))
 
+    def test_hangzhou_query_reference_is_exact_and_never_fetchable(self):
+        registry = load_land_source_registry()
+        hangzhou = next(item for item in registry["cities"] if item["city"] == "杭州")
+        source = next(item for item in hangzhou["sources"] if item["host"] == "www.zjzrzyjy.com")
+        self.assertEqual(
+            source["url"],
+            "https://www.zjzrzyjy.com/landView/public-message/news-detail?detailId=2133449512147091456&type=true",
+        )
+        self.assertEqual(source["kind"], "notice_reference")
+        self.assertIsNone(source["adapter"])
+        self.assertFalse(source["automated_discovery"])
+        self.assertFalse(source["live_verified"])
+        result = list_land_sources("杭州")
+        self.assertFalse(result["network_access_performed"])
+        self.assertFalse(result["publication_authorized"])
+
+    def test_hangzhou_reference_rejects_query_mutation_or_automation(self):
+        for mutate in ("query", "adapter"):
+            registry = load_land_source_registry()
+            hangzhou = next(item for item in registry["cities"] if item["city"] == "杭州")
+            source = next(item for item in hangzhou["sources"] if item["host"] == "www.zjzrzyjy.com")
+            if mutate == "query":
+                source["url"] = source["url"].replace("type=true", "type=false")
+            else:
+                source["adapter"] = "guangzhou"
+                source["automated_discovery"] = True
+            with tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "registry.json"
+                path.write_text(json.dumps(registry), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    load_land_source_registry(path)
+
     def test_unverified_chengdu_candidate_is_not_automated(self):
         registry = load_land_source_registry()
         chengdu = next(item for item in registry["cities"] if item["city"] == "成都")
@@ -61,7 +93,6 @@ class LandSourceRegistryTests(unittest.TestCase):
             path.write_text(json.dumps(registry), encoding="utf-8")
             with self.assertRaises(ValueError):
                 load_land_source_registry(path)
-
 
     def test_operator_listing_is_city_filterable_and_never_fetches(self):
         all_sources = list_land_sources()
