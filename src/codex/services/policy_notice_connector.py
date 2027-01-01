@@ -37,7 +37,7 @@ STATUS_TERMS = {
 
 def _iso_date(value: str) -> str:
     value = value.strip()
-    chinese = re.fullmatch(r"(\\d{4})年(\\d{1,2})月(\\d{1,2})日", value)
+    chinese = re.fullmatch(r"(\d{4})年(\d{1,2})月(\d{1,2})日", value)
     if chinese:
         return date(*map(int, chinese.groups())).isoformat()
     return date.fromisoformat(value).isoformat()
@@ -52,7 +52,7 @@ def parse_policy_notice(text: str, source_url: str, evidence_digest: str) -> dic
         raise ValueError("Invalid evidence digest")
 
     pattern = re.compile(
-        r"^\\s*(" + "|".join(map(re.escape, LABELS)) + r")\\s*[:：]\\s*(.*?)\\s*$"
+        r"^\s*(" + "|".join(map(re.escape, LABELS)) + r")\s*[:：]\s*(.*?)\s*$"
     )
     fields: dict[str, str] = {}
     quote_lines: dict[str, list[str]] = {}
