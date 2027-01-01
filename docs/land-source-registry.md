@@ -22,7 +22,7 @@ The Zhejiang provincial land-use-rights transaction system publishes Hangzhou mu
 - 杭规划资源告〔2026〕R035号, 杭政储出〔2026〕116号 (上城区牛田单元R2-01地块).
 - Source: https://www.zjzrzyjy.com/landView/public-message/news-detail?detailId=2133449512147091456&type=true
 
-This is a specific official notice, not a listing-index endpoint. No Hangzhou crawler or live-connectivity claim is enabled by this entry.
+The exact `detailId` and `type=true` query is narrowly allowlisted for this one Hangzhou reference because the official detail page requires it. The exception is valid only for a reference-only record with no adapter, no automated discovery and `live_verified=false`. Any other query, changed parameter, city, host or automation flag is rejected. This exception does not authorize retrieval; the registry remains non-executing and all live-connectivity flags remain false.
 
 Source URLs are research references and must be rechecked against the issuing authority before enabling new crawlers.
 
