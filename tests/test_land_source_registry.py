@@ -41,6 +41,29 @@ class LandSourceRegistryTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 load_land_source_registry(path)
 
+    def test_rejects_url_authority_and_suffix_ambiguity(self):
+        registry = load_land_source_registry()
+        source = registry["cities"][0]["sources"][0]
+        original = source["url"]
+        host = source["host"]
+        invalid_urls = (
+            f"https://user@{host}/notice",
+            f"https://{host}:444/notice",
+            f"https://{host}/notice?redirect=https://evil.example",
+            f"https://{host}/notice#fragment",
+            "https://127.0.0.1/notice",
+            f"https://{host}\\\\evil.example/notice",
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "registry.json"
+            for invalid_url in invalid_urls:
+                source["url"] = invalid_url
+                path.write_text(json.dumps(registry), encoding="utf-8")
+                with self.subTest(url=invalid_url), self.assertRaises(ValueError):
+                    load_land_source_registry(path)
+            source["url"] = original
+
+
     def test_rejects_adapter_without_explicit_city_support(self):
         registry = load_land_source_registry()
         registry["cities"][0]["sources"][0]["adapter"] = "xian"
