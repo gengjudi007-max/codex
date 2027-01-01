@@ -8,7 +8,7 @@ from codex.services.reits_disclosure_connector import parse_reits_disclosure
 URL = "https://www.sse.com.cn/disclosure/fund/2026-report.json"
 
 
-def archive(items=None, period="2026Q3", url=URL):
+def archive(items=None, period="2026Q3", url=URL, source_text="出租率：92.5%"):
     items = items or [{
         "metric": "出租率",
         "value": "92.5",
@@ -19,6 +19,7 @@ def archive(items=None, period="2026Q3", url=URL):
         "fund_code": "508001",
         "report_period": period,
         "source_url": url,
+        "source_text": source_text,
         "items": items,
     }
     raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
@@ -46,7 +47,10 @@ class ReitsDisclosureParserTests(unittest.TestCase):
             "source_url": URL, "metric": "出租率", "raw_sha256": digest,
         }]
         self.assertEqual(parse_reits_disclosure(first, prior_versions=prior)["records"][0]["version_status"], "unchanged")
-        changed = archive([{"metric": "出租率", "value": "93.0", "unit": "%", "quote": "出租率：93.0%"}])
+        changed = archive(
+            [{"metric": "出租率", "value": "93.0", "unit": "%", "quote": "出租率：93.0%"}],
+            source_text="出租率：93.0%",
+        )
         self.assertEqual(parse_reits_disclosure(changed, prior_versions=prior)["records"][0]["version_status"], "revised")
         prior_other_metric = [dict(prior[0], metric="续租率")]
         self.assertEqual(parse_reits_disclosure(first, prior_versions=prior_other_metric)["records"][0]["version_status"], "new")
@@ -61,8 +65,17 @@ class ReitsDisclosureParserTests(unittest.TestCase):
         ]
         self.assertEqual(parse_reits_disclosure(raw, prior_versions=prior)["records"][0]["version_status"], "new")
 
-    def test_rejects_quote_not_present_in_original_archive(self):
+    def test_rejects_quote_not_present_in_separate_source_text(self):
         raw = archive([{"metric": "出租率", "value": "92.5", "unit": "%", "quote": "出租率：99%"}])
+        with self.assertRaises(ValueError):
+            parse_reits_disclosure(raw)
+
+    def test_rejects_missing_separate_source_text(self):
+        payload = {
+            "fund_code": "508001", "report_period": "2026Q3", "source_url": URL,
+            "items": [{"metric": "出租率", "value": "92.5", "unit": "%", "quote": "出租率：92.5%"}],
+        }
+        raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         with self.assertRaises(ValueError):
             parse_reits_disclosure(raw)
 
