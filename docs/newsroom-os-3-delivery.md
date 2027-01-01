@@ -175,3 +175,12 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+
+## 2027-01-01 UTC — Guangzhou notice classification regression
+
+- Added the official Conghua District notice https://www.conghua.gov.cn/zfjg/gzsghhzrjchqfj/tdcrgg/content/post_11163129.html as a notice_reference only. The notice dated 2026-12-21 identifies FC0204003 parcel 2 as second-class industrial land (M2), not residential land; its source entry does not enable automated discovery or mark live connectivity as verified.
+- Added a registry regression ensuring this official industrial notice remains a reference-only source and cannot be mistaken for a residential listing adapter. The registry itself does not parse land-use classification; this test guards source-status semantics only.
+- Branch: eng/codex/guangzhou-land-classification-reference, fixed base: 11b5828082da4e4c519a3c423ca512fd0eafb19c. Configuration commit: e7e4c740fad705f0f3e29152cc5c662792fc7719; test commit: fb10e9fa79fb5ded66ea379f1f1eafb7559b786f.
+- Validation: GitHub Actions is required; no local test execution is claimed. The dedicated registry test and full CI must pass before acceptance.
+- Next: add source-specific land-use extraction with explicit source quotations and tests; verify remaining city endpoints only through approved gateway and SSRF controls. No live connector, merge, main change, deployment or publication.
