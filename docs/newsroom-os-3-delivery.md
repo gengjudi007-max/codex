@@ -186,3 +186,12 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - Config commit: 7eed824f8b2d57b2f95a35ccea96d655c774576e. Test commit: d7535c52ca1435693df2c1bfb8b32063beee5db3.
 - CI: pending; no test pass is claimed until Actions completes.
 - Next: inspect the dedicated registry test and full-suite CI; retain manual review and do not enable new retrieval.
+
+
+## 2027-01-01 UTC — scope correction after PR review
+
+- PR #65 review identified that the Huangpu notice at https://www.hp.gov.cn/tzcy/tdjy/content/post_11147873.html concerns an M1 industrial parcel, while `config/land_official_sources.json` is explicitly the seven-city residential-land monitoring directory.
+- Removed the industrial notice from the residential source registry; the Guangzhou listing-index adapter remains unchanged. Added a regression asserting the industrial URL is absent from the residential registry.
+- PR #65 original head CI: `newsroom-os-ci` run 774 (ID `53112862775`) passed its configured smoke/Astra steps; that pass does not validate the now-corrected commit or dedicated source registry tests.
+- Correction commits: config `24701ac8d43c2caa092587fd9f8f72e4eda021a1`; test `77af605b94f2fbf98a5f303b5804de10c8f58dbd`. The delivery record update follows.
+- No new source crawler, live retrieval, or publication permission was enabled. Await the corrected PR's CI before acceptance.
