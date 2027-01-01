@@ -8,7 +8,7 @@ and archived through the operator-authorized official-document workflow.
 - Requires fund code, explicit reporting period, HTTPS source URL and 1–500 metric records.
 - Each metric preserves its original string value, unit, exact quotation, source URL and SHA-256 of the complete archived bytes.
 - A quotation must occur verbatim in the archived JSON text. Numeric JSON values are rejected so the parser cannot silently coerce units or infer a financial value.
-- Version status is scoped to fund code + reporting period + source URL + metric: new, unchanged or revised.
+- Version status is scoped to fund code + reporting period + source URL + metric: new, unchanged or revised. Prior records must be supplied oldest-to-newest; comparison uses the latest matching metric fingerprint, so a return to an older value is still marked revised.
 - All records remain review-required and publication-unauthorized.
 
 ## Security and limitations
