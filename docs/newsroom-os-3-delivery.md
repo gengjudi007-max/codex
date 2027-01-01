@@ -175,3 +175,14 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+
+## 2027-01-01 UTC — Guangzhou active notice reference
+
+- Added the official Huangpu District government notice at https://www.hp.gov.cn/tzcy/tdjy/content/post_11147873.html to the Guangzhou research source directory. The notice records a land listing window from 2027-01-01 through 2027-01-13; it is a notice reference only, not a new crawler endpoint.
+- The registry explicitly keeps the reference non-automated and not live-verified. Existing Guangzhou index adapter and retrieval authorization remain unchanged.
+- Added a regression test asserting the notice remains review-only and cannot enable automated discovery.
+- Fixed base: 11b5828082da4e4c519a3c423ca512fd0eafb19c. Branch: eng/codex/guangzhou-active-notice-reference-20270101.
+- Config commit: 7eed824f8b2d57b2f95a35ccea96d655c774576e. Test commit: d7535c52ca1435693df2c1bfb8b32063beee5db3.
+- CI: pending; no test pass is claimed until Actions completes.
+- Next: inspect the dedicated registry test and full-suite CI; retain manual review and do not enable new retrieval.
