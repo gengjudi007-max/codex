@@ -47,6 +47,14 @@
           "adapter": "guangzhou",
           "automated_discovery": true,
           "live_verified": false
+        },
+        {
+          "url": "https://www.hp.gov.cn/tzcy/tdjy/content/post_11147873.html",
+          "host": "www.hp.gov.cn",
+          "kind": "notice_reference",
+          "adapter": null,
+          "automated_discovery": false,
+          "live_verified": false
         }
       ]
     },
