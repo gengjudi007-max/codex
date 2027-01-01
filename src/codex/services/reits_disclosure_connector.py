@@ -46,11 +46,14 @@ def parse_reits_disclosure(
     period = document.get("report_period")
     source_url = document.get("source_url")
     items = document.get("items")
+    source_text = document.get("source_text")
     if not isinstance(fund_code, str) or not re.fullmatch(r"[A-Za-z0-9.]{4,20}", fund_code):
         raise ValueError("Invalid REIT fund code")
     if not isinstance(period, str) or not re.fullmatch(r"20\d{2}(?:Q[1-4]|H[12]|FY)", period):
         raise ValueError("Invalid explicit reporting period")
     validate_url(source_url)
+    if not isinstance(source_text, str) or not source_text.strip() or len(source_text) > 100_000:
+        raise ValueError("Missing or oversized extracted source text")
     if not isinstance(items, list) or not 1 <= len(items) <= MAX_METRICS:
         raise ValueError("Invalid REIT metric count")
 
@@ -83,8 +86,8 @@ def parse_reits_disclosure(
             raise ValueError("Metric, value, unit and quotation must be non-empty strings")
         if len(metric) > 160 or len(value) > 160 or len(unit) > 80 or len(quote) > 2000:
             raise ValueError("REIT metric field exceeds its size budget")
-        if quote not in text:
-            raise ValueError("Metric quotation is not present in the archived source")
+        if quote not in source_text:
+            raise ValueError("Metric quotation is not present in the archived source text")
         identity = metric.strip()
         if identity in seen:
             raise ValueError("Duplicate metric requires separate human reconciliation")
