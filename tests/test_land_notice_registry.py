@@ -61,3 +61,36 @@ class LandRegistryTests(unittest.TestCase):
             with self.subTest(patch=patch), self.assertRaises(ValueError):
                 self.registry.ingest({**notice, **patch})
         self.assertEqual(self.registry.history("北京", "TEST-001"), [])
+
+    def test_distinct_source_versions_with_identical_notice_do_not_create_false_change(self):
+        fields = {"public_facilities": "无偿移交", "sales_conditions": "现房销售"}
+        first = self.notice("2026-10-01", fields)
+        self.assertTrue(self.registry.ingest(first)["inserted"])
+
+        # A second official document has different raw bytes and URL, but the
+        # same parcel/date/event/structured facts. Keep both evidence versions
+        # without generating a false parcel-condition change.
+        body = b"second official page copy; same structured notice"
+        archived = self.queue.store_official_document("land", {
+            "url": "https://www.gov.cn/second-copy",
+            "raw_sha256": hashlib.sha256(body).hexdigest(),
+            "text": body.decode(), "date": "2026-10-01",
+            "retrieved_at": "2026-10-02T00:00:00Z", "mime_type": "text/plain",
+        })
+        duplicate = {**first, "evidence_digest": archived["digest"]}
+        self.assertTrue(self.registry.ingest(duplicate)["inserted"])
+
+        history = self.registry.history("北京", "TEST-001")
+        self.assertEqual(len(history), 2)
+        self.assertEqual({row["evidence_digest"] for row in history},
+                         {first["evidence_digest"], archived["digest"]})
+        self.assertEqual(self.registry.compare("北京", "TEST-001")["comparisons"], [])
+
+        revised = self.notice("2026-11-01", {
+            "public_facilities": "代建及回购", "sales_conditions": "现房销售"}, "条件变更")
+        self.assertTrue(self.registry.ingest(revised)["inserted"])
+        comparisons = self.registry.compare("北京", "TEST-001")["comparisons"]
+        self.assertEqual(len(comparisons), 1)
+        self.assertEqual(comparisons[0]["changes"]["public_facilities"],
+                         {"before": "无偿移交", "after": "代建及回购"})
+        self.assertEqual(comparisons[0]["status"], "candidate_changes")
