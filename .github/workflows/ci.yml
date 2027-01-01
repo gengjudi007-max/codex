@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, upgrade/newsroom-os-3-astra]
+    branches: [main, upgrade/newsroom-os-3-astra, 'eng/codex/**']
   pull_request:
     branches: [main, upgrade/newsroom-os-3-astra]
 
