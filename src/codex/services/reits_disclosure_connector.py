@@ -25,8 +25,9 @@ def parse_reits_disclosure(
 
     Expected JSON fields: fund_code, report_period, source_url, items.
     Each item requires metric, value, unit and an exact quote occurring in the
-    decoded archived JSON. Values and units must be strings; no calculations or
-    unit conversions are attempted.
+    decoded archived JSON. Prior records are supplied oldest-to-newest so the
+    last matching metric is the comparison baseline. Values and units must be
+    strings; no calculations or unit conversions are attempted.
     """
     if not isinstance(archived_bytes, bytes) or not archived_bytes:
         raise ValueError("Archived document must be non-empty bytes")
@@ -53,7 +54,7 @@ def parse_reits_disclosure(
     if not isinstance(items, list) or not 1 <= len(items) <= MAX_METRICS:
         raise ValueError("Invalid REIT metric count")
 
-    history_by_metric: dict[str, set[str]] = {}
+    history_by_metric: dict[str, str] = {}
     if not isinstance(prior_versions, Sequence) or isinstance(prior_versions, (str, bytes)):
         raise ValueError("Prior versions must be a sequence")
     for previous in prior_versions:
@@ -68,7 +69,7 @@ def parse_reits_disclosure(
             raise ValueError("Invalid prior document fingerprint")
         if not isinstance(old_metric, str) or not old_metric.strip():
             raise ValueError("Invalid prior metric identity")
-        history_by_metric.setdefault(old_metric.strip(), set()).add(old_digest)
+        history_by_metric[old_metric.strip()] = old_digest
 
     seen = set()
     records = []
@@ -88,9 +89,9 @@ def parse_reits_disclosure(
         if identity in seen:
             raise ValueError("Duplicate metric requires separate human reconciliation")
         seen.add(identity)
-        prior_digests = history_by_metric.get(identity, set())
-        version_status = "new" if not prior_digests else (
-            "unchanged" if digest in prior_digests else "revised"
+        prior_digest = history_by_metric.get(identity)
+        version_status = "new" if prior_digest is None else (
+            "unchanged" if digest == prior_digest else "revised"
         )
         records.append({
             "fund_code": fund_code,
