@@ -55,7 +55,10 @@ def load_land_source_registry(path: str | Path | None = None) -> dict:
                 is_ip = False
             if (parsed.scheme != "https" or parsed.hostname != host or is_ip
                     or parsed.username is not None or parsed.password is not None
-                    or parsed.port not in (None, 443) or parsed.query or parsed.fragment
+                    or parsed.port not in (None, 443) or parsed.fragment
+                    or (parsed.query and (source.get("kind") != "notice_reference"
+                                          or source.get("adapter") is not None
+                                          or source.get("automated_discovery") is not False))
                     or not parsed.path.startswith("/") or "\\" in url_text
                     or any(ord(char) < 32 for char in url_text)):
                 raise ValueError("Source must be a canonical HTTPS URL on its declared host")

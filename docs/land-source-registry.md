@@ -10,14 +10,21 @@
 - `adapter` and `automated_discovery`: only Guangzhou and Xi'an map to the bounded discovery adapters already implemented in `land_discovery.py`.
 - `live_verified` and top-level `live_connectivity_verified` remain false until an authorized run actually retrieves and validates the official endpoint.
 
-The loader `codex.services.land_source_registry.load_land_source_registry()` validates the seven-city set, URL scheme/host consistency, duplicate URLs, source kinds and adapter-to-city mapping. It performs no network requests and does not authorize retrieval. Actual fetches must continue through the existing gateway and explicit authorization path.
+The loader `codex.services.land_source_registry.load_land_source_registry()` validates the seven-city set, URL scheme/host consistency, duplicate URLs, source kinds and adapter-to-city mapping. Query strings are permitted only on non-fetchable `notice_reference` records with no adapter and automated discovery disabled, so exact official detail-page references can be retained without broadening crawler permissions. Listing indexes and every automated source remain query-free. It performs no network requests and does not authorize retrieval. Actual fetches must continue through the existing gateway and explicit authorization path.
 
 ## Known coverage gaps
 
 Beijing, Shanghai, Shenzhen and Hangzhou entries are research references only. Chengdu's public procurement portal is a candidate, not a verified land-notice index. The Guangzhou and Xi'an adapters have offline regression coverage, but this registry does not claim current live reachability, complete 30-day coverage, or comprehensive listing discovery in any city.
 
-Source URLs are sourced from the repository delivery checklist and must be rechecked against the issuing authority before enabling new crawlers.
+### Hangzhou official transaction-system reference (2027-01-01)
 
+The Zhejiang provincial land-use-rights transaction system publishes Hangzhou municipal land-transfer notices. The registry includes one currently indexed Hangzhou notice as a `notice_reference` only:
+- 杭规划资源告〔2026〕R035号, 杭政储出〔2026〕116号 (上城区牛田单元R2-01地块).
+- Source: https://www.zjzrzyjy.com/landView/public-message/news-detail?detailId=2133449512147091456&type=true
+
+This is a specific official notice, not a listing-index endpoint. No Hangzhou crawler or live-connectivity claim is enabled by this entry.
+
+Source URLs are research references and must be rechecked against the issuing authority before enabling new crawlers.
 
 ## Operator CLI
 
