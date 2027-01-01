@@ -34,6 +34,14 @@
           "adapter": null,
           "automated_discovery": false,
           "live_verified": false
+        },
+        {
+          "url": "https://biz.ghzyj.sh.gov.cn/shtdsc/wz/qtgg/40D2D3D55467E5E51E8F925372602EFB.jhtml",
+          "host": "biz.ghzyj.sh.gov.cn",
+          "kind": "notice_reference",
+          "adapter": null,
+          "automated_discovery": false,
+          "live_verified": false
         }
       ]
     },
