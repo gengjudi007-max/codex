@@ -67,5 +67,21 @@ class PolicyNoticeParserTests(unittest.TestCase):
             parse_policy_notice("x" * 100001, URL, DIGEST)
 
 
+    def test_equivalent_date_formats_are_normalized_without_losing_exact_quotes(self):
+        text = TEXT + "\n发布时间：2026-12-31\n生效日期：2027年2月1日"
+        result = parse_policy_notice(text, URL, DIGEST)
+        self.assertEqual(result["status"], "candidate")
+        self.assertEqual(result["notice"]["publication_date"], "2026-12-31")
+        self.assertEqual(result["notice"]["effective_date"], "2027-02-01")
+        self.assertEqual(result["quotes"]["publication_date"], [
+            "发布日期：2026年12月31日",
+            "发布时间：2026-12-31",
+        ])
+        self.assertEqual(result["quotes"]["effective_date"], [
+            "施行日期：2027-02-01",
+            "生效日期：2027年2月1日",
+        ])
+
+
 if __name__ == "__main__":
     unittest.main()
