@@ -171,3 +171,6 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 
 - CI follow-up (2027-01-01 UTC): push-triggered `newsroom-os-ci` run #873 (ID `53187676252`) was queued for head `74a1a9a650b7434fa768b76feb5768646d804694`; its job is still queued and no test conclusion or failure log is available. The source-registry dedicated test has not yet been confirmed by CI. Do not mark PR #75 accepted.
+
+
+- CI follow-up (2027-01-01 UTC): the run for the current documentation head `d01b5ee60e972739ff575267bcfe152423ca3815` is `newsroom-os-ci` #874 (ID `53187727136`), status `in_progress`. Checkout and Python setup passed; dependency installation is running; smoke and Astra regression steps have not started. No failure log is available. Dedicated source-registry pytest remains unverified.
