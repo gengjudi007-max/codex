@@ -21,6 +21,14 @@
           "adapter": null,
           "automated_discovery": false,
           "live_verified": false
+        },
+        {
+          "url": "https://ggzyfw.beijing.gov.cn/zpgcrgg/20261229/5856391.html",
+          "host": "ggzyfw.beijing.gov.cn",
+          "kind": "notice_reference",
+          "adapter": null,
+          "automated_discovery": false,
+          "live_verified": false
         }
       ]
     },
