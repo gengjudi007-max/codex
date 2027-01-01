@@ -74,6 +74,19 @@ class LandSourceRegistryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             list_land_sources("南京")
 
+    def test_guangzhou_industrial_notice_is_reference_only_not_a_residential_feed(self):
+        registry = load_land_source_registry()
+        guangzhou = next(item for item in registry["cities"] if item["city"] == "广州")
+        source = next(
+            source for source in guangzhou["sources"]
+            if source["url"].endswith("/post_11163129.html")
+        )
+        self.assertEqual(source["host"], "www.conghua.gov.cn")
+        self.assertEqual(source["kind"], "notice_reference")
+        self.assertIsNone(source["adapter"])
+        self.assertFalse(source["automated_discovery"])
+        self.assertFalse(source["live_verified"])
+
 
 if __name__ == "__main__":
     unittest.main()
