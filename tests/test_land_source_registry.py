@@ -75,5 +75,16 @@ class LandSourceRegistryTests(unittest.TestCase):
             list_land_sources("南京")
 
 
+    def test_industrial_notice_is_not_in_residential_registry(self):
+        registry = load_land_source_registry()
+        guangzhou = next(item for item in registry["cities"] if item["city"] == "广州")
+        urls = {source["url"] for source in guangzhou["sources"]}
+        self.assertNotIn(
+            "https://www.hp.gov.cn/tzcy/tdjy/content/post_11147873.html",
+            urls,
+        )
+        self.assertTrue(any(source["adapter"] == "guangzhou" for source in guangzhou["sources"]))
+
+
 if __name__ == "__main__":
     unittest.main()
