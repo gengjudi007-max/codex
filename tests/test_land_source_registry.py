@@ -74,6 +74,27 @@ class LandSourceRegistryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             list_land_sources("南京")
 
+    def test_query_parameters_are_allowed_only_for_non_fetchable_notice_references(self):
+        registry = load_land_source_registry()
+        hangzhou = next(item for item in registry["cities"] if item["city"] == "杭州")
+        hangzhou["sources"].append({
+            "url": "https://www.zjzrzyjy.com/landView/public-message/news-detail?detailId=2133449512147091456&type=true",
+            "host": "www.zjzrzyjy.com",
+            "kind": "notice_reference",
+            "adapter": None,
+            "automated_discovery": False,
+            "live_verified": False,
+        })
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "registry.json"
+            path.write_text(json.dumps(registry), encoding="utf-8")
+            self.assertFalse(load_land_source_registry(path)["live_connectivity_verified"])
+            registry["cities"][2]["sources"][0]["url"] += "?page=2"
+            registry["cities"][2]["sources"][0]["automated_discovery"] = True
+            path.write_text(json.dumps(registry), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_land_source_registry(path)
+
 
 if __name__ == "__main__":
     unittest.main()
