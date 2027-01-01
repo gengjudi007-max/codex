@@ -78,6 +78,15 @@ class ReitsDisclosureParserTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_reits_disclosure(raw)
 
+    def test_rejects_missing_separate_source_text(self):
+        payload = {
+            "fund_code": "508001", "report_period": "2026Q3", "source_url": URL,
+            "items": [{"metric": "出租率", "value": "92.5", "unit": "%", "quote": "出租率：92.5%"}],
+        }
+        raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        with self.assertRaises(ValueError):
+            parse_reits_disclosure(raw)
+
     def test_rejects_duplicate_metrics(self):
         item = {"metric": "出租率", "value": "92.5", "unit": "%", "quote": "出租率：92.5%"}
         with self.assertRaises(ValueError):
