@@ -61,3 +61,17 @@ class LandRegistryTests(unittest.TestCase):
             with self.subTest(patch=patch), self.assertRaises(ValueError):
                 self.registry.ingest({**notice, **patch})
         self.assertEqual(self.registry.history("北京", "TEST-001"), [])
+
+    def test_ambiguous_same_day_versions_do_not_create_adjacent_day_false_changes(self):
+        # Two distinct structured notices on the same date have no trusted
+        # within-day ordering. Neither adjacent-day comparison may infer a
+        # condition change from that ambiguous sequence.
+        self.registry.ingest(self.notice("2026-10-01", {"far": "2.5"}))
+        self.registry.ingest(self.notice("2026-10-02", {"far": "2.6"}))
+        self.registry.ingest(self.notice("2026-10-02", {"far": "2.7"}))
+        self.registry.ingest(self.notice("2026-10-03", {"far": "2.8"}))
+
+        comparisons = self.registry.compare("北京", "TEST-001")["comparisons"]
+        self.assertEqual(len(comparisons), 3)
+        self.assertTrue(all(item["status"] == "same_day_order_unknown" for item in comparisons))
+        self.assertTrue(all(item["changes"] == {} for item in comparisons))

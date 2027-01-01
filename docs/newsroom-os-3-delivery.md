@@ -175,3 +175,13 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+
+## 2027-01-01 UTC — same-day land chronology regression
+
+- Fixed base: `11b5828082da4e4c519a3c423ca512fd0eafb19c`; independent branch: `eng/codex/land-same-day-ambiguity-20270101`.
+- Added `test_ambiguous_same_day_versions_do_not_create_adjacent_day_false_changes`: when two distinct notices share a date, comparisons touching that date remain `same_day_order_unknown` with no inferred field changes, including transitions to the prior and following dates.
+- This is a conservative evidence rule: publication dates alone do not establish ordering within a day, so the monitor must not manufacture a chronological condition change.
+- Test file commit: recorded in the independent PR. Await the dedicated land registry test and CI; no local execution is claimed.
+- Current public-source check: Shanghai's official land-market index, crawled 2027-01-01, lists the Pudong C000203 unit 2-04-01 residential parcel (2.14 ha, FAR 2.2) as a 2026-12-23 information-release parcel; Beijing's official listing currently shows the Yizhuang YZ00-0402-0107 R2 parcel published 2026-12-09. These remain published supply/transaction schedules, not completed transactions.
+- Remaining acceptance gaps: seven-city live connector execution, real HTML/PDF multi-parcel fixtures, public-facility and sales-condition extraction with quotations, exchange/policy/REITs live connectors, live model entitlement/API validation, and desktop/API end-to-end release.
