@@ -24,6 +24,7 @@ LABELS = {
     "政策状态": "policy_status",
 }
 REQUIRED = ("title", "issuing_body", "publication_date")
+DATE_FIELDS = {"publication_date", "effective_date"}
 STATUS_TERMS = {
     "废止": "withdrawn",
     "失效": "withdrawn",
@@ -62,10 +63,16 @@ def parse_policy_notice(text: str, source_url: str, evidence_digest: str) -> dic
         if not match:
             continue
         label, value = match.groups()
-        if not value:
-            issues.append("empty:" + LABELS[label])
-            continue
         key = LABELS[label]
+        if not value:
+            issues.append("empty:" + key)
+            continue
+        if key in DATE_FIELDS:
+            try:
+                value = _iso_date(value)
+            except ValueError:
+                issues.append("invalid:" + key)
+                continue
         if key in fields and fields[key] != value:
             conflicts.add(key)
         else:
@@ -76,15 +83,6 @@ def parse_policy_notice(text: str, source_url: str, evidence_digest: str) -> dic
         fields.pop(key, None)
         quote_lines.pop(key, None)
         issues.append("conflicting:" + key)
-
-    for key in ("publication_date", "effective_date"):
-        if key in fields:
-            try:
-                fields[key] = _iso_date(fields[key])
-            except ValueError:
-                fields.pop(key)
-                quote_lines.pop(key, None)
-                issues.append("invalid:" + key)
 
     status = fields.get("policy_status")
     if status:

@@ -199,3 +199,14 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - Change: retain every exact quotation for repeated equivalent policy metadata labels; keep single-quotation output scalar, repeated quotations ordered as a list, and conflicting values review-required.
 - Prior baseline evidence: PR #55 head `951ae187be1226aabc25a1da8e8ba75ef12826b4`, Actions run #696 succeeded; its dedicated policy parser step passed. This PR adds a regression and its own CI is pending; no local execution is claimed.
 - Live policy retrieval, persistent policy history and legal-effect determination remain unverified. No publication authorization, merge, deployment or main-branch mutation.
+
+
+## 2027-01-01 UTC — policy date normalization regression
+
+- Follow-up branch: `eng/codex/policy-date-normalization-20270101`; fixed base is policy quotation-preservation PR #56 head `279d33e1c80ddea8d4cf357e85f950e174c843c6`. This is a dependent policy-module follow-up, not a change to the integration branch or main.
+- Normalized explicitly labelled publication/effective dates before duplicate-field conflict comparison. ISO and Chinese date forms representing the same calendar date now remain one normalized fact while all exact original label lines are retained as quotations.
+- Code commit: `64f5d39a9373f838f513ace827bd0cbf4f5f0f9f`; regression test commit: `0c8499c8d8727ff09f6cbb5ec7c3033715f0480e`; documentation commit: `edba18566b74138850e43f2dbda8faaaab3c46e9`.
+- Added a regression asserting equivalently represented publication/effective dates are accepted, normalized and quoted verbatim. Existing genuinely conflicting or invalid dates remain review-required.
+- Validation: awaiting this branch's GitHub Actions. No local checkout or pytest execution is claimed. Required dedicated command: `python -m pytest tests/test_policy_notice_connector.py -q`; full Python 3.9/3.12 CI remains required.
+- Scope and safety: parser still consumes archived text only, validates official URL allowlist, retains evidence digest, and never authorizes publication. No live policy retrieval, persistent cross-document policy history, legal-effect determination, merge, deployment, credentials or private data upload.
+- Next: verify dedicated and full CI; then integrate policy version history through the existing project-scoped evidence archive and research queue.
