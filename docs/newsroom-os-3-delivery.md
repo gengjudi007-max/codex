@@ -183,7 +183,9 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - Independent PR: #64, branch `eng/codex/land-parser-facility-aliases-20270101`.
 - Added explicit aliases for public-facility fields (`配建设施`, `公共配套设施`, `公共服务设施`) and housing-sales conditions (`销售方式`, `住房销售方式`, `销售要求`). Original labels/quotations are preserved; conflicting aliases remain review-required.
 - Added regression tests for exact quote preservation and conflicting facility values.
-- Commits: parser `5e98c2b88d888f7a25f977e2b3fe1515edcd39aa`; tests `95a39e9b2b44f9fb65e0c5eb1a30a165e14d0008`; checkpoint `e57cdec1d93011ac304475ddf26f2138301cfac7`.
+- Commits: parser `5e98c2b88d888f7a25f977e2b3fe1515edcd39aa`; tests `523d7996dc794a6b48e8073c3ed4aeb652ab9740`; checkpoint `e57cdec1d93011ac304475ddf26f2138301cfac7`.
 - CI: latest test commit Actions not yet listed at checkpoint time; no pass is claimed. Required command: `python -m pytest tests/test_land_notice_parser.py -q`.
 - Limits: explicit label normalization only; no real HTML/PDF extraction, live data connection, or publication authorization.
 - Next: confirm PR #64 dedicated tests and CI, then integrate parser with archived HTML review records only under the existing evidence and human-review gates.
+
+- Follow-up: corrected the conflict-test fixture to contain a real line break (rather than a literal backslash sequence); test commit `523d7996dc794a6b48e8073c3ed4aeb652ab9740`. CI still pending.
