@@ -18,6 +18,13 @@ Beijing, Shanghai, Shenzhen and Hangzhou entries are research references only. C
 
 Source URLs are sourced from the repository delivery checklist and must be rechecked against the issuing authority before enabling new crawlers.
 
+## Shanghai official reference added 2027-01-01
+
+Added the Shanghai Land Market official notice page for “上海市2026年拟出让住宅用地清单信息公示和出让预告（十四）”, dated 2026-12-23:
+
+https://biz.ghzyj.sh.gov.cn/shtdsc/wz/qtgg/40D2D3D55467E5E51E8F925372602EFB.jhtml
+
+This is a `notice_reference` only. It is not a listing index, does not enable automated discovery, and is not marked live-verified by the application. The public page describes the Pudong C000203 unit 2-04-01 ordinary commodity-housing parcel (2.14 hectares, FAR 2.2) and says transaction activities are planned for late January 2027; the official transfer notice remains authoritative for final conditions and timing.
 
 ## Operator CLI
 
