@@ -113,7 +113,7 @@ class LandParserTests(unittest.TestCase):
         self.assertEqual(result["quotes"]["sales_conditions"], "商品住房销售条件：现房销售")
 
     def test_conflicting_facility_aliases_require_review(self):
-        text = TEXT + "\\n配建设施：社区服务中心无偿移交"
+        text = TEXT + "\n配建设施：社区服务中心无偿移交"
         result = parse_land_notice(text, "c" * 64)
         self.assertEqual(result["status"], "review_required")
         self.assertIn("conflicting:public_facilities", result["issues"])
