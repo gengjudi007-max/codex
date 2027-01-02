@@ -175,3 +175,16 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+
+## 2027-01-02 UTC — seven-city source registry safety regression
+
+- Added tests/test_land_source_registry.py to verify exact seven-city coverage, local-only listing behavior, explicit unverified/live and publication flags, supported adapter assignments, city filtering, duplicate-source rejection and fail-closed URL validation (HTTP, IP literal, userinfo, query, fragment and host mismatch).
+- Added .github/workflows/land-source-registry.yml, running the dedicated suite on Python 3.9 and 3.12 with read-only repository permissions.
+- Test commit: 1be7c18de95d4938621727ce69283f43aa4b6968 on isolated branch eng/codex/land-source-registry-validation, fixed base 11b5828082da4e4c519a3c423ca512fd0eafb19c.
+- CI status: pending at commit time; do not claim tests passed until the dedicated workflow completes.
+- Scope limitation: registry validation does not verify live reachability, add new city adapters, or authorize source retrieval. Chengdu remains a candidate portal only. No production merge or deployment.
+- Next: validate dedicated CI; integrate only after independent PR review. Continue official-source endpoint verification and keep live connection flags false until actually tested.
+
+
+- Correction to the source-registry entry above: the first test commit was superseded after review to preserve all six pre-existing registry tests and add fail-closed URL cases. Current test/code commit is ca7017e0248666a3493979bd7736a049290d0e3a; PR #81 head is this SHA. Current dedicated Actions runs #4 and #5 are in progress/queued (Python 3.9/3.12); Newsroom CI #981/#982 is in progress. Do not mark this module passed until the dedicated runs complete. PR #80 current head fe37b2dfd4cc19e21c6d676ec2e97164af17e9c4 has dedicated run #31 and Newsroom CI #976 successful. PR #8 fixed baseline remains 11b5828082da4e4c519a3c423ca512fd0eafb19c; CI #339 and #383 successful.
