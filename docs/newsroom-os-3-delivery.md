@@ -206,3 +206,12 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - Public-source check on 2027-01-02: Guangzhou Huangpu official notice remains active for online bidding 2027-01-01 to 2027-01-13; Xi'an notice 26 listing found only via a third-party mirror in this search and is not accepted as official-source verification; Beijing official public listing page was checked. Other city results are not promoted to verified new listings without official originals.
 - Next: inspect fresh CI for the test commit; preserve the fixed PR #8 base and do not merge. Continue with a substantive connector module only after source authorization and independent execution availability are verified.
 - Live seven-city automated retrieval, live model/API entitlement, desktop end-to-end installation and production recovery remain unverified.
+
+
+## 2027-01-02 UTC — duplicate land-use alias review guard
+
+- Re-read integration baseline and Draft PR #8: integration branch head remains `11b5828082da4e4c519a3c423ca512fd0eafb19c`; PR #8 remains open and Draft. The PR #80 land-table task is isolated on `eng/codex/land-table-use-header`, fixed to that baseline.
+- Verified PR #80 head `32956f899669d95a8f63eb03b3c3854f633d7820`: dedicated Land table use regression run #11 (ID `53271855337`) passed on Python 3.9 and 3.12; Newsroom CI run #956 (ID `53271855340`) passed smoke and configured Astra regression steps. These runs do not validate later commits.
+- Added an explicit assertion that identical duplicate semantic land-use headers are surfaced as `ambiguous_header:land_use` and remain `review_required`; they cannot be silently treated as a clean normalized field. Test commit: `7ef65d3d124310b1e1bebd805ec4b6e81d8fac89`.
+- New CI for the test commit is pending. No local test execution is claimed. No PR merge, main-branch change, live source access, model API invocation, or production deployment.
+- Next: verify fresh focused Python 3.9/3.12 CI for the new test commit; then review the land-use parser diff and decide whether to integrate. Continue with the next independently testable business module only after its authorized source/gateway boundary is established.
