@@ -14,7 +14,7 @@ from pathlib import Path
 
 EVENT_TYPES = frozenset({"挂牌", "条件变更", "成交", "流拍", "中止", "撤回", "终止", "恢复出让"})
 FIELDS = ("status", "starting_price", "transaction_price", "land_area", "floor_area",
-          "far", "public_facilities", "sales_conditions", "buyer", "transaction_date")
+          "far", "public_facilities", "sales_conditions", "land_use", "buyer", "transaction_date")
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS land_notice_versions (
     digest TEXT PRIMARY KEY, city TEXT NOT NULL, parcel_id TEXT NOT NULL,
