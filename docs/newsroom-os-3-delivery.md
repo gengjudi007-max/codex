@@ -175,3 +175,12 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+
+## 2027-01-01 UTC — explicit land-use evidence classifier
+
+- Added `classify_explicit_land_use` as a conservative, review-only helper. It reads only source-labelled `土地用途`/`用地性质`/`规划用途` lines, returns the exact matching source line as evidence, and distinguishes residential, industrial and commercial use. Conflicting labels and missing explicit labels remain unknown/review-required; it never authorizes publication.
+- Added six offline regressions: M1/M2 remain industrial, explicit ordinary commodity housing is residential, B1/B2/B3 commercial use is not residential, conflicting labels require review, unlabelled project prose is not sufficient, and non-text input is rejected.
+- Commits: implementation `425d5d1c1ba72d5adeda94ec7ac98e83558ef77d`; tests `bbb792715e7a18cb8a8f563866f259af79b65816`.
+- Branch: `eng/codex/explicit-land-use-classifier`; fixed base: `11b5828082da4e4c519a3c423ca512fd0eafb19c`. No local execution is claimed. Awaiting PR CI and review; helper is not yet wired into the production land-monitor pipeline.
+- Next: run the dedicated classifier tests in CI, review integration with archived notice parsing, then add source-specific archived HTML fixtures. Live seven-city endpoints and model/API entitlement remain unverified. No merge to main, production deployment or publication.
