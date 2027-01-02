@@ -110,5 +110,23 @@ class LandNoticeTableParserTests(unittest.TestCase):
         self.assertIn("conflicting:land_use", item["issues"])
         self.assertEqual(item["status"], "review_required")
 
+
+    def test_land_property_alias_is_normalized_with_original_row_evidence(self):
+        html = (
+            "<table><tr><th>宗地编号</th><th>土地性质</th></tr>"
+            "<tr><td>A-5</td><td>二类居住用地（R2）</td></tr></table>"
+        ).encode("utf-8")
+        digest = hashlib.sha256(html).hexdigest()
+        result = parse_archived_land_notice_tables(
+            html, expected_sha256=digest,
+            source_url="https://ghzyj.gz.gov.cn/notice.html",
+            city="广州", notice_date="2026-12-20", event_type="挂牌",
+        )
+        item = result["parcels"][0]
+        self.assertEqual(item["notice"]["fields"]["land_use"], "二类居住用地（R2）")
+        self.assertEqual(item["row_evidence"]["土地性质"], "二类居住用地（R2）")
+        self.assertEqual(item["status"], "review_required")
+        self.assertFalse(item["publication_authorized"])
+
 if __name__ == "__main__":
     unittest.main()
