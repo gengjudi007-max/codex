@@ -185,3 +185,6 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - CI status: pending at commit time; do not claim tests passed until the dedicated workflow completes.
 - Scope limitation: registry validation does not verify live reachability, add new city adapters, or authorize source retrieval. Chengdu remains a candidate portal only. No production merge or deployment.
 - Next: validate dedicated CI; integrate only after independent PR review. Continue official-source endpoint verification and keep live connection flags false until actually tested.
+
+
+- Correction to the source-registry entry above: the first test commit was superseded after review to preserve all six pre-existing registry tests and add fail-closed URL cases. Current test/code commit is ca7017e0248666a3493979bd7736a049290d0e3a; PR #81 head is this SHA. Current dedicated Actions runs #4 and #5 are in progress/queued (Python 3.9/3.12); Newsroom CI #981/#982 is in progress. Do not mark this module passed until the dedicated runs complete. PR #80 current head fe37b2dfd4cc19e21c6d676ec2e97164af17e9c4 has dedicated run #31 and Newsroom CI #976 successful. PR #8 fixed baseline remains 11b5828082da4e4c519a3c423ca512fd0eafb19c; CI #339 and #383 successful.
