@@ -104,13 +104,13 @@ class LandParserTests(unittest.TestCase):
 
 
     def test_explicit_land_use_aliases_preserve_exact_evidence(self):
-        result = parse_land_notice(TEXT + "\\n土地用途：一类工业用地（M1）", "b" * 64)
+        result = parse_land_notice(TEXT + "\n土地用途：一类工业用地（M1）", "b" * 64)
         self.assertEqual(result["notice"]["fields"]["land_use"], "一类工业用地（M1）")
         self.assertEqual(result["quotes"]["land_use"], "土地用途：一类工业用地（M1）")
         self.assertEqual(result["status"], "candidate")
 
     def test_conflicting_land_use_aliases_require_review(self):
-        result = parse_land_notice(TEXT + "\\n土地用途：二类工业用地（M2）\\n用地性质：二类居住用地（R2）", "c" * 64)
+        result = parse_land_notice(TEXT + "\n土地用途：二类工业用地（M2）\n用地性质：二类居住用地（R2）", "c" * 64)
         self.assertIn("conflicting:land_use", result["issues"])
         self.assertNotIn("land_use", result["notice"]["fields"])
         self.assertEqual(result["status"], "review_required")
