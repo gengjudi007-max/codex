@@ -184,3 +184,5 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - Commits: implementation `425d5d1c1ba72d5adeda94ec7ac98e83558ef77d`; tests `bbb792715e7a18cb8a8f563866f259af79b65816`.
 - Branch: `eng/codex/explicit-land-use-classifier`; fixed base: `11b5828082da4e4c519a3c423ca512fd0eafb19c`. No local execution is claimed. Awaiting PR CI and review; helper is not yet wired into the production land-monitor pipeline.
 - Next: run the dedicated classifier tests in CI, review integration with archived notice parsing, then add source-specific archived HTML fixtures. Live seven-city endpoints and model/API entitlement remain unverified. No merge to main, production deployment or publication.
+
+- Follow-up parser edge-case fix: recognize standardized suffixed codes such as R2-1/M2-1 and compound B1/B2/B3 codes using alphanumeric boundaries; added three corresponding offline regressions. Fix commits: parser `155b599afcd095bd8361ce47ed03a1e5caec2816`, tests `821491ffc50228587a3c1532b59623e2c2929fbf`. Latest CI must validate this revised head.
