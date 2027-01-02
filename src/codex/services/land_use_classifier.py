@@ -9,9 +9,9 @@ import re
 
 _LABEL = re.compile(r"^\s*(?:土地用途|用地性质|规划用途)\s*[:：|]\s*(?P<value>.+?)\s*$")
 _PATTERNS = {
-    "residential": re.compile(r"普通商品房|住宅用地|居住用地|(?:^|[（(\s])R[12](?:[）)\s]|$)", re.I),
-    "industrial": re.compile(r"工业用地|(?:^|[（(\s])M[123](?:[）)\s]|$)", re.I),
-    "commercial": re.compile(r"商业用地|商务用地|商业服务业设施用地|娱乐康体用地|(?:^|[（(\s])B[123](?:[）)\s]|$)", re.I),
+    "residential": re.compile(r"普通商品房|住宅用地|居住用地|(?<![A-Z0-9])R[12](?![A-Z0-9])", re.I),
+    "industrial": re.compile(r"工业用地|(?<![A-Z0-9])M[123](?![A-Z0-9])", re.I),
+    "commercial": re.compile(r"商业用地|商务用地|商业服务业设施用地|娱乐康体用地|(?<![A-Z0-9])B[123](?![A-Z0-9])", re.I),
 }
 
 
