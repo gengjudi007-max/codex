@@ -178,3 +178,11 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 
 - 2027-01-01 UTC: added explicit land-use field extraction for the labelled forms “土地用途”, “用地性质” and “土地性质”. Exact source-line quotations are retained; conflicting aliases remove the normalized field and force review. Added regressions for industrial-use extraction and conflicting M1/M2 versus R2 wording. This is evidence extraction only, not a land-use classifier or live connector. Fixed base: 11b5828082da4e4c519a3c423ca512fd0eafb19c. Code commit: 8e10556f7383e775be0c940bfb99cd3e523d3b84; test commit: a1c9e4a5f819301fd53204e28089d92241fa455a. Dedicated/full CI pending; no local execution is claimed. Next: wire the extracted field into the separately reviewed classifier/monitor path only after checking its current integration status; validate with official archived HTML/PDF fixtures. Seven-city live connectivity, live model API and desktop end-to-end acceptance remain open.
+
+
+## 2027-01-02 UTC — land-use parser regression fixture repair
+
+- Inspected PR #79 Newsroom CI run #925 (run ID 53235520541). Smoke tests passed; the Astra regression step failed in `tests/test_land_notice_parser.py`: two new land-use tests appended literal backslash-n text (`\\\\n`) rather than actual line breaks, so the parser correctly did not recognize the labels. The failure was in the test fixture, not evidence that the parser's explicit-label implementation was broken.
+- Corrected both fixture strings to use Python newline escapes (`\\n`) in test commit `1e4e274b255a91a5b9c50901d2da4a859bcaf3d6`. No parser behavior was changed.
+- Required next validation: rerun the PR's dedicated parser test and full integration CI; do not mark the fix accepted until the new run passes. PR #79 remains Draft and unmerged.
+- Current scope remains offline evidence extraction only. Seven-city live connectivity, complete multi-parcel discovery, live model/API invocation and desktop end-to-end acceptance remain open.
