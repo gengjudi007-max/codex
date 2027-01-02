@@ -25,6 +25,11 @@ class ExplicitLandUseClassifierTests(unittest.TestCase):
         result = classify_explicit_land_use("土地用途：商业/商务/娱乐康体用地（B1/B2/B3）")
         self.assertEqual(result["category"], "commercial")
 
+    def test_land_use_codes_with_suffixes_or_slashes_are_recognized(self):
+        self.assertEqual(classify_explicit_land_use("用地性质：R2-1")["category"], "residential")
+        self.assertEqual(classify_explicit_land_use("土地用途：M2-1")["category"], "industrial")
+        self.assertEqual(classify_explicit_land_use("土地用途：B1/B2/B3")["category"], "commercial")
+
     def test_conflicting_source_labels_require_review(self):
         result = classify_explicit_land_use(
             "土地用途：普通商品房\n用地性质：二类工业用地（M2）"
