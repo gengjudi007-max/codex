@@ -175,3 +175,14 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+ 
+## 2027-01-02 UTC — land-use evidence through archived HTML tables
+
+- Fixed base SHA: `11b5828082da4e4c519a3c423ca512fd0eafb19c`; isolated branch: `eng/codex/land-table-use-header`.
+- Added explicit `土地用途`, `用地性质` and `土地性质` aliases to the conservative land-notice parser and archived HTML table header map. The parser preserves row evidence and exact labelled quotations; contradictory aliases remove the normalized `land_use` value and add a conflict issue. Identical duplicate semantic headers remain review-required under the existing ambiguity policy.
+- Added two offline regressions covering identical explicit M1 labels and contradictory M1/R2 labels. Updated `docs/land-notice-table-parser.md`.
+- Commits: parser `66e8a1e162190759a0f4e2f86c8de36d72aa7bac`; table mapper `897a110b1a6b42c94b95697e71bd0f0feced5877`; tests `9a6b5799f774598a1b30c697f04a927343ce6873`; documentation `dea81776f97ef862ba7405449fb6abf86ad4f147`.
+- Validation: dedicated GitHub Actions run is required. No local test execution is claimed. Baseline integration CI run 921 (ID `53235495230`) passed its Smoke and Astra regression steps, but did not establish that this new dedicated test file ran. The full integration-targeted Python matrix is covered by separate Draft PR #67 and is not yet part of the fixed base.
+- Limitations: offline parser only; no new live source access, no seven-city connector enablement, no model/API call, no publication authorization, merge or deployment.
+- Next: create a focused CI run for `tests/test_land_notice_table_parser.py`; review and resolve any test failures; then integrate land-use evidence with the durable monitor only after explicit archive provenance and review-state semantics are retained.
