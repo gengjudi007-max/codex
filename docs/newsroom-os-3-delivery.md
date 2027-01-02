@@ -175,3 +175,29 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+
+- 2027-01-01 UTC: added explicit land-use field extraction for the labelled forms “土地用途”, “用地性质” and “土地性质”. Exact source-line quotations are retained; conflicting aliases remove the normalized field and force review. Added regressions for industrial-use extraction and conflicting M1/M2 versus R2 wording. This is evidence extraction only, not a land-use classifier or live connector. Fixed base: 11b5828082da4e4c519a3c423ca512fd0eafb19c. Code commit: 8e10556f7383e775be0c940bfb99cd3e523d3b84; test commit: a1c9e4a5f819301fd53204e28089d92241fa455a. Dedicated/full CI pending; no local execution is claimed. Next: wire the extracted field into the separately reviewed classifier/monitor path only after checking its current integration status; validate with official archived HTML/PDF fixtures. Seven-city live connectivity, live model API and desktop end-to-end acceptance remain open.
+
+
+## 2027-01-02 UTC — land-use parser regression fixture repair
+
+- Inspected PR #79 Newsroom CI run #925 (run ID 53235520541). Smoke tests passed; the Astra regression step failed in `tests/test_land_notice_parser.py`: two new land-use tests appended literal backslash-n text (`\\\\n`) rather than actual line breaks, so the parser correctly did not recognize the labels. The failure was in the test fixture, not evidence that the parser's explicit-label implementation was broken.
+- Corrected both fixture strings to use Python newline escapes (`\\n`) in test commit `1e4e274b255a91a5b9c50901d2da4a859bcaf3d6`. No parser behavior was changed.
+- Required next validation: rerun the PR's dedicated parser test and full integration CI; do not mark the fix accepted until the new run passes. PR #79 remains Draft and unmerged.
+- Current scope remains offline evidence extraction only. Seven-city live connectivity, complete multi-parcel discovery, live model/API invocation and desktop end-to-end acceptance remain open.
+
+
+- 2027-01-01 UTC: added a monitor-level regression proving that explicit land-use changes are versioned in parcel history, compared as before/after values, and retain the exact source-line quotation. The test uses the existing injected offline connector; it does not claim live source connectivity. Test commit: 2839ccdc7d23855f86a2265ef01bf1fdf45803da. Required next validation: dedicated land parser and monitor tests plus PR Actions; no local test execution is claimed. PR #79 remains Draft and unmerged.
+
+
+- 2027-01-01 UTC: corrected the newly added monitor regression fixture to use actual Python newline escapes (the initial remote file contained literal backslash-n text). Correction commit: a4e26acbe7c7744d04d830973a0320ff8853e63d. Do not accept the test until the dedicated parser/monitor suite is executed by CI; prior workflow run #931 was still installing dependencies at the last check.
+
+
+## 2027-01-02 UTC — land-use registry persistence fix
+
+- Inspected PR #79 Newsroom CI run #935 (run ID `53248175116`) and its complete job log. The land-use parser tests passed, but `test_land_use_change_is_versioned_and_keeps_source_quote` failed because `LandNoticeRegistry.FIELDS` did not allow the newly extracted `land_use` field. The monitor caught the registry validation exception and returned no candidate; this was a real integration defect, not a fixture-only issue.
+- Added `land_use` to the registry's allowlisted structured fields in `src/codex/services/land_notice_registry.py`. This preserves the existing strict field validation while allowing the explicit parser field to be persisted and compared across parcel versions.
+- Fix commit: `9bc5f8c31e71851236c7d14862e1aa03b20e322a`. The previously added monitor regression and parser regressions remain the verification targets.
+- Required next validation: rerun PR #79's `newsroom-os-ci` and confirm the dedicated land parser/monitor tests pass. No local test execution is claimed. The failure run #935 remains recorded as failed; do not treat this fix as accepted until a new green run.
+- PR #79 remains Draft and unmerged. Fixed base remains `11b5828082da4e4c519a3c423ca512fd0eafb19c`. Seven-city live connectivity, complete multi-parcel discovery, live model/API invocation and desktop end-to-end acceptance remain open.
