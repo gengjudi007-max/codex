@@ -168,13 +168,13 @@ class MonitorTests(unittest.TestCase):
             run_land_monitor(self.queue, "land", [{"city": "北京", "url": URL}])
 
     def test_land_use_change_is_versioned_and_keeps_source_quote(self):
-        self.connector.text = TEXT + "\\n土地用途：二类工业用地（M2）"
+        self.connector.text = TEXT + "\n土地用途：二类工业用地（M2）"
         first = self.run_monitor(baseline=True)
         self.assertEqual(len(first["candidates"]), 1)
         self.assertEqual(first["candidates"][0]["quotes"]["land_use"],
                          "土地用途：二类工业用地（M2）")
         self.connector.text = TEXT.replace("2026-12-01", "2026-12-03").replace(
-            "挂牌", "条件变更") + "\\n土地用途：二类居住用地（R2）"
+            "挂牌", "条件变更") + "\n土地用途：二类居住用地（R2）"
         second = self.run_monitor()
         self.assertEqual(len(second["candidates"]), 1)
         self.assertTrue(any(
