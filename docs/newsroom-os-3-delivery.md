@@ -195,3 +195,14 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - Fresh test runs are required on the updated task branch; no pass is claimed until new Actions complete.
 - Fixed base remains PR #8 head `11b5828082da4e4c519a3c423ca512fd0eafb19c`; task branch `eng/codex/land-table-use-header`; PR #80 remains Draft and unmerged.
 - Live seven-city endpoints, model entitlement, end-to-end desktop workflow and publication remain unverified. Next: verify fresh focused Python 3.9/3.12 and integration CI, then review parser semantics before integration.
+
+
+## 2027-01-02 UTC — complete land-use alias regression coverage
+
+- Verified PR #8 integration head `11b5828082da4e4c519a3c423ca512fd0eafb19c`; PR #8 CI #339 and Newsroom CI #383 completed successfully.
+- Verified PR #80 head `c0f58fe0ea8f60f65bea1ccfe1cb852f67b9c477`; dedicated Land table use regression #7 and Newsroom CI #952 completed successfully.
+- Added a dedicated regression for the third documented land-use header alias `土地性质`, asserting normalized R2 use, original row evidence, review-required status and no publication authorization.
+- Test commit: `ec426db15e4e578794b2fd02d5104c7eb528fda6`. The new commit requires fresh CI; the earlier successful runs do not validate this new test.
+- Public-source check on 2027-01-02: Guangzhou Huangpu official notice remains active for online bidding 2027-01-01 to 2027-01-13; Xi'an notice 26 listing found only via a third-party mirror in this search and is not accepted as official-source verification; Beijing official public listing page was checked. Other city results are not promoted to verified new listings without official originals.
+- Next: inspect fresh CI for the test commit; preserve the fixed PR #8 base and do not merge. Continue with a substantive connector module only after source authorization and independent execution availability are verified.
+- Live seven-city automated retrieval, live model/API entitlement, desktop end-to-end installation and production recovery remain unverified.
