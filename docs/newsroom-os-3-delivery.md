@@ -192,3 +192,12 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 
 - 2027-01-01 UTC: corrected the newly added monitor regression fixture to use actual Python newline escapes (the initial remote file contained literal backslash-n text). Correction commit: a4e26acbe7c7744d04d830973a0320ff8853e63d. Do not accept the test until the dedicated parser/monitor suite is executed by CI; prior workflow run #931 was still installing dependencies at the last check.
+
+
+## 2027-01-02 UTC — land-use registry persistence fix
+
+- Inspected PR #79 Newsroom CI run #935 (run ID `53248175116`) and its complete job log. The land-use parser tests passed, but `test_land_use_change_is_versioned_and_keeps_source_quote` failed because `LandNoticeRegistry.FIELDS` did not allow the newly extracted `land_use` field. The monitor caught the registry validation exception and returned no candidate; this was a real integration defect, not a fixture-only issue.
+- Added `land_use` to the registry's allowlisted structured fields in `src/codex/services/land_notice_registry.py`. This preserves the existing strict field validation while allowing the explicit parser field to be persisted and compared across parcel versions.
+- Fix commit: `9bc5f8c31e71851236c7d14862e1aa03b20e322a`. The previously added monitor regression and parser regressions remain the verification targets.
+- Required next validation: rerun PR #79's `newsroom-os-ci` and confirm the dedicated land parser/monitor tests pass. No local test execution is claimed. The failure run #935 remains recorded as failed; do not treat this fix as accepted until a new green run.
+- PR #79 remains Draft and unmerged. Fixed base remains `11b5828082da4e4c519a3c423ca512fd0eafb19c`. Seven-city live connectivity, complete multi-parcel discovery, live model/API invocation and desktop end-to-end acceptance remain open.
