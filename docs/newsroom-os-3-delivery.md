@@ -186,3 +186,6 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - Corrected both fixture strings to use Python newline escapes (`\\n`) in test commit `1e4e274b255a91a5b9c50901d2da4a859bcaf3d6`. No parser behavior was changed.
 - Required next validation: rerun the PR's dedicated parser test and full integration CI; do not mark the fix accepted until the new run passes. PR #79 remains Draft and unmerged.
 - Current scope remains offline evidence extraction only. Seven-city live connectivity, complete multi-parcel discovery, live model/API invocation and desktop end-to-end acceptance remain open.
+
+
+- 2027-01-01 UTC: added a monitor-level regression proving that explicit land-use changes are versioned in parcel history, compared as before/after values, and retain the exact source-line quotation. The test uses the existing injected offline connector; it does not claim live source connectivity. Test commit: 2839ccdc7d23855f86a2265ef01bf1fdf45803da. Required next validation: dedicated land parser and monitor tests plus PR Actions; no local test execution is claimed. PR #79 remains Draft and unmerged.
