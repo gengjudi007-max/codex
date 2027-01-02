@@ -16,7 +16,8 @@ HEADER_LABELS = {
     "挂牌起始价（万元）": "挂牌起始价（万元）", "成交价": "成交价",
     "成交总价": "成交总价", "土地面积": "土地面积", "宗地面积": "宗地面积",
     "出让面积": "出让面积", "计容建筑面积": "计容建筑面积",
-    "容积率": "容积率", "公建配套": "公建配套",
+    "容积率": "容积率", "土地用途": "土地用途", "用地性质": "用地性质",
+    "土地性质": "土地性质", "公建配套": "公建配套",
     "配建设施": "公建配套", "配套设施": "公建配套", "配套建设": "公建配套",
     "商品住房销售条件": "商品住房销售条件", "销售条件": "销售条件",
     "竞得人": "竞得人", "成交日期": "成交日期",
@@ -43,9 +44,14 @@ def parse_archived_land_notice_tables(
         headers = list(table["rows"][0].keys()) if table["rows"] else []
         mapped = [(header, HEADER_LABELS[header]) for header in headers
                   if header in HEADER_LABELS]
+        semantic_fields = {
+            "土地用途": "land_use", "用地性质": "land_use", "土地性质": "land_use",
+            "公建配套": "public_facilities",
+        }
         target_counts = {}
         for _, target in mapped:
-            target_counts[target] = target_counts.get(target, 0) + 1
+            semantic = semantic_fields.get(target, target)
+            target_counts[semantic] = target_counts.get(semantic, 0) + 1
         ambiguous = sorted(key for key, count in target_counts.items() if count > 1)
 
         for row_index, row in enumerate(table["rows"]):
@@ -61,11 +67,7 @@ def parse_archived_land_notice_tables(
             parsed = parse_land_notice("\n".join(lines), expected_sha256)
             issues = list(parsed["issues"])
             if ambiguous:
-                canonical_issue_names = {"公建配套": "public_facilities"}
-                issues.extend(
-                    "ambiguous_header:" + canonical_issue_names.get(key, key)
-                    for key in ambiguous
-                )
+                issues.extend("ambiguous_header:" + key for key in ambiguous)
             parsed["status"] = "review_required"
             parsed["verification_status"] = "needs_check"
             parcels.append({

@@ -175,3 +175,106 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+ 
+## 2027-01-02 UTC — land-use evidence through archived HTML tables
+
+- Fixed base SHA: `11b5828082da4e4c519a3c423ca512fd0eafb19c`; isolated branch: `eng/codex/land-table-use-header`.
+- Added explicit `土地用途`, `用地性质` and `土地性质` aliases to the conservative land-notice parser and archived HTML table header map. The parser preserves row evidence and exact labelled quotations; contradictory aliases remove the normalized `land_use` value and add a conflict issue. Identical duplicate semantic headers remain review-required under the existing ambiguity policy.
+- Added two offline regressions covering identical explicit M1 labels and contradictory M1/R2 labels. Updated `docs/land-notice-table-parser.md`.
+- Commits: parser `66e8a1e162190759a0f4e2f86c8de36d72aa7bac`; table mapper `897a110b1a6b42c94b95697e71bd0f0feced5877`; tests `9a6b5799f774598a1b30c697f04a927343ce6873`; documentation `dea81776f97ef862ba7405449fb6abf86ad4f147`.
+- Validation: dedicated GitHub Actions run is required. No local test execution is claimed. Baseline integration CI run 921 (ID `53235495230`) passed its Smoke and Astra regression steps, but did not establish that this new dedicated test file ran. The full integration-targeted Python matrix is covered by separate Draft PR #67 and is not yet part of the fixed base.
+- Limitations: offline parser only; no new live source access, no seven-city connector enablement, no model/API call, no publication authorization, merge or deployment.
+- Next: create a focused CI run for `tests/test_land_notice_table_parser.py`; review and resolve any test failures; then integrate land-use evidence with the durable monitor only after explicit archive provenance and review-state semantics are retained.
+
+
+## 2027-01-02 UTC — repair land-use parser syntax regression
+
+- PR #80 head `848bce2167e358d305233b7a2fce71d08d0c401a` failed both Python 3.9 and 3.12 focused land-table runs and integration-targeted Newsroom CI. Logs showed literal `\\n` inserted into Python dictionary declarations in `land_notice_parser.py` and `land_notice_table_parser.py`, causing SyntaxError during collection and breaking dependent land discovery, HTML, monitor and parser tests.
+- Replaced literal escapes with actual source line breaks in both modules and corrected escaped line breaks in the parser guide.
+- Fresh test runs are required on the updated task branch; no pass is claimed until new Actions complete.
+- Fixed base remains PR #8 head `11b5828082da4e4c519a3c423ca512fd0eafb19c`; task branch `eng/codex/land-table-use-header`; PR #80 remains Draft and unmerged.
+- Live seven-city endpoints, model entitlement, end-to-end desktop workflow and publication remain unverified. Next: verify fresh focused Python 3.9/3.12 and integration CI, then review parser semantics before integration.
+
+
+## 2027-01-02 UTC — complete land-use alias regression coverage
+
+- Verified PR #8 integration head `11b5828082da4e4c519a3c423ca512fd0eafb19c`; PR #8 CI #339 and Newsroom CI #383 completed successfully.
+- Verified PR #80 head `c0f58fe0ea8f60f65bea1ccfe1cb852f67b9c477`; dedicated Land table use regression #7 and Newsroom CI #952 completed successfully.
+- Added a dedicated regression for the third documented land-use header alias `土地性质`, asserting normalized R2 use, original row evidence, review-required status and no publication authorization.
+- Test commit: `ec426db15e4e578794b2fd02d5104c7eb528fda6`. The new commit requires fresh CI; the earlier successful runs do not validate this new test.
+- Public-source check on 2027-01-02: Guangzhou Huangpu official notice remains active for online bidding 2027-01-01 to 2027-01-13; Xi'an notice 26 listing found only via a third-party mirror in this search and is not accepted as official-source verification; Beijing official public listing page was checked. Other city results are not promoted to verified new listings without official originals.
+- Next: inspect fresh CI for the test commit; preserve the fixed PR #8 base and do not merge. Continue with a substantive connector module only after source authorization and independent execution availability are verified.
+- Live seven-city automated retrieval, live model/API entitlement, desktop end-to-end installation and production recovery remain unverified.
+
+
+## 2027-01-02 UTC — duplicate land-use alias review guard
+
+- Re-read integration baseline and Draft PR #8: integration branch head remains `11b5828082da4e4c519a3c423ca512fd0eafb19c`; PR #8 remains open and Draft. The PR #80 land-table task is isolated on `eng/codex/land-table-use-header`, fixed to that baseline.
+- Verified PR #80 head `32956f899669d95a8f63eb03b3c3854f633d7820`: dedicated Land table use regression run #11 (ID `53271855337`) passed on Python 3.9 and 3.12; Newsroom CI run #956 (ID `53271855340`) passed smoke and configured Astra regression steps. These runs do not validate later commits.
+- Added an explicit assertion that identical duplicate semantic land-use headers are surfaced as `ambiguous_header:land_use` and remain `review_required`; they cannot be silently treated as a clean normalized field. Test commit: `7ef65d3d124310b1e1bebd805ec4b6e81d8fac89`.
+- New CI for the test commit is pending. No local test execution is claimed. No PR merge, main-branch change, live source access, model API invocation, or production deployment.
+- Next: verify fresh focused Python 3.9/3.12 CI for the new test commit; then review the land-use parser diff and decide whether to integrate. Continue with the next independently testable business module only after its authorized source/gateway boundary is established.
+
+
+## 2027-01-02 UTC — current official land notice check
+
+- Beijing official transaction portal published the Changping Dongxiaokou He Village Zhongtan Group B plot CP02-0405-0005 (transaction ID S110000C008018723; notice 京土储挂（昌）〔2026〕070号) on 2026-12-29. Official listing: https://ggzyfw.beijing.gov.cn/zpgcrgg/20261229/5856391.html. Area 57,063.54 m²; R2 residential; maximum above-ground planning scale 126,110.43 m²; starting price RMB 4.225bn; deposit RMB 845m; bidding 2027-01-18 to 2027-01-31. The official page exposes supporting DOC/PDF attachments, but this run could not retrieve the DOC attachment; public-facility terms are therefore not inferred.
+- Guangzhou Huangpu official notice 穗规划资源埔（开）挂出告字〔2026〕41号 for KXCG-N4-3 was published 2026-12-11. It is M1 industrial land, 11,891 m², starting price RMB 14.27m; online listing 2027-01-01 to 2027-01-13. Exclude from residential supply counts.
+- The Beijing, Guangzhou and current source checks are public web checks, not proof that the seven-city connector is live. Shanghai, Shenzhen, Hangzhou, Chengdu and Xi'an have no newly confirmed official residential notice in this run; third-party Xi'an results are not accepted as official evidence.
+- Model check: OpenAI's current public API overview lists `gpt-6.3-astra` in the Responses API quickstart. This confirms a public model ID example only; this environment has no user API credential or account entitlement read, so live model invocation and access remain unverified. API usage is separately billed; no paid call was made.
+- Test commit: `7ef65d3d124310b1e1bebd805ec4b6e81d8fac89`; delivery-log commit: `cd2bf625b1a24efceb5b5db12774ae55f56f6e5b`. Focused workflow run #14 (ID `53278057181`) was queued/in progress at this checkpoint; Python 3.9 and 3.12 test steps had not completed. Prior run #11 and Newsroom CI #956 passed on the preceding head only.
+- Next: wait for run #14 and record its final result; inspect the official Beijing attachments through an authorized archive/PDF-capable path; then proceed with source-connector work only within verified gateway and handoff boundaries.
+
+
+## 2027-01-02 UTC — canonical semantic header ambiguity repair
+
+- Fresh Actions on PR #80 head `a27eb651ceb66829e46baa79337bac40e952cb43` failed: Land table use regression run #18 (ID `53278100674`) and Newsroom CI #963 (ID `53278100678`). The dedicated suite had 6 passed and 1 failed on Python 3.9; the Newsroom suite exposed the same assertion failure after 55 land/parser-related tests. Failure: `test_explicit_land_use_headers_preserve_use_and_alias_conflicts` expected `ambiguous_header:land_use`, but the table mapper counted raw Chinese header labels independently, so semantic aliases were not recognized as duplicate fields.
+- Fixed `src/codex/services/land_notice_table_parser.py` to count duplicate headers by canonical semantic field while retaining original labels for source quotations and row evidence. Ambiguity issues now use canonical keys, including `land_use` and `public_facilities`; all records remain review-only.
+- Fix commit: `2249b61e5d0cd070632abbfb4d78699262dfaa35`. Fresh Python 3.9/3.12 and Newsroom CI runs are required; no pass is claimed at this checkpoint.
+- PR #8 integration baseline remains `11b5828082da4e4c519a3c423ca512fd0eafb19c`; PR #80 remains Draft and unmerged. No change to `main`, no live source retrieval, no model call, no publication authorization or deployment.
+- Next: record this repair and verify new CI on the updated PR #80 head. After the land parser is green, resume a substantive business connector only with a verified execution/gateway path; do not assume Antigravity is connected.
+
+
+## 2027-01-02 UTC — verified canonical land-table ambiguity repair
+
+- Re-read `docs/newsroom-os-3-delivery.md`, `docs/engineering-handoff.md` and `config/engineering-handoff.json` from the integration branch. Integration branch `upgrade/newsroom-os-3-astra` remains exactly at fixed baseline `11b5828082da4e4c519a3c423ca512fd0eafb19c`; Draft PR #8 remains open. PR #8 baseline Actions: `CI` run #336 (ID `52500530807`) passed on Python 3.9 and 3.12; `newsroom-os-ci` run #339 (ID `52500530808`) passed Smoke and Astra regression.
+- PR #80 branch `eng/codex/land-table-use-header` is 17 commits ahead and 0 behind the fixed baseline. Latest head: `47a2b6cdcbdb5db39bedad969940db671541968b`. Its earlier failures are preserved: Land table use run #18 (ID `53278100674`) failed on both Python versions; Newsroom CI #963 (ID `53278100678`) failed at Astra regression after Smoke passed. The fix `2249b61e5d0cd070632abbfb4d78699262dfaa35` canonicalizes semantic header aliases before ambiguity counting while retaining original labels and row evidence.
+- Fresh Actions on fix commit: Land table use regression run #19 (ID `53284832617`) passed on Python 3.9 and 3.12; Newsroom CI run #964 (ID `53284832613`) passed Smoke and Astra regression. Both job-level step lists confirm successful test steps. No failed logs remain for these two new runs. This validates the focused suite and configured Smoke/Astra workflow, not the complete product or live connectors.
+- Fresh official land-source check: Shanghai Land Market's official search index lists the 2026 announcement series including 沪告字〔2026〕第125号 on 2026-12-31 and the two Pudong A15-2/A16-1 plots in its 2027-01-01 market listings (official index: https://biz.ghzyj.sh.gov.cn/shtdsc/wz/search.jspx?q=2026). The detailed announcement is not treated as fully verified from the search index alone. Beijing's official portal search page still surfaces December residential notices; no new January residential notice is promoted without an official original. Guangzhou Huangpu's official KXCG-N4-3 notice remains an M1 industrial parcel with online listing through 2027-01-13; exclude it from residential supply (https://www.hp.gov.cn/tzcy/tdjy/content/post_11147873.html).
+- Seven-city status remains unchanged: official source references exist, but live discovery is not established for all seven cities; Chengdu remains candidate/unverified. No Antigravity execution was assumed. No live model API call was made; account credentials/entitlement and separately billed access remain unverified. No main/integration branch mutation, merge, deployment, private data upload or publication.
+- Next: reconcile open isolated PRs and their overlapping scopes before accepting any module; obtain official archived HTML/PDF fixtures through the authorized archive; verify remaining dedicated connector suites; continue seven-city endpoint/security validation and end-to-end desktop/recovery acceptance.
+
+
+## 2027-01-02 UTC — verified land-table head CI and seven-city source check
+
+- Current PR #8 integration reference remains `upgrade/newsroom-os-3-astra` at `11b5828082da4e4c519a3c423ca512fd0eafb19c`; Draft PR #8 is open, unmerged and based on `main`. Its latest recorded baseline CI remains `CI #339` and `newsroom-os-ci #383`, both successful.
+- Current PR #80 head is `ac03affc6fc36f78805bd8290a041378b67ce138` on isolated branch `eng/codex/land-table-use-header`, 18 commits ahead of and 0 behind the fixed integration base. The dedicated Land table use regression PR run #23 (ID `53290859282`) passed on Python 3.9 and 3.12; its push run #22 (ID `53290855384`) also passed. PR Newsroom CI #968 (ID `53290859327`) and push Newsroom CI #967 (ID `53290855385`) passed Smoke and Astra regression steps. Job-level steps for #23 and #968 confirm the named test steps completed successfully. This is not a full pytest matrix for PR #80.
+- PR #77's integration-targeted full pytest workflow head `bda9300328161f3396e0c2b1a37f495cbcdc2a25` passed `CI #346` on Python 3.9 and 3.12; both jobs completed the full `python -m pytest tests -q` step. Its Newsroom CI #904 also passed. PR #77 remains a separate Draft PR and is not merged into the fixed integration base; therefore this full-suite result is not attributed to PR #80 or PR #8.
+- Reconfirmed PR #80's semantic-header behavior: equivalent land-use aliases are counted by canonical field, original header labels and row quotations are retained, and repeated semantic headers remain review-required. Conflicting M1/R2 aliases remove the normalized value and retain a conflict issue. No parser output authorizes publication.
+- Fresh official Xi'an source check: the Xi'an Natural Resources and Planning Bureau listing page currently surfaces official land notices through 西土出告字〔2026〕24号 (page entry dated 2026-11-21) and 23号 (2026-11-20). A search result for 26号 was only a third-party mirror, so it is not accepted as official verification. Official listing: https://zygh.xa.gov.cn/ywpd/tdcrgg/zpgcrgg/1.html.
+- No new official seven-city residential notice was confirmed from this search window. Beijing official portal's currently indexed notice list includes 2026-12-09 and earlier notices; this run does not promote third-party Xi'an content into the source registry.
+- Remaining: PR #80 requires integration-owner diff review and must remain Draft pending acceptance. PR #77 full pytest CI workflow remains isolated and requires integration review. Exchange-disclosure live adapter, seven-city live endpoint validation, durable policy/REITs workflows, real model entitlement/API invocation, desktop packaging and end-to-end backup/restore remain unverified. No main/integration mutation, merge, deployment, credential use or publication.
+
+
+## 2027-01-02 UTC — latest isolated land-table verification
+
+- Re-read integration PR #8 and its delivery/handoff contracts. PR #8 remains open, Draft and unmerged; integration branch `upgrade/newsroom-os-3-astra` is at fixed baseline `11b5828082da4e4c519a3c423ca512fd0eafb19c`. PR #8 Actions on that head: CI #339 and newsroom-os-ci #383 both completed successfully.
+- PR #80 remains isolated on `eng/codex/land-table-use-header`, based on the fixed PR #8 head. Current PR metadata reports head `566c0f34cc995f74b21b80ead08cf3ca06bf02a4`, 19 commits, 6 changed files, Draft and unmerged.
+- Fresh PR Actions on this head: Land table use regression #25 (run ID `53296854951`) passed; Newsroom CI #970 (run ID `53296854912`) passed. This confirms the dedicated land-table suite and configured Smoke/Astra workflow on the current head; it is not the complete product end-to-end or live connector acceptance.
+- The isolated diff maps `土地用途`, `用地性质`, and `土地性质` to `land_use`; canonical duplicate semantic headers remain review-required; contradictory M1/R2 aliases remove the normalized field and preserve conflict evidence. Parser outputs do not authorize publication.
+- Current official-source search found no newly verified residential notice in the seven target cities. A third-party search result for Xi'an notice 26 remains excluded from official-source evidence. No new listing is promoted without an official original.
+- Antigravity execution is not verified. Seven-city live discovery, public-facility/sales-condition change monitoring, exchange/policy/REITs live connectors, real model account entitlement and invocation, desktop packaging, end-to-end backup/recovery and production acceptance remain unverified.
+- No integration/main branch change, merge, deployment, secret use, private-data upload or publication. Next: integration-owner review of the isolated PR #80 diff and scope; then a separate approved module handoff or live-source validation only when its execution/gateway boundary is verified.
+
+
+## 2027-01-02 UTC — fresh official-source delta after CI verification
+
+- Fresh public search on 2027-01-02 found Guangzhou official notice 穗规划资源增挂出告字〔2026〕77号, published 2026-12-31: https://ghzyj.gz.gov.cn/ywpd/tdgl/tdjysc/crgg/content/post_11181525.html. The search extract confirms the application/auction window and notice dates; parcel-specific land-use and price fields must be read from the full original before inclusion in residential counts.
+- Shanghai Land Market official pre-announcement (十五), published 2026-12-30: https://biz.ghzyj.sh.gov.cn/shtdsc/wz/qtgg/B2507EF7579B015E4C14CE77B0CBE74A.jhtml. It lists Pudong Y00-0502 A15-2/A16-1 ordinary commodity housing, total 5.73 ha, planned listing and 2027-02 upper schedule. This is a supply pre-announcement, not the final auction conditions. Shanghai's official search index lists 沪告字〔2026〕第125号 on 2026-12-31: https://biz.ghzyj.sh.gov.cn/shtdsc/wz/search.jspx?q=2026.
+- Beijing official transaction portal result dated 2026-12-29: https://ggzyfw.beijing.gov.cn/xycrcrgg/20261229/5857480.html is an agreement-transfer public notice for a 15 m² urban residential parcel; it is not a new public auction listing and must be tracked separately from 招拍挂 supply. The previously identified Changping R2 auction notice dated 2026-12-29 remains the relevant auction listing.
+- Search did not return sufficiently grounded new official residential listing originals for Shenzhen, Hangzhou, Chengdu or Xi'an in this run. This is a search-result limitation, not proof that no notices exist. Third-party results are not promoted into the official source registry.
+- Documentation commit `07ff5f93b0eb9c5372e6b3728e6de9cd01269286` records current PR #80 head and passing CI #25 (Python 3.9/3.12) and Newsroom CI #970 (Smoke/Astra). No additional Actions run was returned for this documentation-only commit at the time of checking; no test result is inferred for it.
+
+
+- Full-original verification correction for Guangzhou notice 77: the official page was opened and lines 53–68 identify parcel 18107212122A26117 as M1 industrial land, 16,666.77 m², FAR no more than 4.0, maximum floor area 63,497 m², starting price RMB 22m, deposit RMB 4.4m. It is not residential supply. Investment intensity is at least RMB 5.6m/mu; construction must start within 6 months and finish within 24 months of contract signing. Online listing is 2027-01-21 to 2027-01-31 10:00. Official original: https://ghzyj.gz.gov.cn/ywpd/tdgl/tdjysc/crgg/content/post_11181525.html.
