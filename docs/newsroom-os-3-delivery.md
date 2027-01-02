@@ -225,3 +225,12 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - Model check: OpenAI's current public API overview lists `gpt-6.3-astra` in the Responses API quickstart. This confirms a public model ID example only; this environment has no user API credential or account entitlement read, so live model invocation and access remain unverified. API usage is separately billed; no paid call was made.
 - Test commit: `7ef65d3d124310b1e1bebd805ec4b6e81d8fac89`; delivery-log commit: `cd2bf625b1a24efceb5b5db12774ae55f56f6e5b`. Focused workflow run #14 (ID `53278057181`) was queued/in progress at this checkpoint; Python 3.9 and 3.12 test steps had not completed. Prior run #11 and Newsroom CI #956 passed on the preceding head only.
 - Next: wait for run #14 and record its final result; inspect the official Beijing attachments through an authorized archive/PDF-capable path; then proceed with source-connector work only within verified gateway and handoff boundaries.
+
+
+## 2027-01-02 UTC — canonical semantic header ambiguity repair
+
+- Fresh Actions on PR #80 head `a27eb651ceb66829e46baa79337bac40e952cb43` failed: Land table use regression run #18 (ID `53278100674`) and Newsroom CI #963 (ID `53278100678`). The dedicated suite had 6 passed and 1 failed on Python 3.9; the Newsroom suite exposed the same assertion failure after 55 land/parser-related tests. Failure: `test_explicit_land_use_headers_preserve_use_and_alias_conflicts` expected `ambiguous_header:land_use`, but the table mapper counted raw Chinese header labels independently, so semantic aliases were not recognized as duplicate fields.
+- Fixed `src/codex/services/land_notice_table_parser.py` to count duplicate headers by canonical semantic field while retaining original labels for source quotations and row evidence. Ambiguity issues now use canonical keys, including `land_use` and `public_facilities`; all records remain review-only.
+- Fix commit: `2249b61e5d0cd070632abbfb4d78699262dfaa35`. Fresh Python 3.9/3.12 and Newsroom CI runs are required; no pass is claimed at this checkpoint.
+- PR #8 integration baseline remains `11b5828082da4e4c519a3c423ca512fd0eafb19c`; PR #80 remains Draft and unmerged. No change to `main`, no live source retrieval, no model call, no publication authorization or deployment.
+- Next: record this repair and verify new CI on the updated PR #80 head. After the land parser is green, resume a substantive business connector only with a verified execution/gateway path; do not assume Antigravity is connected.
