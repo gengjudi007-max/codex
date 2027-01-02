@@ -186,3 +186,12 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 - Validation: dedicated GitHub Actions run is required. No local test execution is claimed. Baseline integration CI run 921 (ID `53235495230`) passed its Smoke and Astra regression steps, but did not establish that this new dedicated test file ran. The full integration-targeted Python matrix is covered by separate Draft PR #67 and is not yet part of the fixed base.
 - Limitations: offline parser only; no new live source access, no seven-city connector enablement, no model/API call, no publication authorization, merge or deployment.
 - Next: create a focused CI run for `tests/test_land_notice_table_parser.py`; review and resolve any test failures; then integrate land-use evidence with the durable monitor only after explicit archive provenance and review-state semantics are retained.
+
+
+## 2027-01-02 UTC — repair land-use parser syntax regression
+
+- PR #80 head `848bce2167e358d305233b7a2fce71d08d0c401a` failed both Python 3.9 and 3.12 focused land-table runs and integration-targeted Newsroom CI. Logs showed literal `\\n` inserted into Python dictionary declarations in `land_notice_parser.py` and `land_notice_table_parser.py`, causing SyntaxError during collection and breaking dependent land discovery, HTML, monitor and parser tests.
+- Replaced literal escapes with actual source line breaks in both modules and corrected escaped line breaks in the parser guide.
+- Fresh test runs are required on the updated task branch; no pass is claimed until new Actions complete.
+- Fixed base remains PR #8 head `11b5828082da4e4c519a3c423ca512fd0eafb19c`; task branch `eng/codex/land-table-use-header`; PR #80 remains Draft and unmerged.
+- Live seven-city endpoints, model entitlement, end-to-end desktop workflow and publication remain unverified. Next: verify fresh focused Python 3.9/3.12 and integration CI, then review parser semantics before integration.
