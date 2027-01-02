@@ -91,6 +91,8 @@ class LandNoticeTableParserTests(unittest.TestCase):
         item = result["parcels"][0]
         self.assertEqual(item["notice"]["fields"]["land_use"], "一类工业用地（M1）")
         self.assertEqual(item["row_evidence"]["土地用途"], "一类工业用地（M1）")
+        self.assertIn("ambiguous_header:land_use", item["issues"])
+        self.assertEqual(item["status"], "review_required")
         self.assertFalse(item["publication_authorized"])
 
     def test_conflicting_land_use_aliases_are_removed_and_reviewed(self):
