@@ -175,3 +175,12 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 - Policy parser validation update: isolated offline execution of the eight committed policy-parser tests passed (8/8) in a temporary harness using the repository's approved official-domain URL validation contract. This is not a full checkout test or substitute for CI. PR #14 remains Draft and unmerged; its configured workflow run 376 passed smoke/Astra tests but omitted the dedicated policy test file. The repository-wide pytest workflow currently targets PRs to `main`, not the integration branch. Required next action: provide a supported CI path for integration-targeted module PRs or execute the exact test suite in a trusted checkout before accepting the module.
 - Latest PR #8 head `26a0880ff674a6822c96d780a3cf0804b87cd51c`: PR-triggered `CI` run 336 (ID `52500530807`) passed on Python 3.9 and 3.12; PR-triggered `newsroom-os-ci` run 339 (ID `52500530808`) passed. Push-triggered `newsroom-os-ci` run 351 (ID `52519621767`) also passed. No failed jobs were reported in these runs.
+
+
+## 2027-01-01 UTC — integration-branch full-suite CI coverage
+
+- Updated `.github/workflows/ci.yml` so both `push` and `pull_request` events targeting `upgrade/newsroom-os-3-astra` run the existing full `tests` pytest suite and Python 3.9/3.12 matrix, matching `main`. This closes the documented validation gap where integration-targeted module PRs received Smoke/Astra checks but their dedicated tests were omitted.
+- Change is trigger-only; no tests, security checks, or quality gates were removed or weakened. Existing main-branch behavior is unchanged.
+- Branch: `eng/codex/integration-branch-full-ci`; fixed base: `11b5828082da4e4c519a3c423ca512fd0eafb19c`.
+- Validation: GitHub Actions `CI` run #344 (ID `53216574923`) completed successfully; both `test (3.9)` and `test (3.12)` jobs completed the full `Run tests` step with success. `newsroom-os-ci` run #902 (ID `53216574907`) also passed its Smoke Tests and Astra regression steps. No failed jobs or failure logs were reported. No local test execution, live source verification, model API call, merge, deployment or publication is claimed.
+- Next: confirm integration-targeted CI executes the full suite; then use this CI path to validate dedicated policy, exchange and REITs connector tests before module acceptance.
