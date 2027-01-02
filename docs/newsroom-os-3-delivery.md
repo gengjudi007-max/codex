@@ -189,3 +189,6 @@ The existing `codex engineering-handoff plan|check --task TASK --base-sha SHA` e
 
 
 - 2027-01-01 UTC: added a monitor-level regression proving that explicit land-use changes are versioned in parcel history, compared as before/after values, and retain the exact source-line quotation. The test uses the existing injected offline connector; it does not claim live source connectivity. Test commit: 2839ccdc7d23855f86a2265ef01bf1fdf45803da. Required next validation: dedicated land parser and monitor tests plus PR Actions; no local test execution is claimed. PR #79 remains Draft and unmerged.
+
+
+- 2027-01-01 UTC: corrected the newly added monitor regression fixture to use actual Python newline escapes (the initial remote file contained literal backslash-n text). Correction commit: a4e26acbe7c7744d04d830973a0320ff8853e63d. Do not accept the test until the dedicated parser/monitor suite is executed by CI; prior workflow run #931 was still installing dependencies at the last check.
